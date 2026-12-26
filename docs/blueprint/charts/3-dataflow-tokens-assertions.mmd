@@ -1,0 +1,81 @@
+---
+config:
+  htmlLabels: false
+  theme: base
+  themeCSS: ".edgeLabel rect { opacity: 1 !important; }"
+  themeVariables:
+    fontSize: "17px"
+    primaryColor: "#e8f1fc"
+    primaryBorderColor: "#64748b"
+    primaryTextColor: "#14233b"
+    lineColor: "#475569"
+    clusterBkg: "#f8fafc"
+    clusterBorder: "#94a3b8"
+    edgeLabelBackground: "#ffffff"
+  flowchart:
+    htmlLabels: false
+    nodeSpacing: 14
+    rankSpacing: 10
+    padding: 6
+---
+flowchart TB
+    accTitle: Current flows for identity claims, security events and audit events
+    accDescr: Follow the keyed arrows from sender to consumer. The carrier's leg with Keycloak uses the main listener, directly or through a terminating proxy. The carrier's leg with the peer has no TLS protection supplied by Keycloak, even if the message carries a signature or encryption. Dashed arrows show routes or operations that depend on configuration. The SSF signature applies to security event tokens, not audit log records. The hop table identifies message and transport protection separately.
+
+    subgraph Tokens["OIDC tokens and verification"]
+        direction LR
+        claims["Realm claims"] -->|TA01| signer["Keycloak<br/>token signer"]
+        signer -->|TA25 JWS| response["Token response"]
+        signer -.->|TA02 JWE if set| response
+        response -->|TA03| app["Application"]
+        client["Client application"] -.->|TA04 Assertion| verify["Keycloak<br/>client verifier"]
+        jwks["Realm JWKS"] -->|TA05 Keys| app
+    end
+
+    subgraph Saml["SAML assertions"]
+        direction LR
+        issueSaml["Keycloak assertion<br/>Sign and encrypt per policy"] -->|TA06 Main listener| browserSp["Browser"]
+        browserSp -->|TA07 Assertion| sp["SAML service provider"]
+    end
+
+    subgraph BrokerOidc["OIDC identity brokering"]
+        direction LR
+        oidcBroker["Keycloak<br/>OIDC broker"] -->|TA08 Redirect| browserOidc["Browser"]
+        browserOidc -->|TA09 Request| oidcIdp["Upstream<br/>OIDC provider"]
+        oidcIdp -->|TA10 Tokens| oidcBroker
+    end
+
+    subgraph BrokerSaml["SAML identity brokering"]
+        direction LR
+        samlBroker["Keycloak<br/>SAML broker"] -->|TA11 Request| browserSaml["Browser"]
+        browserSaml -->|TA12 Request| samlIdp["Upstream<br/>SAML provider"]
+        samlIdp -->|TA13 Assertion| browserSaml
+        browserSaml -->|TA14 Assertion| samlBroker
+    end
+
+    subgraph Docker["Docker registry authorization"]
+        direction LR
+        dockerIssuer["Keycloak<br/>signs registry token"] -->|TA15 Token response| dockerClient["Docker client"]
+        dockerClient -->|TA16 Signed token| registry["Docker registry"]
+    end
+
+    subgraph Security["Security event tokens"]
+        direction LR
+        events["Selected<br/>Keycloak events"] -.->|TA17 Convert and sign| ssf["Keycloak<br/>SSF transmitter"]
+        ssf -.->|TA18 Push| push["SSF receiver"]
+        ssf -.->|TA19 Poll response| poll["SSF receiver"]
+    end
+
+    subgraph Audit["Audit events"]
+        direction LR
+        auditEvents["Keycloak<br/>user and admin events"] -.->|TA20 Log records| logger["Keycloak<br/>event logger"]
+        logger -.->|TA21 OTLP logs| collector["Telemetry collector"]
+        logger -.->|TA22 Syslog| syslog["Log receiver"]
+        auditEvents -.->|TA23 Persist| auditStore["Keycloak<br/>event store"]
+        auditStore -.->|TA24 JDBC| db["Database"]
+    end
+
+    Tokens ~~~ Saml ~~~ BrokerOidc ~~~ BrokerSaml ~~~ Docker ~~~ Security ~~~ Audit
+
+    classDef outside fill:#fff7e6,stroke:#a16207,color:#37230e
+    class app,client,browserSp,sp,browserOidc,oidcIdp,browserSaml,samlIdp,dockerClient,registry,push,poll,collector,syslog,db outside

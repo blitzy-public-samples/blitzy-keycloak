@@ -1,0 +1,97 @@
+---
+config:
+  htmlLabels: false
+  theme: base
+  themeVariables:
+    fontFamily: 'Noto Sans, sans-serif'
+    fontSize: '18px'
+    primaryColor: '#eaf2fa'
+    primaryTextColor: '#162f45'
+    primaryBorderColor: '#52718d'
+    lineColor: '#39536a'
+    edgeLabelBackground: '#ffffff'
+    clusterBkg: '#f6f8fa'
+    clusterBorder: '#b1c3d1'
+  flowchart:
+    htmlLabels: false
+    nodeSpacing: 10
+    rankSpacing: 22
+    padding: 8
+---
+flowchart LR
+    subgraph exportRoutes["Security events, audit export and cluster operations"]
+        direction TB
+        sender["Keycloak event endpoints<br/>and log exporters"]
+        receiver["Security event<br/>receiver"]
+        collector["OpenTelemetry<br/>collector"]
+        syslog["Syslog receiver"]
+        controller["Keycloak Operator"]
+        api["Kubernetes API<br/>Including Secrets"]
+        sender -->|"TR23 Push"| receiver
+        receiver -->|"TR24 Poll<br/>Main listener"| sender
+        sender -->|"TR25 OTLP<br/>Log export"| collector
+        sender -->|"TR26 Syslog<br/>TCP, UDP or TLS"| syslog
+        controller -->|"TR27 HTTPS"| api
+    end
+
+    subgraph identityRoutes["Directory and outbound application clients"]
+        direction TB
+        iam["Keycloak server clients"]
+        ldap["LDAP<br/>directory"]
+        kdc["Kerberos<br/>server"]
+        sssd["Host identity<br/>service"]
+        origin["Application or<br/>identity provider"]
+        forward["Forward<br/>proxy"]
+        tokenIssuer["Mail token<br/>issuer"]
+        mail["Mail relay"]
+        iam -->|"TR15 LDAP<br/>Plain or TLS"| ldap
+        iam -->|"TR16 Kerberos"| kdc
+        iam -->|"TR17 Local<br/>D-Bus"| sssd
+        iam -->|"TR18 Local<br/>PAM"| sssd
+        iam -->|"TR19 HTTP<br/>or HTTPS"| origin
+        iam -->|"TR20 Proxy<br/>route"| forward
+        iam -->|"TR21 OAuth"| tokenIssuer
+        iam -->|"TR22 SMTP<br/>Optional TLS"| mail
+    end
+
+    subgraph storageRoutes["Persistence and cluster transport"]
+        direction TB
+        runtime["Keycloak node"]
+        database["Database<br/>Realm and session data"]
+        cluster["Keycloak cluster peer<br/>Session data"]
+        cache["External Infinispan<br/>Configured caches"]
+        runtime -->|"TR11 JDBC<br/>Driver and URL decide TLS"| database
+        runtime -->|"TR12 Default<br/>cluster TLS"| cluster
+        cluster -->|"TR13 Default<br/>cluster TLS"| runtime
+        runtime -->|"TR14 Hot Rod<br/>Configurable TLS"| cache
+    end
+
+    subgraph managementRoutes["Management listener: health and metrics"]
+        direction TB
+        probe["Health probe"]
+        scraper["Metrics scraper"]
+        kubelet["Kubelet probe"]
+        management["Keycloak management listener"]
+        probe -->|"TR08 HTTP or HTTPS"| management
+        scraper -->|"TR09 HTTP or HTTPS"| management
+        kubelet -->|"TR10 HTTP or HTTPS"| management
+    end
+
+    subgraph mainRoutes["Main listener: identity and administration"]
+        direction TB
+        browser["Browser"]
+        ingress["Terminating reverse proxy"]
+        admin["Admin REST client"]
+        operator["Keycloak Operator"]
+        main["Keycloak main listener<br/>Admin Console and Admin REST"]
+        browser -->|"TR01 HTTPS<br/>Direct or passthrough"| main
+        browser -->|"TR02 TLS ends here"| ingress
+        ingress -->|"TR03 TLS<br/>Re-encrypt"| main
+        ingress -->|"TR04 HTTP<br/>Edge backend"| main
+        ingress -.->|"TR05 Forwarded<br/>cert header"| main
+        admin -->|"TR06 HTTPS"| main
+        operator -->|"TR07 HTTPS<br/>Optional mutual TLS"| main
+    end
+
+    classDef keycloak fill:#dceaf7,stroke:#456b8b,stroke-width:2px
+    class main,management,runtime,iam,sender,operator,controller keycloak

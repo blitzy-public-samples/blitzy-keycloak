@@ -1,0 +1,118 @@
+unit,search_group,hits_reviewed,assets_recorded,hits_set_aside,reason
+RUN,Java crypto calls,31,12,26,"Further evidence for a recorded asset: 1; Comment, import, type name or prose: 25; Assets recorded from code beside a match, not on it: 7"
+RUN,Keycloak wrappers,8,2,6,"Further evidence for a recorded asset: 1; Reference only, no operation or choice of its own: 4; Comment, import, type name or prose: 1"
+RUN,Provider registration,7,4,4,"Reference only, no operation or choice of its own: 4; Assets recorded from code beside a match, not on it: 1"
+RUN,Policy and overrides,5,6,3,"Reference only, no operation or choice of its own: 3; Assets recorded from code beside a match, not on it: 4"
+RUN,Algorithm identifiers,251,29,221,"Same asset counted under an earlier search group: 3; Further evidence for a recorded asset: 6; Reference only, no operation or choice of its own: 87; Comment, import, type name or prose: 125; Assets recorded from code beside a match, not on it: 3"
+RUN,TLS and trust configuration,1748,64,1625,"Same asset counted under an earlier search group: 10; Further evidence for a recorded asset: 67; Reference only, no operation or choice of its own: 633; Comment, import, type name or prose: 915; Assets recorded from code beside a match, not on it: 5"
+RUN,Stored values,101,0,101,"Same asset counted under an earlier search group: 10; Reference only, no operation or choice of its own: 91"
+RUN,Key material,23,17,4,Further evidence for a recorded asset: 4
+RUN,Browser and Node,0,0,0,No match in this unit
+RUN,Kubernetes and containers,0,0,0,No match in this unit
+RUN,Dependencies,92,0,92,"Reference only, no operation or choice of its own: 92"
+RUN,Build and release,0,0,0,No match in this unit
+RUN,Opaque inputs,8,0,8,Same asset counted under an earlier search group: 8
+IAM,Java crypto calls,1470,232,1230,"Further evidence for a recorded asset: 13; Reference only, no operation or choice of its own: 37; Comment, import, type name or prose: 1180; Assets recorded from code beside a match, not on it: 18"
+IAM,Keycloak wrappers,1141,267,818,"Same asset counted under an earlier search group: 1; Further evidence for a recorded asset: 103; Reference only, no operation or choice of its own: 238; Comment, import, type name or prose: 476; Assets recorded from code beside a match, not on it: 13"
+IAM,Provider registration,230,74,156,"Reference only, no operation or choice of its own: 156"
+IAM,Policy and overrides,493,24,480,"Same asset counted under an earlier search group: 9; Further evidence for a recorded asset: 8; Reference only, no operation or choice of its own: 451; Comment, import, type name or prose: 12; Assets recorded from code beside a match, not on it: 11"
+IAM,Algorithm identifiers,2107,475,1617,"Same asset counted under an earlier search group: 171; Further evidence for a recorded asset: 82; Reference only, no operation or choice of its own: 1107; Comment, import, type name or prose: 257; Assets recorded from code beside a match, not on it: 17"
+IAM,TLS and trust configuration,1247,28,1202,"Same asset counted under an earlier search group: 45; Further evidence for a recorded asset: 30; Reference only, no operation or choice of its own: 926; Comment, import, type name or prose: 201; Assets recorded from code beside a match, not on it: 3"
+IAM,Stored values,27,0,27,"Same asset counted under an earlier search group: 13; Reference only, no operation or choice of its own: 14"
+IAM,Key material,138,75,37,"Same asset counted under an earlier search group: 10; Further evidence for a recorded asset: 5; Reference only, no operation or choice of its own: 22"
+IAM,Browser and Node,2,0,2,Same asset counted under an earlier search group: 1; Further evidence for a recorded asset: 1
+IAM,Kubernetes and containers,0,0,0,No match in this unit
+IAM,Dependencies,133,0,133,"Reference only, no operation or choice of its own: 132; Comment, import, type name or prose: 1"
+IAM,Build and release,0,0,0,No match in this unit
+IAM,Opaque inputs,7,0,7,"Same asset counted under an earlier search group: 5; Reference only, no operation or choice of its own: 2"
+PER,Java crypto calls,26,7,19,"Comment, import, type name or prose: 19"
+PER,Keycloak wrappers,119,11,102,"Further evidence for a recorded asset: 34; Reference only, no operation or choice of its own: 49; Comment, import, type name or prose: 19"
+PER,Provider registration,10,5,5,"Reference only, no operation or choice of its own: 5"
+PER,Policy and overrides,55,6,48,"Reference only, no operation or choice of its own: 48"
+PER,Algorithm identifiers,70,19,46,"Same asset counted under an earlier search group: 6; Further evidence for a recorded asset: 2; Reference only, no operation or choice of its own: 31; Comment, import, type name or prose: 7; Assets recorded from code beside a match, not on it: 1"
+PER,TLS and trust configuration,98,4,94,"Same asset counted under an earlier search group: 4; Further evidence for a recorded asset: 5; Reference only, no operation or choice of its own: 51; Comment, import, type name or prose: 34"
+PER,Stored values,199,2,176,"Same asset counted under an earlier search group: 12; Further evidence for a recorded asset: 4; Reference only, no operation or choice of its own: 149; Comment, import, type name or prose: 11"
+PER,Key material,0,0,0,No match in this unit
+PER,Browser and Node,0,0,0,No match in this unit
+PER,Kubernetes and containers,0,0,0,No match in this unit
+PER,Dependencies,36,0,36,"Reference only, no operation or choice of its own: 35; Comment, import, type name or prose: 1"
+PER,Build and release,0,0,0,No match in this unit
+PER,Opaque inputs,0,0,0,No match in this unit
+IDA,Java crypto calls,22,9,15,"Comment, import, type name or prose: 15; Assets recorded from code beside a match, not on it: 3"
+IDA,Keycloak wrappers,60,15,47,"Further evidence for a recorded asset: 9; Reference only, no operation or choice of its own: 10; Comment, import, type name or prose: 28; Assets recorded from code beside a match, not on it: 2"
+IDA,Provider registration,15,0,15,"Reference only, no operation or choice of its own: 15"
+IDA,Policy and overrides,38,1,38,"Further evidence for a recorded asset: 3; Reference only, no operation or choice of its own: 34; Comment, import, type name or prose: 1; Assets recorded from code beside a match, not on it: 1"
+IDA,Algorithm identifiers,25,9,16,"Same asset counted under an earlier search group: 4; Further evidence for a recorded asset: 1; Reference only, no operation or choice of its own: 6; Comment, import, type name or prose: 5"
+IDA,TLS and trust configuration,94,5,88,"Same asset counted under an earlier search group: 4; Further evidence for a recorded asset: 10; Reference only, no operation or choice of its own: 41; Comment, import, type name or prose: 33; Assets recorded from code beside a match, not on it: 1"
+IDA,Stored values,0,0,0,No match in this unit
+IDA,Key material,2,1,1,"Reference only, no operation or choice of its own: 1"
+IDA,Browser and Node,0,0,0,No match in this unit
+IDA,Kubernetes and containers,0,0,0,No match in this unit
+IDA,Dependencies,8,0,8,"Reference only, no operation or choice of its own: 8"
+IDA,Build and release,0,0,0,No match in this unit
+IDA,Opaque inputs,1,0,1,Same asset counted under an earlier search group: 1
+CON,Java crypto calls,0,0,0,No match in this unit
+CON,Keycloak wrappers,0,0,0,No match in this unit
+CON,Provider registration,0,0,0,No match in this unit
+CON,Policy and overrides,657,4,652,"Further evidence for a recorded asset: 6; Reference only, no operation or choice of its own: 190; Comment, import, type name or prose: 456"
+CON,Algorithm identifiers,1762,49,708,"Same asset counted under an earlier search group: 2; Further evidence for a recorded asset: 15; Reference only, no operation or choice of its own: 231; Comment, import, type name or prose: 460"
+CON,TLS and trust configuration,290,3,287,"Further evidence for a recorded asset: 6; Reference only, no operation or choice of its own: 25; Comment, import, type name or prose: 256"
+CON,Stored values,1189,3,1186,"Reference only, no operation or choice of its own: 1186"
+CON,Key material,16,5,8,"Same asset counted under an earlier search group: 6; Further evidence for a recorded asset: 1; Reference only, no operation or choice of its own: 1"
+CON,Browser and Node,38,9,20,"Same asset counted under an earlier search group: 2; Further evidence for a recorded asset: 8; Reference only, no operation or choice of its own: 6; Comment, import, type name or prose: 4"
+CON,Kubernetes and containers,0,0,0,No match in this unit
+CON,Dependencies,18,0,18,"Reference only, no operation or choice of its own: 18"
+CON,Build and release,0,0,0,No match in this unit
+CON,Opaque inputs,205,0,205,"Reference only, no operation or choice of its own: 205"
+OPR,Java crypto calls,22,7,15,"Further evidence for a recorded asset: 2; Comment, import, type name or prose: 13"
+OPR,Keycloak wrappers,0,0,0,No match in this unit
+OPR,Provider registration,0,0,0,No match in this unit
+OPR,Policy and overrides,33,6,27,"Reference only, no operation or choice of its own: 27"
+OPR,Algorithm identifiers,50,24,23,"Same asset counted under an earlier search group: 7; Reference only, no operation or choice of its own: 12; Comment, import, type name or prose: 4"
+OPR,TLS and trust configuration,116,5,99,"Same asset counted under an earlier search group: 2; Further evidence for a recorded asset: 16; Reference only, no operation or choice of its own: 71; Comment, import, type name or prose: 10"
+OPR,Stored values,0,0,0,No match in this unit
+OPR,Key material,23,17,0,Every match locates a recorded asset
+OPR,Browser and Node,0,0,0,No match in this unit
+OPR,Kubernetes and containers,585,21,560,"Same asset counted under an earlier search group: 25; Further evidence for a recorded asset: 41; Reference only, no operation or choice of its own: 489; Comment, import, type name or prose: 5"
+OPR,Dependencies,10,0,10,"Reference only, no operation or choice of its own: 10"
+OPR,Build and release,0,0,0,No match in this unit
+OPR,Opaque inputs,1,0,1,"Reference only, no operation or choice of its own: 1"
+TSA,Java crypto calls,568,109,455,"Reference only, no operation or choice of its own: 21; Comment, import, type name or prose: 434"
+TSA,Keycloak wrappers,852,166,610,"Same asset counted under an earlier search group: 2; Further evidence for a recorded asset: 62; Reference only, no operation or choice of its own: 232; Comment, import, type name or prose: 314; Assets recorded from code beside a match, not on it: 4"
+TSA,Provider registration,20,1,19,"Reference only, no operation or choice of its own: 19"
+TSA,Policy and overrides,952,139,741,"Further evidence for a recorded asset: 1; Reference only, no operation or choice of its own: 674; Comment, import, type name or prose: 66; Assets recorded from code beside a match, not on it: 6"
+TSA,Algorithm identifiers,2638,634,1767,"Same asset counted under an earlier search group: 306; Further evidence for a recorded asset: 67; Reference only, no operation or choice of its own: 1191; Comment, import, type name or prose: 203; Assets recorded from code beside a match, not on it: 16"
+TSA,TLS and trust configuration,994,56,900,"Same asset counted under an earlier search group: 26; Further evidence for a recorded asset: 30; Reference only, no operation or choice of its own: 608; Comment, import, type name or prose: 236"
+TSA,Stored values,1600,109,1399,"Same asset counted under an earlier search group: 129; Reference only, no operation or choice of its own: 1270"
+TSA,Key material,425,195,209,"Same asset counted under an earlier search group: 149; Further evidence for a recorded asset: 53; Reference only, no operation or choice of its own: 7"
+TSA,Browser and Node,0,0,0,No match in this unit
+TSA,Kubernetes and containers,1,0,1,"Reference only, no operation or choice of its own: 1"
+TSA,Dependencies,510,0,510,"Reference only, no operation or choice of its own: 481; Comment, import, type name or prose: 29"
+TSA,Build and release,4,0,4,"Reference only, no operation or choice of its own: 4"
+TSA,Opaque inputs,70,0,70,Same asset counted under an earlier search group: 70
+DOC,Java crypto calls,0,0,0,No match in this unit
+DOC,Keycloak wrappers,0,0,0,No match in this unit
+DOC,Provider registration,0,0,0,No match in this unit
+DOC,Policy and overrides,17,0,17,"Comment, import, type name or prose: 17"
+DOC,Algorithm identifiers,260,0,260,"Comment, import, type name or prose: 260"
+DOC,TLS and trust configuration,573,0,573,"Reference only, no operation or choice of its own: 16; Comment, import, type name or prose: 557"
+DOC,Stored values,0,0,0,No match in this unit
+DOC,Key material,9,0,9,"Reference only, no operation or choice of its own: 9"
+DOC,Browser and Node,0,0,0,No match in this unit
+DOC,Kubernetes and containers,104,0,104,"Reference only, no operation or choice of its own: 104"
+DOC,Dependencies,2,0,2,"Reference only, no operation or choice of its own: 2"
+DOC,Build and release,1,0,1,"Reference only, no operation or choice of its own: 1"
+DOC,Opaque inputs,457,0,457,"Reference only, no operation or choice of its own: 457"
+GOV,Java crypto calls,3,2,1,"Comment, import, type name or prose: 1"
+GOV,Keycloak wrappers,0,0,0,No match in this unit
+GOV,Provider registration,0,0,0,No match in this unit
+GOV,Policy and overrides,1,0,1,"Reference only, no operation or choice of its own: 1"
+GOV,Algorithm identifiers,22,18,14,"Same asset counted under an earlier search group: 6; Reference only, no operation or choice of its own: 5; Comment, import, type name or prose: 3"
+GOV,TLS and trust configuration,17,2,13,"Same asset counted under an earlier search group: 3; Further evidence for a recorded asset: 1; Reference only, no operation or choice of its own: 7; Comment, import, type name or prose: 2"
+GOV,Stored values,0,0,0,No match in this unit
+GOV,Key material,0,0,0,No match in this unit
+GOV,Browser and Node,0,0,0,No match in this unit
+GOV,Kubernetes and containers,0,0,0,No match in this unit
+GOV,Dependencies,164,2,160,"Further evidence for a recorded asset: 3; Reference only, no operation or choice of its own: 157"
+GOV,Build and release,22,4,18,"Same asset counted under an earlier search group: 9; Further evidence for a recorded asset: 4; Reference only, no operation or choice of its own: 3; Comment, import, type name or prose: 2"
+GOV,Opaque inputs,1,0,1,"Reference only, no operation or choice of its own: 1"

@@ -1,0 +1,86 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "Measured production asset counts by accountable domain and inferred risk band. UNKNOWN is separate from the scored bands.",
+  "title": {
+    "text": "Production assets by domain and risk band",
+    "subtitle": [
+      "Asset counts are measured. Risk bands are inferred.",
+      "Darker cells have more assets. Blank cells have none."
+    ],
+    "anchor": "start",
+    "offset": 12
+  },
+  "data": {
+    "url": "../data/2-cbom.csv",
+    "format": {
+      "type": "csv",
+      "parse": {
+        "row_type": "string",
+        "scope_tag": "string",
+        "domain": "string",
+        "risk_band": "string"
+      }
+    }
+  },
+  "transform": [
+    {
+      "filter": "datum.row_type === 'asset' && datum.scope_tag === 'PROD'"
+    },
+    {
+      "aggregate": [{ "op": "count", "as": "asset_count" }],
+      "groupby": ["domain", "risk_band"]
+    }
+  ],
+  "width": 396,
+  "height": { "step": 36 },
+  "encoding": {
+    "x": {
+      "field": "risk_band",
+      "type": "nominal",
+      "scale": { "domain": ["1", "2", "3", "UNKNOWN"], "padding": 0.05 },
+      "axis": {
+        "title": null,
+        "orient": "top",
+        "labelAngle": 0,
+        "labelExpr": "datum.label === 'UNKNOWN' ? 'UNKNOWN' : 'Band ' + datum.label"
+      }
+    },
+    "y": {
+      "field": "domain",
+      "type": "nominal",
+      "sort": "ascending",
+      "scale": { "padding": 0.1 },
+      "axis": { "title": null, "labelLimit": 250 }
+    }
+  },
+  "layer": [
+    {
+      "mark": { "type": "rect", "cornerRadius": 3 },
+      "encoding": {
+        "color": {
+          "field": "asset_count",
+          "type": "quantitative",
+          "scale": { "domainMin": 0, "range": ["#e7f0f9", "#7ea8d0"] },
+          "legend": null
+        },
+        "tooltip": [
+          { "field": "domain", "type": "nominal", "title": "Accountable domain" },
+          { "field": "risk_band", "type": "nominal", "title": "Inferred risk band" },
+          { "field": "asset_count", "type": "quantitative", "title": "Measured asset count", "format": ",d" }
+        ]
+      }
+    },
+    {
+      "mark": { "type": "text", "color": "#172d42", "fontSize": 13, "fontWeight": "bold", "aria": false },
+      "encoding": {
+        "text": { "field": "asset_count", "type": "quantitative", "format": ",d" }
+      }
+    }
+  ],
+  "config": {
+    "font": "Noto Sans",
+    "view": { "stroke": null },
+    "title": { "fontSize": 16, "subtitleFontSize": 11 },
+    "axis": { "domain": false, "ticks": false, "labelPadding": 6, "labelFontSize": 12 }
+  }
+}
