@@ -4,7 +4,7 @@ RUN,Keycloak wrappers,8,2,6,"Further evidence for a recorded asset: 1; Reference
 RUN,Provider registration,7,4,4,"Reference only, no operation or choice of its own: 4; Assets recorded from code beside a match, not on it: 1"
 RUN,Policy and overrides,5,6,3,"Reference only, no operation or choice of its own: 3; Assets recorded from code beside a match, not on it: 4"
 RUN,Algorithm identifiers,251,29,221,"Same asset counted under an earlier search group: 3; Further evidence for a recorded asset: 6; Reference only, no operation or choice of its own: 87; Comment, import, type name or prose: 125; Assets recorded from code beside a match, not on it: 3"
-RUN,TLS and trust configuration,1748,64,1625,"Same asset counted under an earlier search group: 10; Further evidence for a recorded asset: 67; Reference only, no operation or choice of its own: 633; Comment, import, type name or prose: 915; Assets recorded from code beside a match, not on it: 5"
+RUN,TLS and trust configuration,1750,66,1625,"Same asset counted under an earlier search group: 10; Further evidence for a recorded asset: 67; Reference only, no operation or choice of its own: 633; Comment, import, type name or prose: 915; Assets recorded from code beside a match, not on it: 5; Syslog transport hits recorded as assets: 2 ([quarkus/config-api/src/main/java/org/keycloak/config/LoggingOptions.java:L307-L312] and [quarkus/runtime/src/main/java/org/keycloak/quarkus/runtime/configuration/mappers/LoggingPropertyMappers.java:L255-L259])"
 RUN,Stored values,101,0,101,"Same asset counted under an earlier search group: 10; Reference only, no operation or choice of its own: 91"
 RUN,Key material,23,17,4,Further evidence for a recorded asset: 4
 RUN,Browser and Node,0,0,0,No match in this unit
@@ -77,7 +77,7 @@ OPR,Kubernetes and containers,585,21,560,"Same asset counted under an earlier se
 OPR,Dependencies,10,0,10,"Reference only, no operation or choice of its own: 10"
 OPR,Build and release,0,0,0,No match in this unit
 OPR,Opaque inputs,1,0,1,"Reference only, no operation or choice of its own: 1"
-TSA,Java crypto calls,568,109,455,"Reference only, no operation or choice of its own: 21; Comment, import, type name or prose: 434"
+TSA,Java crypto calls,568,108,456,"Further evidence for a recorded asset: 1 (MutualTLSUtils.java:L143 uses the SHA-256 selected at L139); Reference only, no operation or choice of its own: 21; Comment, import, type name or prose: 434"
 TSA,Keycloak wrappers,852,166,610,"Same asset counted under an earlier search group: 2; Further evidence for a recorded asset: 62; Reference only, no operation or choice of its own: 232; Comment, import, type name or prose: 314; Assets recorded from code beside a match, not on it: 4"
 TSA,Provider registration,20,1,19,"Reference only, no operation or choice of its own: 19"
 TSA,Policy and overrides,952,139,741,"Further evidence for a recorded asset: 1; Reference only, no operation or choice of its own: 674; Comment, import, type name or prose: 66; Assets recorded from code beside a match, not on it: 6"
