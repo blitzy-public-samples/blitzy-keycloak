@@ -1,0 +1,62 @@
+---
+config:
+  htmlLabels: false
+  theme: base
+  themeCSS: ".edgeLabel rect { opacity: 1 !important; }"
+  themeVariables:
+    primaryColor: "#e8f1fc"
+    primaryBorderColor: "#64748b"
+    clusterBkg: "#f8fafc"
+    clusterBorder: "#94a3b8"
+    edgeLabelBackground: "#ffffff"
+  flowchart:
+    htmlLabels: false
+    nodeSpacing: 24
+    rankSpacing: 20
+    padding: 8
+    wrappingWidth: 365
+---
+flowchart TB
+    accTitle: Proposed certificate and realm signing chains
+    accDescr: Endpoint and cluster peers verify certificates on the TLS hop. OIDC applications verify realm tokens using a separate public key set. TLS key exchange does not supply either kind of authenticity.
+
+    subgraph Certificates["Certificate authenticity (DE-05, DE-06, DE-12)"]
+        direction TB
+        issuer["Issuer and trust anchor<br/>SLH-DSA-SHA2-128s roots only if<br/>policy and consumers allow"]
+        issuance["Endpoint certificate issuance<br/>Proposed ML-DSA-65<br/>Requires authority and library support"]
+        endpoint["TLS endpoint, including mutual TLS"]
+        tlsPeer["TLS peer<br/>Validate chain and applicable revocation"]
+        status["CRL issuer or OCSP responder<br/>Use SHA-256 OCSP ID only if<br/>the responder accepts it"]
+        construction["Default-provider certificate construction<br/>Not proof of TLS, FIPS or peer support"]
+        cluster["Cluster certificate SPI<br/>Proposed ML-DSA-65"]
+        clusterPeer["Cluster peers<br/>Authenticate with cluster trust"]
+
+        issuer -->|"CS01 · FAM-16: Issue"| issuance
+        issuer -.->|"CS02 · FAM-25: Trust anchors"| tlsPeer
+        issuance -->|"CS03 · FAM-02: Install chain"| endpoint
+        endpoint -->|"CS04 · FAM-02: Present chain"| tlsPeer
+        construction -.->|"CS05 · FAM-36: Construction only"| cluster
+        cluster -->|"CS06 · FAM-03: Present credentials"| clusterPeer
+        status -->|"CS07 · FAM-25: Signed status"| tlsPeer
+        tlsPeer -->|"CS08 · FAM-26: OCSP ID"| status
+    end
+
+    tlsBoundary["CS04 / CS06: ML-DSA TLS authentication<br/>is not yet a published standard.<br/>Requires a published profile, compatible<br/>runtime and peers, and validated<br/>provider support where FIPS applies.<br/>DE-04 / FAM-01: Hybrid key exchange<br/>protects session confidentiality,<br/>not certificate or token authenticity."]
+
+    subgraph Realm["Realm token authenticity (DE-07, DE-11)"]
+        direction TB
+        keys["Realm rotation: classical and<br/>proposed ML-DSA-65 keys coexist"]
+        signer["Realm token signer<br/>Registered algorithm and matching active key"]
+        jwks["Realm JWKS<br/>Publication does not enable signing"]
+        app["OIDC relying party<br/>Require client algorithm support<br/>Verify using the matching public key"]
+
+        keys -->|"CS09 · FAM-14: Select active key"| signer
+        signer -->|"CS10 · FAM-04: One signature per token"| app
+        keys -->|"CS11 · FAM-14: Publish public keys"| jwks
+        jwks -->|"CS12: Serve public keys"| app
+    end
+
+    Certificates ~~~ tlsBoundary ~~~ Realm
+
+    classDef context fill:#f1f5f9,stroke:#64748b,color:#172b4d
+    class tlsBoundary context

@@ -1,0 +1,63 @@
+---
+title: Proposed crypto-agile architecture
+config:
+  htmlLabels: false
+  theme: base
+  themeCSS: ".edgeLabel rect { opacity: 1 !important; }"
+  themeVariables:
+    fontFamily: 'Noto Sans, sans-serif'
+    fontSize: '18px'
+    lineColor: '#40546b'
+    edgeLabelBackground: "#ffffff"
+  flowchart:
+    htmlLabels: false
+    nodeSpacing: 20
+    rankSpacing: 32
+    padding: 8
+---
+flowchart TB
+    accTitle: Proposed crypto-agile architecture
+    accDescr: E keys mark pinned evidence; DE keys mark proposed design. Optimized build registers SPI providers. Java ServiceLoader selects the primitive provider separately. Transport is enforced before a realm is known. OIDC discovery reads the registry without enforcing policy.
+
+    subgraph Init["Separate provider selection and registration"]
+        direction LR
+        subgraph Build["Optimized build and provider registration"]
+            spi["E1: Configure and enable SPI providers<br/>Rebuild to populate the SPI registry"]:::evidence
+        end
+        primitive["E2: Java ServiceLoader selects<br/>the primitive provider at initialization<br/>DE-01: Abstraction and capability reporting"]:::boundary
+        Build ~~~ primitive
+    end
+
+    subgraph Transport["Pre-realm transport"]
+        startup["E5: JSSE provider at startup<br/>Reads process-wide groups once<br/>Operator list overrides feature list"]:::evidence
+        groups["DE-04: Hybrid TLS key exchange<br/>Proposed groups per listener<br/>and outbound client"]:::design
+        proxy["E8: Terminating proxy, if used<br/>Controls client-facing TLS<br/>Separate Keycloak hop"]:::evidence
+        hops["E6: Main listener, including /admin<br/>E7: Management, health and metrics<br/>E5: Outbound, client JSSE protocols"]:::evidence
+        gates["Check FIPS approval and peer readiness<br/>separately from provider availability"]:::design
+        chain["DE-12: Certificate and signing chain"]:::design
+        certs["DE-05: TLS certificate authentication<br/>DE-06: Cluster certificates via SPI"]:::design
+        startup -.-> groups
+        proxy -->|Main listener hop| hops
+        groups -->|Key exchange| hops
+        gates -.-> groups & certs
+        chain --> certs
+    end
+
+    subgraph Requests["Request-time realm and client policy"]
+        registry["E3: Session factory registry<br/>DE-02: Algorithm registry"]:::boundary
+        discovery["E4: OIDC discovery<br/>Read-only advertisement"]:::evidence
+        policy["DE-03: Permitted and default algorithms<br/>DE-14: Retirement and approved exceptions"]:::design
+        crypto["DE-07: Token signing and verification<br/>DE-08: Token encryption<br/>DE-09: SAML cryptography<br/>DE-10: Passkeys and verifiable credentials"]:::design
+        controls["DE-11: Key rotation and custody<br/>DE-13: Symmetric and hash resizing,<br/>password parameters"]:::design
+        registry -->|Factory IDs| discovery
+        policy -->|Algorithm lookup| registry
+        registry -->|Implementation| crypto
+        policy --> controls
+    end
+
+    Init ~~~ Transport
+    Transport -->|After main listener transport| Requests
+
+    classDef evidence fill:#f1f5f9,stroke:#52677c,color:#172c40
+    classDef design fill:#e8f2ff,stroke:#27598a,color:#142f4c
+    classDef boundary fill:#e8f2ff,stroke:#27598a,stroke-dasharray:4 2,color:#142f4c
