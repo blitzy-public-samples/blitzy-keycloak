@@ -1,9 +1,10 @@
 ---
 config:
   htmlLabels: false
+  fontFamily: 'Noto Sans, sans-serif'
   theme: base
+  themeCSS: '.edgeLabel rect { opacity: 1 !important; }'
   themeVariables:
-    fontFamily: 'Noto Sans, sans-serif'
     fontSize: '18px'
     primaryColor: '#eaf2fa'
     primaryTextColor: '#162f45'
@@ -14,9 +15,10 @@ config:
     clusterBorder: '#b1c3d1'
   flowchart:
     htmlLabels: false
-    nodeSpacing: 10
-    rankSpacing: 22
+    nodeSpacing: 22
+    rankSpacing: 21
     padding: 8
+    curve: monotoneY
 ---
 flowchart LR
     subgraph exportRoutes["Security events, audit export and cluster operations"]
@@ -27,7 +29,7 @@ flowchart LR
         syslog["Syslog receiver"]
         controller["Keycloak Operator"]
         api["Kubernetes API<br/>Including Secrets"]
-        sender -->|"TR23 Push"| receiver
+        sender -->|"TR23<br/>Push"| receiver
         receiver -->|"TR24 Poll<br/>Main listener"| sender
         sender -->|"TR25 OTLP<br/>Log export"| collector
         sender -->|"TR26 Syslog<br/>TCP, UDP or TLS"| syslog
@@ -86,7 +88,7 @@ flowchart LR
         main["Keycloak main listener<br/>Admin Console and Admin REST"]
         browser -->|"TR01 HTTPS<br/>Direct or passthrough"| main
         browser -->|"TR02 TLS ends here"| ingress
-        ingress -->|"TR03 TLS<br/>Re-encrypt"| main
+        ingress -->|"TR03 TLS Re-encrypt"| main
         ingress -->|"TR04 HTTP<br/>Edge backend"| main
         ingress -.->|"TR05 Forwarded<br/>cert header"| main
         admin -->|"TR06 HTTPS"| main
