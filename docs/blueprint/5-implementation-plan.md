@@ -6,7 +6,7 @@ lang: en-US
 ## Executive summary
 
 Deliver the migration in gates: qualify one passkey exchange, finish the representative component, then expand by domain before retiring classical defaults.
-The measured baseline includes 234 PROD assets classified as quantum-vulnerable key exchange or signatures and 586 PROD assets whose algorithm or parameters are unknown [data/2-cbom.csv:row_type, scope_tag, class].
+The measured baseline includes 245 PROD assets classified as quantum-vulnerable key exchange or signatures and 746 PROD assets whose algorithm or parameters are unknown [data/2-cbom.csv:row_type, scope_tag, class].
 Give priority to long-lived data on exposed connections, but require qualification at the actual enforcement point before enabling a new algorithm or retiring an old one.
 **Evidence limits.** Repository evidence describes shipped behavior, not deployed peer support, effective deployment policy or production performance [data/3-external-interfaces.csv:evidenced_support] [2-business-rules-and-security.md:Security and vulnerability assessment].
 
@@ -43,14 +43,14 @@ The empty JAR is `quarkus/runtime/src/test/resources/providers/some.jar` [quarku
 
 | Class | PROD | TEST | VENDORED | TOOLING | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| CLASSICAL-WEAK | 17 | 58 | 0 | 5 | 80 |
-| Q-VULN-KX | 112 | 147 | 0 | 12 | 271 |
-| Q-VULN-SIG | 122 | 572 | 1 | 1 | 696 |
-| Q-RESIZE | 71 | 113 | 0 | 3 | 187 |
-| PQC-PRESENT | 31 | 36 | 0 | 0 | 67 |
-| Q-SAFE | 140 | 177 | 1 | 1 | 319 |
-| UNKNOWN | 586 | 677 | 94 | 6 | 1,363 |
-| Total | 1,079 | 1,780 | 96 | 28 | 2,983 |
+| CLASSICAL-WEAK | 35 | 71 | 5 | 5 | 116 |
+| Q-VULN-KX | 119 | 186 | 0 | 12 | 317 |
+| Q-VULN-SIG | 126 | 681 | 4 | 1 | 812 |
+| Q-RESIZE | 81 | 146 | 0 | 3 | 230 |
+| PQC-PRESENT | 31 | 42 | 0 | 0 | 73 |
+| Q-SAFE | 160 | 264 | 1 | 1 | 426 |
+| UNKNOWN | 746 | 907 | 93 | 16 | 1,762 |
+| Total | 1,298 | 2,297 | 103 | 38 | 3,736 |
 
 Class counts exclude coverage rows; the CycloneDX projection is not a second inventory [data/2-cbom.csv:row_type, class, scope_tag] [data/2-cbom.json:components].
 
@@ -83,12 +83,12 @@ Count reverse routing, health probe clients and Operator-configured kubelet prob
 
 | Component | Counterparty kinds | PROD Q-VULN-KX | PROD Q-VULN-SIG | Combined | PROD UNKNOWN | Known risk sum | Unknown risk scores | Counted interface rows |
 | ------ | -------: | -------: | -------: | ------: | --------: | -------: | --------: | ------------------------------------- |
-| CON | 1 | 11 | 1 | 12 | 20 | 135 | 0 | EXT-02, EXT-160, EXT-172 |
-| PER | 2 | 2 | 8 | 10 | 25 | 116 | 0 | EXT-32 to EXT-33 |
-| OPR | 1 | 0 | 0 | 0 | 14 | 0 | 0 | EXT-39, EXT-151 |
-| IAM | 34 | 92 | 110 | 202 | 435 | 2,029 | 0 | EXT-03 to EXT-06, EXT-14 to EXT-16, EXT-19 to EXT-20, EXT-22 to EXT-31, EXT-46, EXT-53 to EXT-55, EXT-58 to EXT-59, EXT-61, EXT-65 to EXT-83, EXT-86, EXT-88, EXT-92 to EXT-94, EXT-96 to EXT-102, EXT-107, EXT-117 to EXT-119, EXT-124 to EXT-126, EXT-133 to EXT-137, EXT-141 to EXT-142, EXT-161 to EXT-171, EXT-173 to EXT-175, EXT-180 to EXT-183, EXT-186 to EXT-210 |
-| IDA | 15 | 2 | 3 | 5 | 23 | 63 | 0 | EXT-07 to EXT-13, EXT-17 to EXT-18, EXT-21, EXT-47 to EXT-52, EXT-56 to EXT-57, EXT-60, EXT-87, EXT-89 to EXT-91, EXT-95, EXT-103 to EXT-106, EXT-108 to EXT-116, EXT-120 to EXT-121, EXT-123, EXT-127, EXT-129, EXT-131 to EXT-132, EXT-143 to EXT-149, EXT-184 to EXT-185 |
-| RUN | 8 | 5 | 0 | 5 | 69 | 75 | 0 | EXT-01, EXT-34 to EXT-38, EXT-62 to EXT-64, EXT-140, EXT-150, EXT-152 |
+| CON | 1 | 11 | 1 | 12 | 23 | 135 | 0 | EXT-02, EXT-160, EXT-172 |
+| PER | 2 | 2 | 8 | 10 | 32 | 116 | 0 | EXT-32 to EXT-33 |
+| OPR | 1 | 0 | 0 | 0 | 15 | 0 | 0 | EXT-39, EXT-151 |
+| IAM | 34 | 99 | 114 | 213 | 568 | 2,139 | 0 | EXT-03 to EXT-06, EXT-14 to EXT-16, EXT-19 to EXT-20, EXT-22 to EXT-31, EXT-46, EXT-53 to EXT-55, EXT-58 to EXT-59, EXT-61, EXT-65 to EXT-83, EXT-86, EXT-88, EXT-92 to EXT-94, EXT-96 to EXT-102, EXT-107, EXT-117 to EXT-119, EXT-124 to EXT-126, EXT-133 to EXT-137, EXT-141 to EXT-142, EXT-161 to EXT-171, EXT-173 to EXT-175, EXT-180 to EXT-183, EXT-186 to EXT-210 |
+| IDA | 15 | 2 | 3 | 5 | 31 | 63 | 0 | EXT-07 to EXT-13, EXT-17 to EXT-18, EXT-21, EXT-47 to EXT-52, EXT-56 to EXT-57, EXT-60, EXT-87, EXT-89 to EXT-91, EXT-95, EXT-103 to EXT-106, EXT-108 to EXT-116, EXT-120 to EXT-121, EXT-123, EXT-127, EXT-129, EXT-131 to EXT-132, EXT-143 to EXT-149, EXT-184 to EXT-185 |
+| RUN | 8 | 5 | 0 | 5 | 77 | 75 | 0 | EXT-01, EXT-34 to EXT-38, EXT-62 to EXT-64, EXT-140, EXT-150, EXT-152 |
 
 **Admin and Account Consoles** is the representative component: it leads the eligible set, ahead of Persistence and cluster coordination and the Kubernetes Operator [data/2-cbom.csv:accountable_component, class, risk_score] [data/3-external-interfaces.csv:EXT-02, EXT-32, EXT-33, EXT-39, EXT-151, EXT-160, EXT-172].
 The distinct owner and key pairs in the register establish the counts; the unknown PROD classes are disclosed separately and do not enter the ranking [data/3-external-interfaces.csv:owner_components, counterparty_key, counted] [data/2-cbom.csv:scope_tag, class].
@@ -116,33 +116,33 @@ Today the server maps realm policy names to supported COSE identifiers, dropping
 The browser adds ES256 only when the list it receives is empty; otherwise it passes through the supplied identifiers [themes/src/main/resources/theme/base/login/resources/js/webauthnRegister.js:L82-L96].
 For the proposed strict path, offer the realm's authorized ML-DSA-65 choice or refuse registration if it is unavailable; support classical registration only on the separately approved compatibility path [data/5-backlog.csv:WI-110] [data/4-tests.csv:T-23, T-24].
 For M-01, require T-23 to record ML-DSA-65 enrollment and a server-verified sign-in assertion with the feature enabled on the approved non-FIPS combination, paired with T-24 refusal and permitted compatibility evidence, plus form capacity, parity and rollback evidence [data/4-tests.csv:T-23, T-24, T-32, T-38, T-47] [docs/guides/server-admin/partials/authentication/webauthn.adoc:L137-L144].
-The separate evidence trace starts with the first qualifying asset in the slice with a work item: **CB-CON-0151** joins FAM-13, DE-10, FR-16 and WI-110 under BR-F-16 [data/2-cbom.csv:CB-CON-0151] [data/3-replacement-map.csv:FAM-13] [3-target-design.md:Representative component and proposed proof slice] [data/4-traceability.csv:FR-16] [data/5-backlog.csv:WI-110] [data/2-business-rules.csv:BR-F-16].
+The separate evidence trace starts with the first qualifying asset in the slice with a work item: **CB-CON-0215** joins FAM-13, DE-10, FR-16 and WI-110 under BR-F-16 [data/2-cbom.csv:CB-CON-0215] [data/3-replacement-map.csv:FAM-13] [3-target-design.md:Representative component and proposed proof slice] [data/4-traceability.csv:FR-16] [data/5-backlog.csv:WI-110] [data/2-business-rules.csv:BR-F-16].
 
 ## Engineering backlog
 
-The proposed backlog contains 452 work items and 252 exception rows [data/5-backlog.csv:row_type, id].
-Of those exceptions, 185 cover more than one asset; together the 252 rows cover 2,429 distinct assets [data/5-backlog.csv:row_type, asset_ids].
+The proposed backlog contains 456 work items and 289 exception rows [data/5-backlog.csv:row_type, id].
+Of those exceptions, 212 cover more than one asset; together the 289 rows cover 3,254 distinct assets [data/5-backlog.csv:row_type, asset_ids].
 A work item belongs to one accountable component, carries that component's size and joins the assets it treats; use a work package to coordinate related items across components [data/5-backlog.csv:component, size_class, asset_ids, work_package].
 Census-area evidence follows its accountable component without increasing that component's PROD count [data/2-cbom.csv:component, accountable_component, scope_tag].
 Rank by lowest asset band (Band 1: 15 to 25; Band 2: 8 to 14; Band 3: 1 to 7), descending sum of known scores and ascending ID; retain the unknown-score tally and put wholly unknown scores last [data/5-backlog.csv:priority_band, risk_score_sum, unknown_scores].
 
 | Priority band | Work items | Exceptions |
 | --- | ---: | ---: |
-| 1 | 152 | 47 |
-| 2 | 137 | 32 |
-| 3 | 152 | 172 |
-| UNKNOWN | 11 | 1 |
+| 1 | 158 | 49 |
+| 2 | 135 | 32 |
+| 3 | 151 | 205 |
+| UNKNOWN | 12 | 3 |
 
 | Work item in rank order (selected) | Accountable component | Size | Band | Known score sum | Unknown scores | Treatment |
 | ------------ | ------------ | ----- | ------: | ---------: | ---------: | -------------------------------------------- |
-| WI-001 | IAM | XL | 1 | 4,958 | 19 | Reconcile final evidence and retire defaults only after coexistence and rollback checks. |
-| WI-002 | RUN | L | 1 | 1,029 | 0 | Reconcile runtime evidence and close or renew exceptions. |
-| WI-003 | IAM | XL | 1 | 987 | 0 | Migrate eligible realm token signing after WI-004. |
-| WI-004 | IAM | XL | 1 | 987 | 0 | Qualify token signature support and request capacity. |
-| WI-020 | RUN | L | 1 | 428 | 0 | Qualify TLS certificates and verify listener and database peer trust separately in the generated Keycloak examples. |
-| WI-018 | IAM | XL | 1 | 401 | 0 | Qualify the browser and authenticator with positive registration and sign-in evidence separate from callback coverage. |
-| WI-016 | RUN | L | 1 | 376 | 0 | Qualify the runtime and each TLS hop, testing the generated fencing example separately from delivered paths. |
-| WI-408 | PER | M | 1 | 49 | 0 | Validate the generated Infinispan cross-site TLS examples separately from deployed trust chains. |
+| WI-001 | IAM | XL | 1 | 6,088 | 21 | Reconcile final evidence and retire defaults only after coexistence and rollback checks. |
+| WI-002 | RUN | L | 1 | 1,121 | 0 | Reconcile runtime evidence and close or renew exceptions. |
+| WI-003 | IAM | XL | 1 | 1,056 | 0 | Migrate eligible realm token signing after WI-004. |
+| WI-004 | IAM | XL | 1 | 1,056 | 0 | Qualify token signature support and request capacity. |
+| WI-020 | RUN | L | 1 | 507 | 0 | Qualify TLS certificates and verify listener and database peer trust separately in the generated Keycloak examples. |
+| WI-018 | IAM | XL | 1 | 409 | 0 | Qualify the browser and authenticator with positive registration and sign-in evidence separate from callback coverage. |
+| WI-016 | RUN | L | 1 | 390 | 0 | Qualify the runtime and each TLS hop, testing the generated fencing example separately from delivered paths. |
+| WI-408 | PER | L | 1 | 49 | 0 | Validate the generated Infinispan cross-site TLS examples separately from deployed trust chains. |
 | WI-082 | IAM | XL | 1 | 40 | 1 | Qualify the exact FIPS module and runtime combination; amend the applicable activation rules only for a qualified combination. |
 | WI-432 | RUN | L | 1 | 40 | 0 | Pin the qualified Bouncy Castle FIPS versions, limit hybrid TLS activation to qualified combinations, and update the FIPS guide. |
 | WI-110 | CON | L | 1 | 25 | 0 | Qualify the WebAuthn offer and sign-in after WI-075 and WI-112. |
@@ -155,7 +155,7 @@ Each PROD asset in `Q-VULN-KX`, `Q-VULN-SIG` or `CLASSICAL-WEAK` has a work item
 Every PROD `UNKNOWN` has parameter-resolution work; require dependent items to wait for the answer before applying the target [data/5-backlog.csv:asset_ids, title, depends_on].
 An exception is proposed for identified assets and requires a reason, a control and its limit, an approver and a review condition; record its expiry on approval and never count it as an interoperability pass [data/5-backlog.csv:row_type, asset_ids, reason, control, control_limit, approver_role, review_condition] [4-requirements-and-acceptance.md:Acceptance criteria you sign off on].
 For example, EXC-01 retains authorized classical verification keys for its listed FAM-04 assets while applications qualify; the security architecture owner reviews on capability or profile change or before expiry, and key coexistence provides no hybrid signature [data/5-backlog.csv:EXC-01].
-The FAM-22 legacy fixture exception covers only its listed TEST and TOOLING assets; neither that exception nor the unresolved deployment record EXC-25 authorizes fallback to a legacy type [data/2-business-rules.csv:BR-F-30] [data/3-replacement-map.csv:FAM-22] [data/5-backlog.csv:EXC-25].
+The FAM-22 legacy fixture exception covers only its listed TEST and TOOLING assets; neither that exception nor the unresolved deployment records EXC-25 and EXC-282 authorize fallback to a legacy type [data/2-business-rules.csv:BR-F-30] [data/3-replacement-map.csv:FAM-22] [data/5-backlog.csv:EXC-25, EXC-282].
 Retain seven generated deployment examples as file-level VENDORED assets with unknown algorithms or parameters, not as deployed trust evidence [data/2-cbom.csv:CB-DOC-0001, CB-DOC-0002, CB-DOC-0003, CB-DOC-0004, CB-DOC-0005, CB-DOC-0007, CB-DOC-0009].
 Keep peer verification enabled when validating the fencing, Infinispan cross-site TLS, and Keycloak listener and database TLS examples with synthetic material; qualify deployment settings separately [data/5-backlog.csv:EXC-248, EXC-249, EXC-250, WI-016, WI-408, WI-020].
 
@@ -174,16 +174,16 @@ The proposed footprint counts each affected source or configuration path once, n
 
 | Component | PROD assets | External counterparty kinds | Affected files | Size class | Deciding count |
 | ------------------------------- | ----------: | -------------: | -----------: | --------- | ----------------------- |
-| Quarkus runtime | 78 | 8 | 24 | L | PROD assets; counterparties |
-| Realm IAM services | 853 | 34 | 134 | XL | PROD assets; counterparties |
-| Persistence and cluster coordination | 48 | 2 | 9 | M | PROD assets; counterparties |
-| External identity adapters | 33 | 15 | 9 | L | counterparties |
-| Admin and Account Consoles | 52 | 1 | 9 | L | PROD assets |
-| Kubernetes Operator | 15 | 1 | 2 | M | PROD assets |
+| Quarkus runtime | 87 | 8 | 24 | L | PROD assets; counterparties |
+| Realm IAM services | 1,043 | 34 | 139 | XL | PROD assets; counterparties |
+| Persistence and cluster coordination | 56 | 2 | 9 | L | PROD assets |
+| External identity adapters | 41 | 15 | 13 | L | counterparties |
+| Admin and Account Consoles | 55 | 1 | 9 | L | PROD assets |
+| Kubernetes Operator | 16 | 1 | 2 | M | PROD assets |
 
 The allocation charges a path to the earliest phase that changes it and to the highest-ranked work item in that phase; later touches remain visible without another charge [data/5-footprint-allocation.csv:path, phase, work_item_id, charged, reason] [data/5-backlog.csv:priority_band, risk_score_sum, id].
 Each exception-only path has a single uncharged allocation and reason.
-The 330 allocation rows cover 186 charged paths and one exception-only path, which together support sizing of 187 affected files [data/5-footprint-allocation.csv:path, work_item_id, charged] [data/5-sizing.csv:affected_files].
+The 339 allocation rows cover 195 charged paths and one exception-only path, which together support sizing of 196 affected files [data/5-footprint-allocation.csv:path, work_item_id, charged] [data/5-sizing.csv:affected_files].
 Keep the outbound OAuth client-assertion disposition scoped to FAM-263; its exception does not establish peer capacity, and any charge for its shared broker source follows the changing work item, not the exception [data/3-replacement-map.csv:FAM-263] [data/3-limit-checks.csv:LC-308].
 In particular, `pom.xml` is charged once to WI-264 in PH-4.2, not again for WI-432, WI-433 or WI-434 in PH-5 [data/5-footprint-allocation.csv:pom.xml]. For the conditional FIPS startup guard, WI-432 records an uncharged touch because WI-015 already charges `HybridKeyExchange.java` in PH-5 [data/5-footprint-allocation.csv:WI-015, WI-432].
 
@@ -193,12 +193,12 @@ The table shows work item counts by package and component; IDs in parentheses id
 
 | Domain | Component | Work packages and work items | WP-10 exceptions |
 | ----------------- | ------------------- | ---------------------------------------------------- | -----------: |
-| Protocols and identity | IAM | WP-01: 1 (WI-075); WP-02: 74; WP-03: 53 (WI-024, WI-156); WP-04: 16 (WI-082); WP-05: 17; WP-06: 5 (WI-023, WI-155); WP-07: 6; WP-08: 35; WP-09: 18; WP-10: 1 (WI-001). | 118 |
-| Server platform | RUN | WP-02: 8; WP-03: 16; WP-04: 6 (WI-432); WP-06: 2 (WI-433, WI-434); WP-08: 2; WP-09: 11 (WI-264); WP-10: 1 (WI-002). | 41 |
-| Server platform | PER | WP-02: 11; WP-03: 14; WP-04: 3; WP-05: 2; WP-06: 2; WP-08: 7; WP-09: 3; WP-10: 1 (WI-150). | 21 |
-| Identity integration | IDA | WP-02: 14; WP-03: 23; WP-04: 3; WP-05: 6; WP-06: 3; WP-07: 2; WP-08: 1; WP-09: 11; WP-10: 1 (WI-021). | 41 |
-| User interfaces | CON | WP-01: 2 (WI-112, WI-110); WP-02: 8; WP-03: 14; WP-04: 2; WP-05: 3; WP-06: 4; WP-07: 3; WP-08: 3; WP-09: 4; WP-10: 1 (WI-014). | 16 |
-| Cluster operations | OPR | WP-02: 5; WP-03: 10; WP-04: 3; WP-08: 3; WP-09: 7; WP-10: 1 (WI-036). | 15 |
+| Protocols and identity | IAM | WP-01: 1 (WI-075); WP-02: 75; WP-03: 53 (WI-024, WI-156); WP-04: 16 (WI-082); WP-05: 17; WP-06: 5 (WI-023, WI-155); WP-07: 6; WP-08: 35; WP-09: 18; WP-10: 1 (WI-001). | 134 |
+| Server platform | RUN | WP-02: 8; WP-03: 16; WP-04: 6 (WI-432); WP-06: 2 (WI-433, WI-434); WP-08: 2; WP-09: 11 (WI-264); WP-10: 1 (WI-002). | 52 |
+| Server platform | PER | WP-02: 13; WP-03: 14; WP-04: 3; WP-05: 2; WP-06: 2; WP-08: 7; WP-09: 3; WP-10: 1 (WI-150). | 24 |
+| Identity integration | IDA | WP-02: 14; WP-03: 23; WP-04: 3; WP-05: 6; WP-06: 3; WP-07: 2; WP-08: 1; WP-09: 11; WP-10: 1 (WI-021). | 45 |
+| User interfaces | CON | WP-01: 2 (WI-112, WI-110); WP-02: 9; WP-03: 14; WP-04: 2; WP-05: 3; WP-06: 4; WP-07: 3; WP-08: 3; WP-09: 4; WP-10: 1 (WI-014). | 18 |
+| Cluster operations | OPR | WP-02: 5; WP-03: 10; WP-04: 3; WP-08: 3; WP-09: 7; WP-10: 1 (WI-036). | 16 |
 
 ## Work dependency matrix
 
@@ -227,11 +227,11 @@ The wave order uses the descending sum of known risk scores over all PROD assets
 
 | Domain | Known PROD risk sum | Unknown scores | Assignment |
 | --- | ---: | ---: | --- |
-| Protocols and identity | 9,190 | 23 | PH-4.1 |
-| Server platform | 1,656 | 0 | PH-4.2 |
-| Identity integration | 408 | 0 | PH-4.3 |
-| Cluster operations | 179 | 0 | PH-4.4 |
-| User interfaces | 602 | 4 | PH-1 to PH-3 sample; not ranked as an outside wave. |
+| Protocols and identity | 11,357 | 26 | PH-4.1 |
+| Server platform | 1,878 | 0 | PH-4.2 |
+| Identity integration | 528 | 0 | PH-4.3 |
+| Cluster operations | 194 | 0 | PH-4.4 |
+| User interfaces | 638 | 4 | PH-1 to PH-3 sample; not ranked as an outside wave. |
 
 ![Proposed phase sequence, with solid arrows for phase order and dotted arrows for additional wave prerequisites, not parallel phases.](charts/5-phase-sequence.svg)
 
@@ -253,7 +253,7 @@ The backlog supplies these direct wave prerequisites for PH-5; the first item in
 | ------------------ | ---------------------------------------------------------------------------------- |
 | PH-4.1 | WI-034 to WI-010; WI-035 to WI-003 and WI-004; WI-038 to WI-012 and WI-013; WI-043 to WI-005 and WI-006; WI-044 to WI-040; WI-089 to WI-033; WI-113 to WI-042; WI-114 to WI-079 and WI-081; WI-133 to WI-055 and WI-056; WI-163 to WI-023 and WI-024; WI-184 to WI-155 and WI-156; WI-185 to WI-160; WI-237 and WI-261 to WI-152; WI-238 to WI-181; WI-355 to WI-287; WI-425 to WI-082; WI-455 to WI-017 and WI-018. |
 | PH-4.2 | WI-031, WI-098 and WI-446 to WI-016; WI-179 to WI-173; WI-275 to WI-236; WI-299 to WI-260. |
-| PH-4.3 | WI-054 to WI-049; WI-090 to WI-070; WI-134 to WI-097; WI-135 to WI-059; WI-241 to WI-063 and WI-064; WI-250 to WI-175. |
+| PH-4.3 | WI-054 to WI-049; WI-090 to WI-070 and WI-457; WI-134 to WI-097; WI-135 to WI-059; WI-241 to WI-063 and WI-064; WI-250 to WI-175. |
 | PH-4.4 | WI-115 to WI-109; WI-326 to WI-286. |
 
 These milestones record evidence for the applicable subset, not approval of the final system; the acceptance population and thresholds are in [4-requirements-and-acceptance.md:Acceptance criteria you sign off on] and the requirement-to-test links are in [data/4-traceability.csv:acceptance_ids, test_ids].
@@ -268,7 +268,7 @@ A file charged once is the unit of extrapolation, not a productivity benchmark.
 | Codebase and data estate | See [Defined scope of delivery](#defined-scope-of-delivery) for the measured estate and the delivery boundaries. |
 | Benchmark | Use a separate authorized record for each approach with comparable cryptography replacement, languages and file unit; apply only the parallelism shown by the record [data/5-schedule-basis.csv:SB-001 to SB-010]. |
 | Target technical stack | The server compiles for Java 21 [pom.xml:L33-L41]; the server and Operator image recipes select OpenJDK 25 headless without pinning a patch or establishing what a deployment runs [quarkus/container/Dockerfile:L19-L28] [operator/Dockerfile:L1-L9]; the Admin and Account Consoles use TypeScript/TSX and the pnpm workspace build [js/package.json:L5-L17] [js/apps/admin-ui/src/main.tsx:file] [js/apps/account-ui/src/main.tsx:file]; the FIPS guide records testing on OpenJDK 25 but recommends OpenJDK 21 for FIPS 140-2 compliance, including custom FIPS images, because the underlying module is not officially validated on OpenJDK 25 [docs/guides/server/fips.adoc:L12-L15]; qualify each approved runtime/provider combination before changing a pin (RSK-04); proposed changes cover Java and Quarkus provider, registry and policy layers, console browser scripts, and protocol and custody boundaries [3-target-design.md:Target-state architecture]. |
-| Codebase scope boundary | P1: 1, P2: 8, P3: 34, P4: 143; total: 186 proposed charged files shared by both approaches [data/5-schedule-basis.csv:SB-011 to SB-015]. |
+| Codebase scope boundary | P1: 1, P2: 8, P3: 34, P4: 152; total: 195 proposed charged files shared by both approaches [data/5-schedule-basis.csv:SB-011 to SB-015]. |
 | Throughput and velocity basis | For both approaches, person-hours per affected file: to be verified; one-stream elapsed time per affected file: to be verified; demonstrated parallel streams: to be verified; productive hours per person per elapsed hour: to be verified; effort split by role: to be verified [data/5-schedule-basis.csv:SB-001 to SB-010]. |
 
 Phase person-hours are the per-file effort multiplied by that phase's charged files.
@@ -381,8 +381,8 @@ The symbol `*` marks a conditional row in the chart and tables.
 | M-06\* / Identity integration | 1 | to be verified | to be verified |
 | M-07\* / Cluster operations | 0 | to be verified | to be verified |
 | M-08\* / Cluster operations | 2 | to be verified | to be verified |
-| M-08\* / Identity integration | 7 | to be verified | to be verified |
-| M-08\* / Protocols and identity | 107 | to be verified | to be verified |
+| M-08\* / Identity integration | 11 | to be verified | to be verified |
+| M-08\* / Protocols and identity | 112 | to be verified | to be verified |
 | M-08\* / Server platform | 27 | to be verified | to be verified |
 | M-09 / Cluster operations | 0 | to be verified | to be verified |
 | M-09 / Identity integration | 0 | to be verified | to be verified |
@@ -684,8 +684,8 @@ Use the same runtime, provider, peer, workload and measurement method for the cl
 
 | Test type or coverage theme | Coverage and acceptance evidence |
 | ----------------------- | ----------------------------------------------------------------------------- |
-| Unit | T-01, T-02, T-29, T-43 and T-48: provider availability, algorithm registry versus policy, settings-only selection, password hashing, internal HMAC, minimum key sizes and final reconciliation. |
-| Interoperability | T-04, T-06 to T-08, T-10, T-12 to T-14, T-17 to T-23, T-25 to T-26, T-30 to T-42, T-44, T-47 and T-55: verify hybrid transport, signatures, encryption, rotation, wallet flows, passkeys, OTP, custody and identifiers at the applicable exchange or boundary; a scoped exception is not a pass. |
+| Unit | T-01, T-02, T-29, T-43 and T-48 to T-51: provider availability, algorithm registry versus policy, settings-only selection, password hashing, internal HMAC, minimum key sizes, final reconciliation, signing fixture parity, replay-cache compatibility, and fixture round trips for providers, key import and encryption. |
+| Interoperability | T-04, T-06 to T-08, T-10, T-12 to T-14, T-17 to T-23, T-25 to T-26, T-30 to T-42, T-44 to T-47 and T-52 to T-55: verify hybrid transport, signatures, encryption, rotation, wallet flows, passkeys, OTP, custody, identifiers, release signing and checksums, Kerberos, DPoP token binding, SSH test provisioning and SASL negotiation at the applicable exchange or boundary; a scoped exception is not a pass. |
 | Performance | T-09 and T-16: compare full handshake, signing and verification performance to the same-run classical baseline and capture full encoded sizes by protocol and peer. |
 | Negative | T-03, T-05, T-11, T-15, T-24, T-27 and T-28: verify refusal of disallowed algorithms, peers, chains, credentials, FIPS combinations or exception claims at the enforcing boundary, with permitted controls where applicable. |
 | Complete-message capacity | T-33 through T-42: TLS handshakes including HTTPS diagnostics, certificates, signed token and logout variants, HS512 introspection forms, client assertions, JWE, SAML including both SOAP logout bodies, WebAuthn forms, storage, SD-JWT, mdoc and DPoP including applicable device redemption; a listener example does not establish any downstream proxy or application fit. |
@@ -712,7 +712,7 @@ FIPS jobs use Java 25 in containers and select strict and non-strict verificatio
 Extend those suites rather than treating their configuration as production qualification or proof-slice results.
 For T-23 and T-24, reuse the pinned `WebAuthnMLDSATest` baseline for Chrome 155 or later with its virtual authenticator: with the feature enabled, it covers registration and sign-in, invalid signature rejection and stored counter handling, including ML-DSA-65 [tests/webauthn/src/test/java/org/keycloak/tests/webauthn/WebAuthnMLDSATest.java:L32-L53,L63-L103,L132-L136].
 That virtual baseline does not cover Account Console handoff, concurrent assertions, physical authenticators or deployed peer support; qualify these separately for the applicable tests [data/4-tests.csv:T-23, T-24, T-38].
-Keep the three TEST-only browser callbacks for WebAuthn registration and authentication error and policy coverage; the exercised algorithm and parameters remain unknown [tests/webauthn/src/test/java/org/keycloak/tests/webauthn/WebAuthnErrorMessagesTest.java:L207-L218] [tests/webauthn/src/test/java/org/keycloak/tests/webauthn/WebAuthnPolicyComplianceTest.java:L186-L189] [data/2-cbom.csv:CB-TSA-2064, CB-TSA-2065, CB-TSA-2071].
+Keep the three TEST-only browser callbacks for WebAuthn registration and authentication error and policy coverage; the exercised algorithm and parameters remain unknown [tests/webauthn/src/test/java/org/keycloak/tests/webauthn/WebAuthnErrorMessagesTest.java:L207-L218] [tests/webauthn/src/test/java/org/keycloak/tests/webauthn/WebAuthnPolicyComplianceTest.java:L186-L189] [data/2-cbom.csv:CB-TSA-3639, CB-TSA-3640, CB-TSA-3646].
 Retain them under EXC-156 using synthetic test material and require WI-018 to record separate positive results rather than counting the callbacks as proof of successful registration or authentication [data/5-backlog.csv:EXC-156, WI-018].
 Reserve T-27 for strict and non-strict FIPS qualification, where WebAuthn availability depends on the configured provider's approved algorithms [data/4-tests.csv:T-27] [docs/guides/server-admin/partials/authentication/webauthn.adoc:L137-L144].
 
@@ -724,7 +724,7 @@ Use the sign-off populations and thresholds below [4-requirements-and-acceptance
 | AC-02 | Zero TEST, TOOLING or VENDORED quantum-vulnerable assets without an approved active exception; reconcile migrated fixture, release and vendor records with T-48. |
 | AC-03 | Zero PROD weak or unknown assets without an approved active exception; provide resolution work for every PROD UNKNOWN and disposition evidence from T-48. |
 | AC-04 | A recorded pass per distinct counted counterparty key covering applicable exchanges; use T-55 for the 54 keys across 186 counted exchanges in the 197-row register, not uncounted internal or prerequisite rows [data/3-external-interfaces.csv:counted, counterparty_key]. |
-| AC-05 | All 224 baseline capacity checks and any added checks must fit at sign-off, with zero failures or unknowns; use the applicable tests in Document 4, including T-33 through T-42, to record the complete encoded message, effective limit at the actual consumer and end-to-end result for each check ID. Use T-55 for the outbound OAuth client assertion on EXT-48 and EXT-123 (FAM-263, LC-308), at the upstream token endpoint rather than at Keycloak's inbound form boundary [4-requirements-and-acceptance.md:Acceptance criteria you sign off on] [data/3-limit-checks.csv:check_id, consumer, limit, encoded_size, fit, LC-308] [data/4-tests.csv:T-55]. |
+| AC-05 | All 226 baseline capacity checks and any added checks must fit at sign-off, with zero failures or unknowns; use the applicable Document 4 tests, including T-33 through T-42, to record the complete encoded size, effective limit at the actual consumer and end-to-end result per check ID, and use T-55 on EXT-48 and EXT-123 for the private-key assertion at the upstream token endpoint (FAM-263, LC-308) and, separately, the `client_secret_jwt` assertion value (LC-309) and full encoded form body (LC-310) at the configured peer and each applicable HTTP-inspecting intermediary [4-requirements-and-acceptance.md:Acceptance criteria you sign off on] [data/3-limit-checks.csv:check_id, consumer, limit, encoded_size, fit, LC-308, LC-309, LC-310] [data/4-tests.csv:T-55]. |
 | AC-06 | Reached agility at or above each target and no unexcepted unknown PROD selection levels; reconcile settings, hybrid support and rotation evidence in T-48. |
 | AC-07 | Across all PROD selection points, require zero at agility level 1 without an approved, active recorded exception, including single-choice operations such as internal-token signing, which currently uses fixed `HS512` [services/src/main/java/org/keycloak/jose/jws/DefaultTokenManager.java:L205-L223] [server-spi-private/src/main/java/org/keycloak/models/Constants.java:L73-L74]; reconcile with T-48 [data/4-tests.csv:T-48]. |
 | AC-08 | One settings-only pass per component and family pair that permits multiple algorithms; use T-02 and the joined operation test. |
@@ -771,4 +771,4 @@ Use [Technical Specification:2.1, 5.1.1, 5.1.2, 5.1.4, 6.3.3, 6.4.3, 6.6, 8.5] f
 | [XML security identifiers](https://datatracker.ietf.org/doc/draft-eastlake-rfc9231bis-xmlsec-uris/); `org.apache.santuario:xmlsec` 3.0.6 [data/2-dependency-crypto.csv:DEP-391] | The tagged [signature registry](https://github.com/apache/santuario-xml-security-java/blob/xmlsec-3.0.6/src/main/java/org/apache/xml/security/algorithms/SignatureAlgorithm.java#L416-L533), [JCE mappings](https://github.com/apache/santuario-xml-security-java/blob/xmlsec-3.0.6/src/main/java/org/apache/xml/security/algorithms/JCEMapper.java#L60-L356) and [XML cipher](https://github.com/apache/santuario-xml-security-java/blob/xmlsec-3.0.6/src/main/java/org/apache/xml/security/encryption/XMLCipher.java#L1649-L1669) show no built-in post-quantum XML signature or KEM method; Keycloak prefers `ApacheXMLDSig` and falls back to the platform-selected DOM signature provider if the Apache provider is absent [saml-core/src/main/java/org/keycloak/saml/processing/core/util/XMLSignatureUtil.java:L165-L177]; the [later Santuario change](https://github.com/apache/santuario-xml-security-java/pull/651) is merged but unreleased and adds ML-DSA XML Signature support, not a KEM method; rollout still requires a compatible release, a published SAML profile and partner support, with the proposed XML identifiers not yet a published standard [data/3-replacement-map.csv:FAM-08, FAM-09]. |
 | [Bouncy Castle Java FIPS](https://www.bouncycastle.org/download/bouncy-castle-java-fips/) | The managed baseline is `org.bouncycastle:bc-fips` 2.1.3, `org.bouncycastle:bctls-fips` 2.1.25, `org.bouncycastle:bcpkix-fips` 2.1.13 and `org.bouncycastle:bcutil-fips` 2.1.8 [pom.xml:L82-L85,L450-L469]; the FIPS module directly declares the first three, while deployers supply all four for FIPS mode [crypto/fips1402/pom.xml:L68-L79] [quarkus/runtime/pom.xml:L210-L218] [docs/guides/server/fips.adoc:L33-L46]; verify each artifact's capability and the exact deployment's approval separately before WI-432 [data/5-backlog.csv:WI-082, WI-432]. |
 | OpenID CAEP Interoperability Profile 1.0: [July 21, 2026 text](https://openid.net/specs/openid-caep-interoperability-profile-1_0.html#section-2.6) and [December 15, 2026 editor text](https://openid.github.io/sharedsignals/openid-caep-interoperability-profile-1_0.html#section-2.6) | The July text's section 2.6 requires RS256 with RSA keys of at least 2,048 bits; the December text is not yet a published standard, puts OAuth Support in section 2.6 and removes that signing requirement; the pinned Keycloak transmitter accepts RS256 as the only explicit receiver override, while an unset override uses the separately configured transmitter signing default, with RS256 as its built-in fallback [ssf/transmitter/src/main/java/org/keycloak/ssf/transmitter/stream/StreamService.java:L1245-L1255] [ssf/transmitter/src/main/java/org/keycloak/ssf/transmitter/SsfTransmitterConfig.java:L257-L269] [ssf/transmitter/src/main/java/org/keycloak/ssf/transmitter/event/SsfSignatureAlgorithms.java:L26-L64]; keep FAM-11 open until the transmitter supports ML-DSA, the receiver adopts a published CAEP profile that permits it and interoperability tests confirm that the receiver verifies it [data/3-replacement-map.csv:FAM-11] [data/5-backlog.csv:WI-056, EXC-17]. |
-| [NIST IR 8547](https://doi.org/10.6028/NIST.IR.8547) | Final transition guidance, October 2026; deployment applicability is addressed in RSK-03. |
+| [NIST IR 8547](https://csrc.nist.gov/pubs/ir/8547/final) | Final transition guidance, October 2026; deployment applicability is addressed in RSK-03. |

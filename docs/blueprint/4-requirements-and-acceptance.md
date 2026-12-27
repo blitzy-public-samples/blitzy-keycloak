@@ -13,18 +13,18 @@ The proposed release gates require a reconciled inventory, settings-only selecti
 
 ### Whole-system requirements
 
-The [CBOM](data/2-cbom.csv) measures 2,983 assets, including 1,079 PROD assets; the table excludes coverage rows and is a baseline, not a closing inventory [data/2-cbom.csv:row_type, scope_tag, class].
+The [CBOM](data/2-cbom.csv) measures 3,736 assets, including 1,298 PROD assets; the table excludes coverage rows and is a baseline, not a closing inventory [data/2-cbom.csv:row_type, scope_tag, class].
 
 | Class | PROD | TEST | VENDORED | TOOLING | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| CLASSICAL-WEAK | 17 | 58 | 0 | 5 | 80 |
-| Q-VULN-KX | 112 | 147 | 0 | 12 | 271 |
-| Q-VULN-SIG | 122 | 572 | 1 | 1 | 696 |
-| Q-RESIZE | 71 | 113 | 0 | 3 | 187 |
-| PQC-PRESENT | 31 | 36 | 0 | 0 | 67 |
-| Q-SAFE | 140 | 177 | 1 | 1 | 319 |
-| UNKNOWN | 586 | 677 | 94 | 6 | 1,363 |
-| Total | 1,079 | 1,780 | 96 | 28 | 2,983 |
+| CLASSICAL-WEAK | 35 | 71 | 5 | 5 | 116 |
+| Q-VULN-KX | 119 | 186 | 0 | 12 | 317 |
+| Q-VULN-SIG | 126 | 681 | 4 | 1 | 812 |
+| Q-RESIZE | 81 | 146 | 0 | 3 | 230 |
+| PQC-PRESENT | 31 | 42 | 0 | 0 | 73 |
+| Q-SAFE | 160 | 264 | 1 | 1 | 426 |
+| UNKNOWN | 746 | 907 | 93 | 16 | 1,762 |
+| Total | 1,298 | 2,297 | 103 | 38 | 3,736 |
 
 The [requirements catalog](data/4-traceability.csv) defines 61 proposed requirements, covering all 64 families with a replace, resize or hybrid treatment and all 30 future-state rules [data/4-traceability.csv:family_ids, rule_ids] [data/3-replacement-map.csv:mode] [data/2-business-rules.csv:state].
 The following work areas account for every requirement; the CSV gives each requirement's exact wording and joins.
@@ -75,13 +75,15 @@ Use the owners in Technical Specification section 5.1.2 and in the [interface re
 ### Representative component and proposed proof slice
 
 Admin and Account Consoles is the representative component; [Defined scope of delivery](5-implementation-plan.md#defined-scope-of-delivery) owns its selection and the slice entry gate.
-At the traced PROD asset **CB-CON-0151**, the browser offers ES256 when the login template supplies an empty signature algorithm array, not when the argument is omitted [themes/src/main/resources/theme/base/login/webauthn-register.ftl:L25-L32] [themes/src/main/resources/theme/base/login/resources/js/webauthnRegister.js:L19, L82-L90] [data/2-cbom.csv:CB-CON-0151].
+At the traced PROD asset **CB-CON-0215**, the browser offers ES256 when the login template supplies an empty signature algorithm array, not when the argument is omitted [themes/src/main/resources/theme/base/login/webauthn-register.ftl:L25-L32] [themes/src/main/resources/theme/base/login/resources/js/webauthnRegister.js:L19, L82-L90] [data/2-cbom.csv:CB-CON-0215].
 Separately, the server expects ES256 and RS256 for registration when the realm's WebAuthn policy has an empty signature algorithm list [services/src/main/java/org/keycloak/authentication/requiredactions/WebAuthnRegister.java:L435-L442] [server-spi-private/src/main/java/org/keycloak/models/Constants.java:L96].
-The trace runs from CB-CON-0151 through FAM-13, DE-10 and FR-16 to WI-110 under BR-F-16 [data/3-replacement-map.csv:FAM-13] [3-target-design.md:High-level design] [data/4-traceability.csv:FR-16] [data/5-backlog.csv:WI-110] [data/2-business-rules.csv:BR-F-16].
+The trace runs from CB-CON-0215 through FAM-13, DE-10 and FR-16 to WI-110 under BR-F-16 [data/3-replacement-map.csv:FAM-13] [3-target-design.md:High-level design] [data/4-traceability.csv:FR-16] [data/5-backlog.csv:WI-110] [data/2-business-rules.csv:BR-F-16].
 For creation and registration on EXT-02 and EXT-22, the proposed strict path offers policy-approved ML-DSA-65 or clearly refuses unsupported enrollment without an implicit ES256 fallback [data/3-external-interfaces.csv:EXT-02, EXT-22].
 With the same eligible browser and authenticator, record the offered algorithm and registered credential, then request its assertion on EXT-160 and verify that assertion on EXT-58 [data/3-external-interfaces.csv:EXT-160, EXT-58].
 T-23 covers the successful flow and authorized classical control, and T-24 covers rejection of disallowed enrollment or an invalid assertion [data/4-tests.csv:T-23, T-24] [data/4-parity.csv:PM-29, PM-31 through PM-34].
-T-38 must verify the complete registration and sign-in forms; a modeled fit establishes neither browser or authenticator support nor provider approval under T-27 [data/3-limit-checks.csv:LC-055 through LC-058] [data/4-tests.csv:T-27, T-38].
+T-38 must verify the complete registration and sign-in forms; a modeled fit does not establish browser support, authenticator support or provider capability [data/3-limit-checks.csv:LC-055 through LC-058] [data/4-tests.csv:T-38].
+Qualify the exact non-FIPS runtime and provider with the selected browser and authenticator before exercising the pilot in T-23 and T-24 [5-implementation-plan.md:Defined scope of delivery] [data/4-tests.csv:T-23, T-24].
+Use T-27 only for provider qualification in strict and non-strict FIPS modes [data/4-tests.csv:T-27].
 The trace specifies evidence to collect; it does not establish a completed proof or pass.
 
 ## Functional parity matrix
@@ -149,7 +151,7 @@ The test catalog distinguishes partial evidence from cases with no matching pinn
 ### Complete-message checks
 
 The [limit-check register](data/3-limit-checks.csv) defines the AC-05 population.
-Its 224 rows record the design comparison at each consumer: 87 `fits`, 134 `unknown` and 3 `does not fit` [data/3-limit-checks.csv:family_id, consumer, fit].
+Its 226 rows record the design comparison at each consumer: 87 `fits`, 136 `unknown` and 3 `does not fit` [data/3-limit-checks.csv:family_id, consumer, fit].
 Close each row with the complete encoded artifact, effective configured bound and passing result at its actual consumer; examples, raw cryptographic sizes and an adjacent consumer's result do not qualify.
 
 | Check group | Proposed closing exercise |
@@ -158,7 +160,7 @@ Close each row with the complete encoded artifact, effective configured bound an
 | LC-029 to LC-031: effective client-assertion limits | Fail-fast must reject an oversized client assertion in the ordinary grant and no-bearer UMA comparison at the parameter check; test the stock 4,000-character bound and the configured bound independently of the HTTP form and proxy limits [services/src/main/java/org/keycloak/protocol/oidc/OIDCProviderConfig.java:L27-L30, L73-L96] [services/src/main/java/org/keycloak/protocol/oidc/endpoints/TokenEndpoint.java:L261-L285]. |
 | LC-202 to LC-204: listed grant parameters | Verify the grant-listed `subject_token`, `actor_token` and JWT grant `assertion` separately against the stock 20,000-character token-parameter bound, the effective setting and the HTTP form limit [services/src/main/java/org/keycloak/protocol/oidc/grants/TokenExchangeGrantType.java:L109-L112] [services/src/main/java/org/keycloak/protocol/oidc/grants/JWTAuthorizationGrantType.java:L239-L242] [services/src/main/java/org/keycloak/protocol/oidc/OIDCProviderConfig.java:L44-L49, L84-L96] [services/src/main/java/org/keycloak/protocol/oidc/endpoints/TokenEndpoint.java:L261-L285] [quarkus/runtime/src/main/resources/application.properties:L68-L69]. |
 | LC-190 to LC-195 and LC-200 to LC-204: signed realm tokens and assertions | Check each form-encoded POST attribute before percent decoding and the whole encoded proxy body separately, including form fields accompanying an assertion; measure the entire HTTP/1.1 request line and HTTP/2 uncompressed header list including `:path` and field overhead separately [quarkus/runtime/src/main/resources/application.properties:L68-L86] [RFC 9113](https://www.rfc-editor.org/rfc/rfc9113.html#name-http-fields). |
-| LC-308: outbound broker `client_assertion` | In T-55, check the full compact assertion against the effective upstream token-endpoint limit on EXT-48 and EXT-123, and record the upstream verifier and token exchange outcomes separately from inbound authentication [data/3-limit-checks.csv:LC-308] [data/4-tests.csv:T-55]. |
+| LC-308: outbound broker private-key `client_assertion` (FAM-263) | In T-55, check the full compact assertion against the effective upstream token-endpoint limit on EXT-48 and EXT-123, and record the upstream verifier and token exchange outcomes separately from inbound authentication [data/3-limit-checks.csv:LC-308] [data/4-tests.csv:T-55]. |
 | PM-47: broker retrieval | Measure the realm access token in `Authorization` on default-enabled EXT-95 V1 GET; on opt-in EXT-120 V2 POST, measure the `token` form field and any configured confidential-client assertion separately from the DPoP proof header when required [common/src/main/java/org/keycloak/common/Profile.java:L205-L206] [services/src/main/java/org/keycloak/services/resources/IdentityBrokerService.java:L304-L369, L439-L455] [data/3-external-interfaces.csv:EXT-95, EXT-120]. |
 | LC-032 to LC-034 and LC-170 to LC-189: JWE and CIBA | Close direct symmetric JWE using complete consumer evidence, not the asymmetric KEM gate; measure restart cookie storage and return at the browser and request headers, the separate signed CIBA initiation form, `auth_req_id` redemption at the grant, the initiation JSON response at the client, and the ping JSON at its receiver [data/4-tests.csv:T-34 through T-36] [data/4-parity.csv:PM-42 through PM-46]. |
 | PM-42 and PM-44 to PM-46: independent carriers | Apply the token endpoint parameter bound only to the applicable grant parameter; do not reuse it for cookies, response JSON or notification JSON [services/src/main/java/org/keycloak/protocol/RestartLoginCookie.java:L126-L142, L179-L215] [services/src/main/java/org/keycloak/protocol/oidc/grants/ciba/CibaGrantType.java:L138-L157] [services/src/main/java/org/keycloak/protocol/oidc/grants/ciba/endpoints/BackchannelAuthenticationEndpoint.java:L100-L134] [services/src/main/java/org/keycloak/protocol/oidc/grants/ciba/endpoints/BackchannelAuthenticationCallbackEndpoint.java:L219-L238]. |
@@ -179,7 +181,7 @@ For any asset exception, retain the asset IDs, peer if relevant, approver, reaso
 | AC-02 | Final TEST, TOOLING and VENDORED `Q-VULN-KX` and `Q-VULN-SIG` assets. | Zero without an approved, active recorded exception. | Closing CBOM plus migrated fixture, vendor and release evidence or approved exception IDs, reconciled by T-48. |
 | AC-03 | Final PROD `CLASSICAL-WEAK` and `UNKNOWN` assets. | Zero without an approved, active recorded exception; every PROD `UNKNOWN` has resolution work, including kept families. | Evidence of retirement or resolved operation and parameters; closed work-item or exception record per asset, reconciled by T-48. |
 | AC-04 | Every distinct `counterparty_key` on a counted row of the [interface register](data/3-external-interfaces.csv): 54 keys across 186 counted exchanges in the 197-row baseline. | At least one recorded pass per key covering every applicable registered exchange; zero missing passes. | T-55 ledger keyed by exchange and counterparty, with direction, capability and actual outcome per applicable test; excepted exchanges are not passed. |
-| AC-05 | Every row in the [limit-check register](data/3-limit-checks.csv). | Every check fits; zero failed and zero unknown. | Records keyed by check ID from T-30, T-33 through T-42 and the applicable identifier, release, directory and fixture exercises (T-44 through T-46, T-51, T-53 and T-54). Include the exact complete encoding, configured consumer limits and end-to-end results. Use the proposed T-55 check for the upstream assertion in LC-308 [data/4-tests.csv:T-55]. |
+| AC-05 | Every row in the [limit-check register](data/3-limit-checks.csv). | Every check fits; zero failed and zero unknown. | Record the complete encoded size, effective consumer limit and end-to-end result per check ID using T-30, T-33 through T-42, T-44 through T-46, T-51, T-53 and T-54; use the proposed T-55 cases on EXT-48 and EXT-123 for the private-key assertion (LC-308), the `client_secret_jwt` assertion value (LC-309) and the full encoded form body (LC-310), with separate evidence per grant and applicable boundary and no copied sensitive values [data/3-limit-checks.csv:LC-308, LC-309, LC-310] [data/4-tests.csv:T-55]. |
 | AC-06 | Every targeted component in `data/3-gap-analysis.csv` and all PROD selection points. | Reached score meets or exceeds each target; zero unexcepted PROD points with unknown selection level. | T-48 score reconciliation against final CBOM plus setting, hybrid negotiation and rotation records; report exceptions separately. |
 | AC-07 | Every PROD selection point, including single-choice algorithms. | Zero at agility level 1 without an approved, active recorded exception. | Final selection-point inventory independently checked by T-48, with resolved setting or exception evidence. |
 | AC-08 | Every component and family pair where policy permits more than one algorithm; the proposed T-02 roster names 24 pairs. | At least one passed settings-only change test per pair; zero pairs without a pass. | Record both authorized settings and outcomes on the same built artifact for the exchanges mapped in T-02. Verify TLS at the actual listener or client engine before realm selection [data/4-tests.csv:T-02]. |
