@@ -95,7 +95,7 @@ DOC,Keycloak wrappers,1,0,1,Reference only: 1 (documentation prose or a presenta
 DOC,Provider registration,0,0,0,No match in this unit
 DOC,Policy and overrides,421,0,421,"Reference only: 421 (documentation link-check allowlist, not a connection configuration: 3, documentation prose or a presentation-only example: 418)"
 DOC,Algorithm identifiers,659,0,659,"Evidence for a canonical asset: 18; Reference only: 641 (Comment, markup, label or help text: 1, documentation prose or a presentation-only example: 635, source comment without an executable statement: 5)"
-DOC,TLS and trust configuration,2460,0,2460,"Evidence for a canonical asset: 55; Reference only: 2405 (Comment, markup, label or help text: 9, URL, host or redirect text; no TLS connection or setting: 12, documentation link-check allowlist, not a connection configuration: 114, documentation prose or a presentation-only example: 2260, source comment without an executable statement: 10)"
+DOC,TLS and trust configuration,2460,3,2457,"Canonical credit events: 3; Evidence for a canonical asset: 52; Reference only: 2405 (Comment, markup, label or help text: 9, URL, host or redirect text; no TLS connection or setting: 12, documentation link-check allowlist, not a connection configuration: 114, documentation prose or a presentation-only example: 2260, source comment without an executable statement: 10)"
 DOC,Stored values,0,0,0,No match in this unit
 DOC,Key material,15,0,15,"Reference only: 15 (This example names a Kubernetes TLS data field but contains only an ellipsis, not certificate or key material: 6, documentation prose or a presentation-only example: 9)"
 DOC,Browser and Node,1,0,1,Reference only: 1 (documentation prose or a presentation-only example: 1)

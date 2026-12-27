@@ -13,20 +13,20 @@ The proposed release gates require a reconciled inventory, settings-only selecti
 
 ### Whole-system requirements
 
-The [CBOM](data/2-cbom.csv) measures 3,736 assets, including 1,298 PROD assets; the table excludes coverage rows and is a baseline, not a closing inventory [data/2-cbom.csv:row_type, scope_tag, class].
+The [CBOM](data/2-cbom.csv) measures 3,739 assets, including 1,298 PROD assets; the table excludes coverage rows and is a baseline, not a closing inventory [data/2-cbom.csv:row_type, scope_tag, class].
 
 | Class | PROD | TEST | VENDORED | TOOLING | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | CLASSICAL-WEAK | 35 | 71 | 5 | 5 | 116 |
 | Q-VULN-KX | 119 | 186 | 0 | 12 | 317 |
 | Q-VULN-SIG | 126 | 681 | 4 | 1 | 812 |
-| Q-RESIZE | 81 | 146 | 0 | 3 | 230 |
+| Q-RESIZE | 81 | 147 | 0 | 3 | 231 |
 | PQC-PRESENT | 31 | 42 | 0 | 0 | 73 |
 | Q-SAFE | 160 | 264 | 1 | 1 | 426 |
-| UNKNOWN | 746 | 907 | 93 | 16 | 1,762 |
-| Total | 1,298 | 2,297 | 103 | 38 | 3,736 |
+| UNKNOWN | 746 | 906 | 96 | 16 | 1,764 |
+| Total | 1,298 | 2,297 | 106 | 38 | 3,739 |
 
-The [requirements catalog](data/4-traceability.csv) defines 61 proposed requirements, covering all 64 families with a replace, resize or hybrid treatment and all 30 future-state rules [data/4-traceability.csv:family_ids, rule_ids] [data/3-replacement-map.csv:mode] [data/2-business-rules.csv:state].
+The [requirements catalog](data/4-traceability.csv) defines 61 proposed requirements, covering all 66 families with a replace, resize or hybrid treatment and all 30 future-state rules [data/4-traceability.csv:family_ids, rule_ids] [data/3-replacement-map.csv:mode] [data/2-business-rules.csv:state].
 The following work areas account for every requirement; the CSV gives each requirement's exact wording and joins.
 
 | Work area | Requirements | Proposed behavior to verify |
@@ -113,7 +113,7 @@ The following decision paths show representative joins; the full CSV controls th
 | Requirement | Family or rule and design | Verification and sign-off |
 | --- | --- | --- |
 | FR-02: Settings-only selection | BR-F-02, BR-C-047 and BR-C-048; DE-02, DE-03 | T-02 maps setting changes to tests and exchanges; T-03 verifies refusal. AC-06 to AC-09. |
-| FR-07, FR-08 and FR-09: Separate strict and compatibility paths | FAM-01 and FAM-261; DE-04 | T-04 to T-08 verify actual hop behavior, with the TLS 1.2 record cipher checked separately on the approved compatibility route; AC-04 and AC-09. |
+| FR-07, FR-08 and FR-09: Separate strict and compatibility paths | FAM-01, FAM-261, FAM-270 to FAM-272; DE-04 | T-04 to T-08 verify actual hop behavior. Check the TLS 1.2 compatibility cipher and TLS 1.3 listener suites separately from the negotiated group; AC-04 and AC-09. |
 | FR-16: WebAuthn | FAM-13 and BR-F-16; DE-10 | T-23 and T-24 at registration and assertion verification, T-38 for complete-message fit; AC-04, AC-05 and AC-09. |
 | FR-19: Recovery | BR-F-19; DE-08, DE-09, DE-11, DE-14 | T-32 names one recovery case for each wire or stored-key change in DE-04 through DE-13; see AC-10. |
 | FR-24: Unknown production assets | BR-F-24; DE-01, DE-11, DE-13, DE-14 | T-48 reconciles evidence and the approved exception register, T-31 checks custody and T-28 tests exception expiry; AC-03 and AC-06. |
@@ -122,7 +122,7 @@ The following decision paths show representative joins; the full CSV controls th
 | FR-52: SD-JWT | FAM-211 and BR-F-20; DE-10 and DE-13 | T-40 covers issuance and both presentation modes, LC-095 through LC-099; AC-05. |
 | FR-53: mdoc | FAM-221 and BR-F-20; DE-10 and DE-13 | T-41 covers issuance and gated presentation, LC-100 through LC-103; AC-05. |
 | FR-56: DPoP | FAM-76 and FAM-247; BR-F-26; DE-07, DE-11 and DE-13 | T-42 covers independent headers including LC-107; T-51 and T-52 cover replay and binding; AC-05 and AC-09. |
-| FR-60: Direct JWE consumers | FAM-07, FAM-28 and BR-F-20; DE-08, DE-11, DE-13 | T-36 covers cookies and three CIBA carriers beyond initiation; AC-05 and AC-09. |
+| FR-60: Direct JWE consumers | FAM-268 for direct key management; FAM-07 and FAM-28 for content encryption; BR-F-20; DE-08, DE-11, DE-13 | T-36 covers cookies and the three CIBA carriers for redemption, initiation response and ping; AC-05 and AC-09. |
 | FR-61: Realm token and client-assertion carriers | FAM-04, FAM-05, FAM-263 and BR-F-20; DE-03, DE-07 | T-34 and T-35 verify separate header, query, form and grant bounds; T-55 verifies the upstream assertion under LC-308; AC-04 and AC-05. |
 
 ### Verification boundaries and controls
@@ -135,7 +135,7 @@ For T-16, compare signing and verification separately with matching classical co
 | Negative test | Refusal boundary | Passing control where permitted |
 | --- | --- | --- |
 | T-03 | Startup capability gate for an unavailable required profile, or request-time policy, parameter validator and registry for a disallowed realm or client choice. | T-02, T-18 or T-19 with the permitted setting and registered operation. |
-| T-05 | Terminating listener or initiating TLS client rejects the classical-only peer before HTTP on the strict hop; with the hybrid feature enabled, startup rejects a configuration with no available hybrid group [quarkus/deployment/src/main/java/org/keycloak/quarkus/deployment/KeycloakProcessor.java:L1053-L1067] [quarkus/runtime/src/main/java/org/keycloak/quarkus/runtime/tls/HybridKeyExchange.java:L38-L52, L96-L124]. | T-04 and T-07 for supported hybrid; T-06 for the same approved classical peer on a separate route; T-08 proves the enforcing proxy hop. |
+| T-05 | Terminating listener or initiating TLS client rejects the classical-only peer before HTTP on the strict hop; with the hybrid feature enabled, startup rejects a configuration with no available hybrid group [quarkus/deployment/src/main/java/org/keycloak/quarkus/deployment/KeycloakProcessor.java:L1053-L1067] [quarkus/runtime/src/main/java/org/keycloak/quarkus/runtime/tls/HybridKeyExchange.java:L38-L52, L96-L124]. | T-04 and T-07 for supported hybrid; T-06 for the same approved classical peer on a separate route; T-08 proves the enforcing proxy hop. For each split UMA exchange EXT-199 to EXT-210, require active approval for that peer and hop before exercising the classical control; otherwise mark it strict-only [data/4-tests.csv:T-05, T-06]. |
 | T-11 | Applicable trust manager, certificate validator, cluster peer trust, revocation verifier or trusted proxy certificate lookup rejects invalid evidence. | T-10 and T-12 with a valid identity and chain. |
 | T-15 | Client, realm, partner, credential, event or DPoP verifier rejects unauthorized or invalid signatures, separately from parser fit. | T-13, T-14, T-21, T-22 or T-52 for a permitted verified exchange. |
 | T-24 | WebAuthn registration policy or assertion verifier refuses retired or unapproved algorithms and invalid assertions. | T-23 with supported ML-DSA and a separately approved existing classical credential. |
@@ -148,10 +148,14 @@ T-23 and T-24 have a partial baseline: virtual Chrome registration and sign-in, 
 That test does not cover the Account Console handoff, concurrent assertions, physical authenticators or deployment support.
 The test catalog distinguishes partial evidence from cases with no matching pinned baseline; neither the Java 21 compile baseline, a configured CI suite nor an available vendor implementation proves production capability [pom.xml:L33-L41] [data/4-tests.csv:existing_suite].
 
+T-45 records release signature verification on EXT-211 separately from checksum download and verification on EXT-212 [data/4-tests.csv:T-45].
+T-53 records test-host provisioning on EXT-213 separately from SSH authentication on EXT-214 [data/4-tests.csv:T-53].
+These tests do not contribute to the counted counterparty rollup [data/3-external-interfaces.csv:EXT-211 to EXT-214].
+
 ### Complete-message checks
 
 The [limit-check register](data/3-limit-checks.csv) defines the AC-05 population.
-Its 226 rows record the design comparison at each consumer: 87 `fits`, 136 `unknown` and 3 `does not fit` [data/3-limit-checks.csv:family_id, consumer, fit].
+Its 227 rows record the design comparison at each consumer: 87 `fits`, 137 `unknown` and 3 `does not fit` [data/3-limit-checks.csv:family_id, consumer, fit].
 Close each row with the complete encoded artifact, effective configured bound and passing result at its actual consumer; examples, raw cryptographic sizes and an adjacent consumer's result do not qualify.
 
 | Check group | Proposed closing exercise |
@@ -162,12 +166,15 @@ Close each row with the complete encoded artifact, effective configured bound an
 | LC-190 to LC-195 and LC-200 to LC-204: signed realm tokens and assertions | Check each form-encoded POST attribute before percent decoding and the whole encoded proxy body separately, including form fields accompanying an assertion; measure the entire HTTP/1.1 request line and HTTP/2 uncompressed header list including `:path` and field overhead separately [quarkus/runtime/src/main/resources/application.properties:L68-L86] [RFC 9113](https://www.rfc-editor.org/rfc/rfc9113.html#name-http-fields). |
 | LC-308: outbound broker private-key `client_assertion` (FAM-263) | In T-55, check the full compact assertion against the effective upstream token-endpoint limit on EXT-48 and EXT-123, and record the upstream verifier and token exchange outcomes separately from inbound authentication [data/3-limit-checks.csv:LC-308] [data/4-tests.csv:T-55]. |
 | PM-47: broker retrieval | Measure the realm access token in `Authorization` on default-enabled EXT-95 V1 GET; on opt-in EXT-120 V2 POST, measure the `token` form field and any configured confidential-client assertion separately from the DPoP proof header when required [common/src/main/java/org/keycloak/common/Profile.java:L205-L206] [services/src/main/java/org/keycloak/services/resources/IdentityBrokerService.java:L304-L369, L439-L455] [data/3-external-interfaces.csv:EXT-95, EXT-120]. |
-| LC-032 to LC-034 and LC-170 to LC-189: JWE and CIBA | Close direct symmetric JWE using complete consumer evidence, not the asymmetric KEM gate; measure restart cookie storage and return at the browser and request headers, the separate signed CIBA initiation form, `auth_req_id` redemption at the grant, the initiation JSON response at the client, and the ping JSON at its receiver [data/4-tests.csv:T-34 through T-36] [data/4-parity.csv:PM-42 through PM-46]. |
+| LC-032 to LC-034 and LC-170 to LC-189: JWE and CIBA | Close FAM-268 direct symmetric JWE (LC-170 to LC-173 and LC-182 to LC-185) using complete consumer evidence, not the asymmetric KEM gate; measure restart cookie storage and return at the browser and request headers, the separate signed CIBA initiation form, `auth_req_id` redemption at the grant, the initiation JSON response at the client, and the ping JSON at its receiver [data/4-tests.csv:T-34 through T-36] [data/4-parity.csv:PM-42 through PM-46]. |
 | PM-42 and PM-44 to PM-46: independent carriers | Apply the token endpoint parameter bound only to the applicable grant parameter; do not reuse it for cookies, response JSON or notification JSON [services/src/main/java/org/keycloak/protocol/RestartLoginCookie.java:L126-L142, L179-L215] [services/src/main/java/org/keycloak/protocol/oidc/grants/ciba/CibaGrantType.java:L138-L157] [services/src/main/java/org/keycloak/protocol/oidc/grants/ciba/endpoints/BackchannelAuthenticationEndpoint.java:L100-L134] [services/src/main/java/org/keycloak/protocol/oidc/grants/ciba/endpoints/BackchannelAuthenticationCallbackEndpoint.java:L219-L238]. |
 | LC-304 and LC-305: refresh and offline introspection | Use T-34 to measure the form-encoded HS512 `token` attribute at Keycloak and the complete encoded proxy body on EXT-170 and EXT-171; use T-35 to check a configured client assertion independently (LC-031 and LC-195) [data/4-tests.csv:T-34, T-35] [data/3-external-interfaces.csv:EXT-170, EXT-171] [data/3-limit-checks.csv:consumer, LC-031, LC-195]. |
+| LC-040, LC-042, LC-047 and LC-052: SAML Redirect and POST | In T-37 use the full Redirect request line and actual encoding, not the LC-040 upper bound, to establish fit. Measure the percent-encoded POST attribute before decoding, independently of any proxy body or decoded XML limit [data/3-limit-checks.csv:LC-037, LC-040, LC-042, LC-047, LC-052] [data/4-tests.csv:T-37]. |
+| LC-074, LC-075 and LC-091: certificate storage and validation | In T-39 record default-provider cluster JSON and the database read-back separately from the column-width comparison. For chain validation, distinguish the root-inclusive DER model from the actual consumer carrier; record whether the root is sent, supplied separately as a trust anchor, or both [data/3-limit-checks.csv:LC-074, LC-075, LC-091] [data/4-tests.csv:T-39]. |
 | LC-306 and LC-307: direct SAML SOAP logout | Use T-37 to measure the complete request and response envelopes separately on EXT-101, using the service provider's request allowance and Keycloak's outbound HTTP client response allowance rather than the Redirect, browser POST or artifact resolver limits [data/4-tests.csv:T-37] [data/3-external-interfaces.csv:EXT-101] [data/3-limit-checks.csv:consumer]. |
 | LC-073: hybrid groups on the main listener | With the hybrid feature enabled, the TLS 1.3 offer depends on the runtime and effective named groups [docs/guides/server/post-quantum-cryptography.adoc:L38-L56, L85-L95] [quarkus/runtime/src/main/java/org/keycloak/quarkus/runtime/tls/HybridKeyExchange.java:L96-L107]. Verify the complete handshake on the actual hop, including HTTPS hostname diagnostics on EXT-152 when enabled; use RFC 9846 for framing and RFC 10024 for hybrid shares, and capture extensions, the applicable certificate chain and separate evidence for provider availability, proxy behavior and peer limits [data/3-limit-checks.csv:LC-073] [data/3-external-interfaces.csv:EXT-152] [data/4-tests.csv:T-33]. |
 | LC-095 to LC-107: wallet and DPoP limits | Verify SD-JWT and mdoc fit with the actual wallet and verifier, and count DPoP with the complete header set at each ingress and backend, including device-code redemption on EXT-175 when a proof is required. LC-107 belongs to the separately deployed protected API, not to Keycloak or the proxy [docs/guides/securing-apps/dpop.adoc:L128-L141, L167-L199] [data/3-external-interfaces.csv:EXT-175] [data/4-tests.csv:T-40 through T-42]. |
+| LC-311: X.509 certificate key identifiers | Measure the full encoded certificate or chain with the selected identifier fields in T-44. Record the actual allowance and acceptance independently of the chain signature check [data/3-limit-checks.csv:LC-311]. |
 | Additional independent consumers | Record separate results for SAML signing and encryption certificate storage and import, SAML artifact resolver SOAP, realm key storage and administration, cluster storage, DPoP header lists, CIBA request and JWKS, HTTP CRL and OCSP responses and the LDAP CRL route, wallet responses, remote JWKS, backchannel logout, Hot Rod fixture frames and both replay-marker storage paths. Do not substitute another boundary or a stock-capacity model for a deployed peer result [data/3-limit-checks.csv:consumer] [data/4-tests.csv:T-30, T-34 to T-46, T-53, T-54]. |
 
 ## Acceptance criteria you sign off on
@@ -180,7 +187,7 @@ For any asset exception, retain the asset IDs, peer if relevant, approver, reaso
 | AC-01 | Final PROD `Q-VULN-KX` and `Q-VULN-SIG` assets. | Zero without an approved, active recorded exception. | Closing CBOM, migrated dispositions and exception register reconciled by T-48. |
 | AC-02 | Final TEST, TOOLING and VENDORED `Q-VULN-KX` and `Q-VULN-SIG` assets. | Zero without an approved, active recorded exception. | Closing CBOM plus migrated fixture, vendor and release evidence or approved exception IDs, reconciled by T-48. |
 | AC-03 | Final PROD `CLASSICAL-WEAK` and `UNKNOWN` assets. | Zero without an approved, active recorded exception; every PROD `UNKNOWN` has resolution work, including kept families. | Evidence of retirement or resolved operation and parameters; closed work-item or exception record per asset, reconciled by T-48. |
-| AC-04 | Every distinct `counterparty_key` on a counted row of the [interface register](data/3-external-interfaces.csv): 54 keys across 186 counted exchanges in the 197-row baseline. | At least one recorded pass per key covering every applicable registered exchange; zero missing passes. | T-55 ledger keyed by exchange and counterparty, with direction, capability and actual outcome per applicable test; excepted exchanges are not passed. |
+| AC-04 | Every distinct `counterparty_key` on a counted row of the [interface register](data/3-external-interfaces.csv): 54 keys across 186 counted exchanges; the four release and test-only rows are excluded. | At least one recorded pass per key covering every applicable registered exchange; zero missing passes. | T-55 ledger keyed by exchange and counterparty, with direction, capability and actual outcome per applicable test; excepted exchanges are not passed. |
 | AC-05 | Every row in the [limit-check register](data/3-limit-checks.csv). | Every check fits; zero failed and zero unknown. | Record the complete encoded size, effective consumer limit and end-to-end result per check ID using T-30, T-33 through T-42, T-44 through T-46, T-51, T-53 and T-54; use the proposed T-55 cases on EXT-48 and EXT-123 for the private-key assertion (LC-308), the `client_secret_jwt` assertion value (LC-309) and the full encoded form body (LC-310), with separate evidence per grant and applicable boundary and no copied sensitive values [data/3-limit-checks.csv:LC-308, LC-309, LC-310] [data/4-tests.csv:T-55]. |
 | AC-06 | Every targeted component in `data/3-gap-analysis.csv` and all PROD selection points. | Reached score meets or exceeds each target; zero unexcepted PROD points with unknown selection level. | T-48 score reconciliation against final CBOM plus setting, hybrid negotiation and rotation records; report exceptions separately. |
 | AC-07 | Every PROD selection point, including single-choice algorithms. | Zero at agility level 1 without an approved, active recorded exception. | Final selection-point inventory independently checked by T-48, with resolved setting or exception evidence. |

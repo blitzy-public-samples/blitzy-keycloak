@@ -12,7 +12,7 @@ config:
 ---
 flowchart TD
     accTitle: Proposed migration phases and gates
-    accDescr: Solid arrows show phase order. Dotted arrows show additional wave prerequisites for cross-cutting work. Exception review is a sign-off gate, not migration work.
+    accDescr: Solid arrows show program order. Dotted arrows show direct work dependencies that skip phases. Labels count direct work-item pairs. Exception review is a sign-off gate, not migration work.
 
     P1["PH-1 Proof slice<br/>G1: Qualify pilot peer and verifier<br/>WebAuthn registration and assertion verification<br/>WI-075 and WI-112 before WI-110"]
     P2["PH-2 Sample first pass<br/>G2: Record proof-slice evidence"]
@@ -25,14 +25,17 @@ flowchart TD
     P6["PH-6 Completion<br/>G6: Check coexistence and rollback before retirement"]
     Review["G7: Close or renew scoped exceptions<br/>Reconcile the final CBOM before sign-off"]
 
-    P1 -->|WI-112 before WI-074| P2
-    P2 -->|WI-137 before WI-285| P3
-    P3 --> P41 --> P42 --> P43 --> P44
-    P44 -->|Operator prerequisites| P5
+    P1 -->|2 pairs| P2
+    P2 -->|5 pairs| P3
+    P3 --> P41
+    P41 -->|2 pairs| P42
+    P42 --> P43 --> P44
+    P44 -->|3 pairs| P5
     P5 --> P6 --> Review
-    P41 -.-> P5
-    P42 -.-> P5
-    P43 -.-> P5
+    P41 -. 35 pairs .-> P5
+    P42 -. 10 pairs .-> P5
+    P42 -. 1 pair .-> P6
+    P43 -. 11 pairs .-> P5
 
     classDef phase fill:#eff6ff,stroke:#315980,color:#162e47
     classDef gate fill:#fff5df,stroke:#946a22,color:#482f0a
