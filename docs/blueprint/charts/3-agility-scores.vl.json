@@ -1,0 +1,176 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "Inferred current cryptographic agility and proposed targets in gap analysis order. Current scope and unscored values are shown separately from the numeric levels.",
+  "title": {
+    "text": "Cryptographic agility by unit",
+    "subtitle": [
+      "Circle: inferred current level. Diamond: proposed target.",
+      "TEST and TOOLING levels do not describe production."
+    ],
+    "anchor": "start",
+    "offset": 12
+  },
+  "data": {
+    "url": "../data/3-gap-analysis.csv",
+    "format": {
+      "type": "csv",
+      "parse": {
+        "unit": "string",
+        "unit_type": "string",
+        "agility_current": "string",
+        "agility_scope": "string",
+        "agility_target": "string",
+        "verdict": "string"
+      }
+    }
+  },
+  "transform": [
+    { "window": [{ "op": "row_number", "as": "csv_row" }] },
+    { "calculate": "lower(trim(datum.agility_current || ''))", "as": "current_text" },
+    { "calculate": "lower(trim(datum.agility_target || ''))", "as": "target_text" },
+    { "calculate": "test(regexp('^[1-5]$'), datum.current_text)", "as": "has_current" },
+    { "calculate": "datum.unit_type === 'component' && test(regexp('^[1-5]$'), datum.target_text)", "as": "has_target" },
+    { "calculate": "trim(datum.agility_scope || '') || 'No scope'", "as": "current_scope" },
+    {
+      "calculate": "datum.has_current ? '' : datum.current_text === 'not assessable' ? 'Not assessable' : datum.current_text === 'not applicable' ? 'Not applicable' : 'Current unknown'",
+      "as": "current_status"
+    },
+    {
+      "calculate": "datum.has_target ? '' : datum.unit_type === 'area' || indexof(['', 'none', 'no target'], datum.target_text) >= 0 ? 'No target' : datum.target_text === 'not applicable' ? 'Target not applicable' : datum.target_text === 'not assessable' ? 'Target not assessable' : 'Target unknown'",
+      "as": "target_status"
+    },
+    {
+      "calculate": "datum.current_status && datum.target_status ? datum.current_status + '; ' + lower(datum.target_status) : datum.current_status || datum.target_status",
+      "as": "unscored"
+    }
+  ],
+  "bounds": "flush",
+  "spacing": 9,
+  "hconcat": [
+    {
+      "title": "Unit",
+      "width": 220,
+      "height": { "step": 29 },
+      "mark": { "type": "text", "align": "left", "fontSize": 11, "color": "#253b51" },
+      "encoding": {
+        "x": { "value": 0 },
+        "y": {
+          "field": "unit",
+          "type": "nominal",
+          "sort": { "field": "csv_row", "op": "min", "order": "ascending" },
+          "axis": null
+        },
+        "text": { "field": "unit", "type": "nominal" }
+      }
+    },
+    {
+      "title": "Current scope",
+      "width": 109,
+      "height": { "step": 29 },
+      "mark": { "type": "text", "align": "left", "fontSize": 11, "color": "#253b51" },
+      "encoding": {
+        "x": { "value": 0 },
+        "y": {
+          "field": "unit",
+          "type": "nominal",
+          "sort": { "field": "csv_row", "op": "min", "order": "ascending" },
+          "axis": null
+        },
+        "text": { "field": "current_scope", "type": "nominal" },
+        "tooltip": [
+          { "field": "unit", "type": "nominal", "title": "Unit" },
+          { "field": "unit_type", "type": "nominal", "title": "Unit type" },
+          { "field": "current_scope", "type": "nominal", "title": "Current scope" }
+        ]
+      }
+    },
+    {
+      "title": "Agility level",
+      "width": 118,
+      "height": { "step": 29 },
+      "transform": [
+        { "fold": ["current_text", "target_text"], "as": ["series", "score_text"] },
+        { "filter": "datum.series === 'current_text' ? datum.has_current : datum.has_target" },
+        { "calculate": "toNumber(datum.score_text)", "as": "level" },
+        { "calculate": "datum.series === 'current_text' ? 'Inferred current' : 'Proposed target'", "as": "assessment" }
+      ],
+      "mark": { "type": "point", "filled": false, "opacity": 1, "strokeWidth": 1.5 },
+      "encoding": {
+        "x": {
+          "field": "level",
+          "type": "quantitative",
+          "scale": { "domain": [1, 5], "zero": false, "nice": false, "padding": 8 },
+          "axis": { "title": null, "values": [1, 2, 3, 4, 5], "format": "d", "grid": true }
+        },
+        "y": {
+          "field": "unit",
+          "type": "nominal",
+          "sort": { "field": "csv_row", "op": "min", "order": "ascending" },
+          "axis": null
+        },
+        "fill": {
+          "condition": { "test": "datum.series === 'current_text'", "value": "#315c7b" },
+          "value": null
+        },
+        "size": {
+          "condition": { "test": "datum.series === 'current_text'", "value": 48 },
+          "value": 190
+        },
+        "shape": {
+          "field": "assessment",
+          "type": "nominal",
+          "scale": { "domain": ["Inferred current", "Proposed target"], "range": ["circle", "diamond"] },
+          "legend": null
+        },
+        "color": {
+          "field": "assessment",
+          "type": "nominal",
+          "scale": { "domain": ["Inferred current", "Proposed target"], "range": ["#315c7b", "#884711"] },
+          "legend": null
+        },
+        "tooltip": [
+          { "field": "unit", "type": "nominal", "title": "Unit" },
+          { "field": "assessment", "type": "nominal", "title": "Assessment" },
+          { "field": "level", "type": "quantitative", "title": "Agility level", "format": "d" },
+          { "field": "current_scope", "type": "nominal", "title": "Current scope" }
+        ]
+      }
+    },
+    {
+      "title": "Unscored values",
+      "width": 161,
+      "height": { "step": 29 },
+      "transform": [{ "filter": "datum.unscored !== ''" }],
+      "mark": { "type": "text", "align": "left", "fontSize": 11, "color": "#253b51" },
+      "encoding": {
+        "x": { "value": 0 },
+        "y": {
+          "field": "unit",
+          "type": "nominal",
+          "sort": { "field": "csv_row", "op": "min", "order": "ascending" },
+          "axis": null
+        },
+        "text": { "field": "unscored", "type": "nominal" },
+        "tooltip": [
+          { "field": "unit", "type": "nominal", "title": "Unit" },
+          { "field": "unscored", "type": "nominal", "title": "Unscored values" },
+          { "field": "verdict", "type": "nominal", "title": "Verdict" }
+        ]
+      }
+    }
+  ],
+  "resolve": { "scale": { "y": "shared" } },
+  "config": {
+    "font": "Noto Sans",
+    "view": { "stroke": null },
+    "title": { "anchor": "start", "fontSize": 12, "subtitleFontSize": 11, "color": "#172d42" },
+    "axis": {
+      "domain": false,
+      "ticks": false,
+      "gridColor": "#d6e1ea",
+      "labelColor": "#253b51",
+      "labelFontSize": 11,
+      "labelPadding": 7
+    }
+  }
+}

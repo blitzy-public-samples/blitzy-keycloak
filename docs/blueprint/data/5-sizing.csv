@@ -1,0 +1,7 @@
+component,prod_assets,external_counterparties,affected_files,size_class,deciding_count
+Quarkus runtime,77,6,25,L,prod_assets;external_counterparties
+Realm IAM services,802,27,131,XL,prod_assets;external_counterparties
+Persistence and cluster coordination,46,2,8,M,prod_assets;external_counterparties
+External identity adapters,33,11,7,L,external_counterparties
+Admin and Account Consoles,50,1,9,M,prod_assets
+Kubernetes Operator,14,1,2,M,prod_assets
