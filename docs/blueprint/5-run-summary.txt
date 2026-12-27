@@ -21,14 +21,14 @@ The three unresolved versions identify unpinned release tooling, a CI runner exe
 
 Material tool limits, check results and validation blockers
 ===========================================================
-The integration check at 7e801618560303d8f85847b7b5f6da43659ed0a9 passed 24 checks covering AAP section 0.9.3 on the 53 plan artifacts, before this summary was added. The final recheck confirmed those artifacts were byte-identical, validated this report's structure and history, and found 54 authorized additions with no changes to existing files, including either bug-triage SVG.
+The integration check at 7e801618560303d8f85847b7b5f6da43659ed0a9 passed 24 checks covering AAP section 0.9.3 on the 53 plan artifacts, before this summary was added. The recheck at that point validated this report's structure and history. After later corrections to Documents 2, 3 and 4 and their data, the full check passed again on the complete package of 54 authorized additions, with no changes to existing files.
 
 - Inventory and coverage: 2,991 assets, including 1,022 PROD, plus one coverage row excluded from the totals. IDs, path and locator metadata, scope, classification and inference bases, score and band arithmetic, and agility fields passed. The 117-row coverage matrix reconciled to asset counts by owner. The former console hit attribution gap is closed.
 - Exchange data: CycloneDX 1.6 schema validation and the column-by-column CSV round trip passed. The dependency report has 882 rows; all 147 dependency-to-asset pairs agree in both CSV directions and in JSON `provides`. Findings and protected-flow evidence joined to the inventory; class totals agree across the four plans.
 - Planning data: Requirement, design and test joins, all ten countable acceptance criteria, both backlog coverage populations and work for every PROD UNKNOWN asset passed. Allocation has 328 unique path/work-item pairs: 182 charged paths, 146 uncharged repeat touches, and no paths without a work item. All six sizing totals reconcile. WI-432, WI-433 and WI-434 cover the managed FIPS and Santuario work on the root POM.
 - Text and schedule: The integrated check passed the writing rules, schedule order, rollups, formula dependencies and reconciliation with Document 5. The ordinal chart has nine milestone diamonds. The finish and effort SVGs show 18 and 64 `to be verified` labels respectively, without elapsed-time or effort data bars. The effort panels contain 34, 14 and 16 of those labels.
 - Diagram and chart checks: The seven Mermaid diagrams and six Vega-Lite charts passed rendering and label checks. The scoped Vega-Lite 5.21.0 and Vega 5.33.0 checks rejected a missing-CSV warning even when the command returned zero. The production risk chart retained its 16 marks and agreed with the final CBOM totals; the agility chart reconciled nine rows, eight current and six target marks. The sandboxed phase diagram passed backlog acyclicity and SVG-label checks.
-- PDF checks: The pinned renderer was Pandoc 3.1.11 with WeasyPrint 62.3 and pydyf 0.10.0. The final documents have 19, 24, 11 and 21 A4 pages respectively. The integration review examined all 75 page images and found no clipped tables or figures. The original stylesheets for Documents 3 and 4 were unavailable; those PDFs were compared with their Markdown by text and links, not by pixel equivalence. The independent text recheck confirmed all four PDFs and their trace.
+- PDF checks: The pinned renderer was Pandoc 3.1.11 with WeasyPrint 62.3 and pydyf 0.10.0. The final documents have 25, 24, 9 and 21 A4 pages respectively. The review examined all 79 page images and found no clipped tables or figures. All four PDFs use one page style and match a fresh render of their sources in text, links and page images. The text recheck confirmed all four PDFs and their trace.
 - Formatting: Maven Wrapper `-Pspotless spotless:apply` passed across 163 projects in a disposable export containing the 54 deliverables. Spotless only formats Java in this repository. It was not rerun for the earlier CAEP correction itself, which did not change Java.
 
 The outstanding schedule inputs block numeric forecasts, not the documentation trace. No implementation, Keycloak runtime tests or peer qualification ran as part of this documentation delivery.
@@ -37,7 +37,7 @@ Validation sample
 =================
 PASS: CB-CON-0073 > FAM-13 > DE-10 > FR-16 > WI-110.
 CB-CON-0073 is the first qualifying PROD asset with a work item in the proposed WebAuthn slice for Admin and Account Consoles.
-The CBOM, family, design element, requirement and work item join, and the same asset ID is printed in Document 2 on page 18, Document 3 on pages 13 and 23, Document 4 on page 3 and Document 5 on page 4.
+The CBOM, family, design element, requirement and work item join, and the same asset ID is printed in Document 2 on page 23, Document 3 on pages 12 and 23, Document 4 on page 3 and Document 5 on page 4.
 This is a documentation trace, not evidence that the proof slice was built or run.
 
 Commits

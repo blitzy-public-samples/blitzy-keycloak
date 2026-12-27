@@ -19,14 +19,14 @@ config:
 ---
 flowchart TB
     accTitle: Proposed crypto-agile architecture
-    accDescr: E keys mark pinned evidence; DE keys mark proposed design. Optimized build registers SPI providers. Java ServiceLoader selects the primitive provider separately. Transport is enforced before a realm is known. OIDC discovery reads the registry without enforcing policy.
+    accDescr: E keys mark pinned evidence; DE keys mark proposed design. Optimized build registers SPI providers. Separately, Quarkus selects the Java cryptographic provider class by FIPS mode at startup. ServiceLoader is the fallback only when no provider is set. Transport is enforced before a realm is known. OIDC discovery reads the registry without enforcing policy.
 
     subgraph Init["Separate provider selection and registration"]
         direction LR
         subgraph Build["Optimized build and provider registration"]
             spi["E1: Configure and enable SPI providers<br/>Rebuild to populate the SPI registry"]:::evidence
         end
-        primitive["E2: Java ServiceLoader selects<br/>the primitive provider at initialization<br/>DE-01: Abstraction and capability reporting"]:::boundary
+        primitive["E2: Java crypto provider bootstrap<br/>Quarkus selects by FIPS mode<br/>ServiceLoader fallback only if no provider is set<br/>DE-01: Abstraction and capability reporting"]:::boundary
         Build ~~~ primitive
     end
 

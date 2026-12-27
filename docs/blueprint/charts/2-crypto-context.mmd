@@ -27,13 +27,13 @@ flowchart TB
     operator["Keycloak Operator"]:::open
     monitor["Health and<br/>metrics clients"]:::peer
     main["Keycloak main listener<br/>Sign-in and administration"]:::open
-    management["Keycloak management listener<br/>Health and metrics"]:::open
+    management["Keycloak management listener<br/>Health and metrics by default<br/>when enabled"]:::open
 
     subgraph SignIn["Sign-in credentials"]
         direction TB
-        password["Passwords<br/>CX06 CB-IAM-0354<br/>Argon2id by default"]:::known
+        password["Passwords<br/>CX06 CB-IAM-0354<br/>Argon2id non-FIPS default"]:::known
         otp["One-time passwords<br/>CX07 CB-IAM-0643<br/>HMAC-SHA1 by default"]:::known
-        passkey["Passkeys<br/>CX08 CB-IAM-0645<br/>ES256 by default"]:::known
+        passkey["Passkeys<br/>CX08 CB-IAM-0645<br/>Default policy includes ES256"]:::known
     end
 
     subgraph Messages["Issued tokens and messages"]
@@ -66,7 +66,7 @@ flowchart TB
 
     people -.->|"CX01 TLS<br/>CB-RUN-0010"| main
     operator -.->|"CX03 TLS<br/>CB-OPR-0005"| main
-    monitor -.->|"CX02 TLS<br/>CB-RUN-0016"| management
+    monitor -.->|"CX02 TLS cipher suites<br/>CB-RUN-0016"| management
     main -->|"Check"| SignIn
     SignIn -->|"Issue"| Messages
     Messages -->|"Use keys"| Custody
