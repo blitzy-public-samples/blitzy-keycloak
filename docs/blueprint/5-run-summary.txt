@@ -1,0 +1,195 @@
+Unresolved schedule values
+==========================
+The schedule check reconciled 179 basis rows with the four schedule sections. Of those, 147 read `to be verified`: 10 benchmark inputs, 15 traditional GSI schedule values, 112 assisted-roadmap and comparison values, and 10 first-project pod values.
+
+- For both approaches, elapsed time, person-hours and staffing are unresolved for P1 Proof slice, P2 Representative component, P3 Domain waves, P4 Cross-cutting and completion, and the total, including peak staffing.
+- Finish dates are unresolved for both approaches at M-01 through M-09. M-03 finishes the first project (P1 and P2); M-09 finishes the full codebase. The sequence steps are known and are not duration estimates.
+- Both approaches' phase-by-domain effort and the smaller-phase and technical-governance detail values are unresolved. The assisted first project's full-time equivalents and person-hours are unresolved for each of its four pod roles and the total.
+- Both comparison values and net compression are unresolved for the benchmark slice, first project, full codebase, total sized engineering hours and peak engineering staffing. No absent value was treated as zero, including in phases with no newly charged path.
+
+What is needed to resolve them
+==============================
+Supply the stock schedule template with its section structure and labels, the example of an absent value, and one authorized benchmark record for each delivery approach.
+Each record must give person-hours per affected file, one-stream elapsed time per affected file, the observed number of parallel streams, productive hours per person in the same time unit, and the effort split by role.
+Benchmarks must cover comparable cryptography replacement across comparable languages, count an affected file in the same unit, and demonstrate the parallelism the plan assumes. The 182 proposed charged paths are the quantity to size, not a benchmark.
+
+Fallbacks used
+==============
+The roadmap attachment supplied the schedule layout and the `to be verified` convention. No figures from it were used.
+The dependency-evidence run reported successful installs and trees for the 163-project Maven reactor and selected product, FIPS, Aurora, common-test and documentation profiles. No failed Maven tree requiring a direct-only fallback was recorded in the assembled dependency report.
+The three unresolved versions identify unpinned release tooling, a CI runner executable and the deployer's browser. Unknown version or capability evidence is not evidence of absent support.
+
+Material tool limits, check results and validation blockers
+===========================================================
+The integration check at 7e801618560303d8f85847b7b5f6da43659ed0a9 passed 24 checks covering AAP section 0.9.3 on the 53 plan artifacts, before this summary was added. The final recheck confirmed those artifacts were byte-identical, validated this report's structure and history, and found 54 authorized additions with no changes to existing files, including either bug-triage SVG.
+
+- Inventory and coverage: 2,991 assets, including 1,022 PROD, plus one coverage row excluded from the totals. IDs, path and locator metadata, scope, classification and inference bases, score and band arithmetic, and agility fields passed. The 117-row coverage matrix reconciled to asset counts by owner. The former console hit attribution gap is closed.
+- Exchange data: CycloneDX 1.6 schema validation and the column-by-column CSV round trip passed. The dependency report has 882 rows; all 147 dependency-to-asset pairs agree in both CSV directions and in JSON `provides`. Findings and protected-flow evidence joined to the inventory; class totals agree across the four plans.
+- Planning data: Requirement, design and test joins, all ten countable acceptance criteria, both backlog coverage populations and work for every PROD UNKNOWN asset passed. Allocation has 328 unique path/work-item pairs: 182 charged paths, 146 uncharged repeat touches, and no paths without a work item. All six sizing totals reconcile. WI-432, WI-433 and WI-434 cover the managed FIPS and Santuario work on the root POM.
+- Text and schedule: The integrated check passed the writing rules, schedule order, rollups, formula dependencies and reconciliation with Document 5. The ordinal chart has nine milestone diamonds. The finish and effort SVGs show 18 and 64 `to be verified` labels respectively, without elapsed-time or effort data bars. The effort panels contain 34, 14 and 16 of those labels.
+- Diagram and chart checks: The seven Mermaid diagrams and six Vega-Lite charts passed rendering and label checks. The scoped Vega-Lite 5.21.0 and Vega 5.33.0 checks rejected a missing-CSV warning even when the command returned zero. The production risk chart retained its 16 marks and agreed with the final CBOM totals; the agility chart reconciled nine rows, eight current and six target marks. The sandboxed phase diagram passed backlog acyclicity and SVG-label checks.
+- PDF checks: The pinned renderer was Pandoc 3.1.11 with WeasyPrint 62.3 and pydyf 0.10.0. The final documents have 19, 24, 11 and 21 A4 pages respectively. The integration review examined all 75 page images and found no clipped tables or figures. The original stylesheets for Documents 3 and 4 were unavailable; those PDFs were compared with their Markdown by text and links, not by pixel equivalence. The independent text recheck confirmed all four PDFs and their trace.
+- Formatting: Maven Wrapper `-Pspotless spotless:apply` passed across 163 projects in a disposable export containing the 54 deliverables. Spotless only formats Java in this repository. It was not rerun for the earlier CAEP correction itself, which did not change Java.
+
+The outstanding schedule inputs block numeric forecasts, not the documentation trace. No implementation, Keycloak runtime tests or peer qualification ran as part of this documentation delivery.
+
+Validation sample
+=================
+PASS: CB-CON-0073 > FAM-13 > DE-10 > FR-16 > WI-110.
+CB-CON-0073 is the first qualifying PROD asset with a work item in the proposed WebAuthn slice for Admin and Account Consoles.
+The CBOM, family, design element, requirement and work item join, and the same asset ID is printed in Document 2 on page 18, Document 3 on pages 13 and 23, Document 4 on page 3 and Document 5 on page 4.
+This is a documentation trace, not evidence that the proof slice was built or run.
+
+Commits
+========
+The 29 signed-off commits below already touched the blueprint before the full 54-file gate could pass. They do not follow the required five-commit delivery order. In particular, the CAEP correction touched Documents 2 and 5 and was not one of the five delivery commits. No pushed history was rewritten. Paths below are relative to docs/blueprint/ and reflect the branch history at the time of writing.
+
+No `Closes` line is included in the summary commit because no issue number was supplied. This report does not certify that grouped delivery commits were executed.
+
+32cfb7db766f3c63d7a41e1e14508cad8736d772:
+  charts/3-certificate-signing-chain.mmd
+  charts/3-target-architecture.mmd
+  data/2-business-rules.csv
+
+bd839f80ce32c91842f232918f91133d0860845f:
+  charts/3-target-architecture.mmd
+  data/5-scope-census.csv
+
+59e1e600fb2cc1739690c8c8fb1b4bc2677531d8:
+  charts/3-target-architecture.svg
+
+4616d72b4cac1ee75c3e8fad021a9adef3b6d289:
+  charts/3-certificate-signing-chain.svg
+
+010b005db8b08071acda7c40a5de9620491a1fc2:
+  data/3-external-interfaces.csv
+
+6c0cf4132b095ab70d49448cb445b17d4aab014f:
+  data/2-dependency-crypto.csv
+
+ec742482d5dc9918a6cf88abad09db2b4f87d695:
+  data/3-external-interfaces.csv
+
+87cb93954f9f0513bb5c02786907392107124f0e:
+  charts/2-assets-by-class.vl.json
+  charts/2-crypto-context.mmd
+  charts/2-prod-risk-by-domain.vl.json
+  charts/3-dataflow-credentials-keys.mmd
+  charts/3-dataflow-tokens-assertions.mmd
+  charts/3-dataflow-transport.mmd
+  data/2-business-rules.csv
+  data/2-cbom.csv
+  data/2-cbom.json
+  data/2-coverage.csv
+  data/2-dependency-crypto.csv
+  data/2-findings.csv
+  data/3-limit-checks.csv
+
+f660ff3b64d3a9d19ea4b027b7dc3a8014e0b3c7:
+  charts/2-crypto-context.svg
+
+0668a6cfbd8d8b1aef2fb9ec1df5dd3d8ba0146a:
+  charts/2-assets-by-class.svg
+  charts/2-prod-risk-by-domain.svg
+  charts/3-dataflow-credentials-keys.svg
+  charts/3-dataflow-tokens-assertions.svg
+  charts/3-dataflow-transport.mmd
+  charts/3-dataflow-transport.svg
+  data/2-business-rules.csv
+  data/2-cbom.csv
+  data/2-cbom.json
+  data/3-replacement-map.csv
+
+72297027c26da1e23fd7f7f820d19d528d42cd2c:
+  data/3-external-interfaces.csv
+  data/3-limit-checks.csv
+  data/3-replacement-map.csv
+
+fe8e984e1a22b43c47a5832a2bd4178ab8ab169e:
+  charts/2-assets-by-class.svg
+  charts/2-prod-risk-by-domain.svg
+  data/2-cbom.csv
+  data/2-cbom.json
+  data/2-coverage.csv
+  data/2-dependency-crypto.csv
+  data/3-external-interfaces.csv
+  data/3-limit-checks.csv
+  data/3-replacement-map.csv
+
+e7b7ee44ed23521b4901535a46922363c962c905:
+  data/2-cbom.csv
+  data/2-cbom.json
+  data/3-external-interfaces.csv
+  data/3-limit-checks.csv
+  data/3-replacement-map.csv
+
+1868833382941df71ce1c4fae9cc697202630709:
+  data/3-change-footprint.csv
+  data/3-gap-analysis.csv
+  data/4-traceability.csv
+
+a67d94764e471936ab4bb702e5c39939cfe706de:
+  charts/2-assets-by-class.svg
+  charts/2-prod-risk-by-domain.svg
+  data/2-cbom.csv
+  data/2-cbom.json
+  data/2-coverage.csv
+  data/2-dependency-crypto.csv
+  data/3-gap-analysis.csv
+
+25ec90083503bd0b90befad7707d2e117876c558:
+  charts/3-agility-scores.vl.json
+  data/4-tests.csv
+  data/5-sizing.csv
+
+befdf9da1ed021ed2e005a4a7260dfa4124806d5:
+  charts/3-agility-scores.svg
+
+2931d03144c493328e4d45b0c990333d70e8162d:
+  data/4-parity.csv
+  data/5-backlog.csv
+
+3c788af8fa100686ea08fafab75b40b258ddec31:
+  charts/5-phase-sequence.mmd
+
+5fa28b95286680d9c8278cb736ee36825d33b67b:
+  2-business-rules-and-security.md
+  data/5-backlog.csv
+  data/5-footprint-allocation.csv
+
+3d8c3ae701e72dbba9eca6fc655fa896dceed8c2:
+  charts/5-phase-sequence.svg
+
+5b63484f355766ffff2b57920540fd46b764d10e:
+  data/5-schedule-basis.csv
+
+632fc9e1e92b6c7fb1c51180877e6c8166a5913d:
+  3-target-design.md
+
+3cec4f995886637bcb38e9fed8682d990264a446:
+  charts/5-milestone-sequence.vl.json
+
+30e30ef29fee1ce61de054c818f31085035e9d86:
+  4-requirements-and-acceptance.md
+  charts/5-milestone-finish.vl.json
+  charts/5-person-hours.vl.json
+
+c7b28b1da030a18b842e29a520b2c65bff051c10:
+  charts/5-milestone-finish.svg
+  charts/5-milestone-sequence.svg
+  charts/5-person-hours.svg
+
+90257a418dd214be4d726efb5f853ed88450ccf5:
+  5-implementation-plan.md
+
+7b40631c5e75b7a1702f4fdfc92025f43c627b18:
+  2-business-rules-and-security.pdf
+  3-target-design.pdf
+  4-requirements-and-acceptance.pdf
+  5-implementation-plan.pdf
+
+7e801618560303d8f85847b7b5f6da43659ed0a9:
+  2-business-rules-and-security.md
+  2-business-rules-and-security.pdf
+  5-implementation-plan.md
+  5-implementation-plan.pdf
