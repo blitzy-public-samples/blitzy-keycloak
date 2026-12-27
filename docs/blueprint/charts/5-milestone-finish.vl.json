@@ -1,0 +1,105 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "title": {
+    "text": "Milestone finish comparison",
+    "subtitle": "Without Blitzy: traditional GSI delivery",
+    "anchor": "start"
+  },
+  "width": 250,
+  "height": {"step": 20},
+  "data": {
+    "url": "../data/5-schedule-basis.csv",
+    "format": {"type": "csv", "parse": {"value": "string"}}
+  },
+  "transform": [
+    {"filter": {"field": "section", "equal": "Blitzy transformation roadmap"}},
+    {"filter": {"field": "item", "equal": "Milestone finish comparison"}},
+    {"filter": {"field": "measure", "equal": "finish"}},
+    {"filter": {"field": "approach", "oneOf": ["without", "with"]}},
+    {"calculate": "toNumber(datum.step_end)", "as": "sequence_step"},
+    {"joinaggregate": [{"op": "max", "field": "sequence_step", "as": "last_step"}]},
+    {"calculate": "datum.approach === 'without' ? 'Without Blitzy' : 'With Blitzy'", "as": "approach_label"},
+    {"calculate": "datum.milestone_id + (datum.milestone_id === 'M-03' ? ' (first project)' : '') + (datum.sequence_step === datum.last_step ? ' (full codebase)' : '')", "as": "milestone_label"},
+    {"calculate": "datum.milestone_label + ' | ' + datum.approach_label", "as": "finish_row"},
+    {"calculate": "2 * datum.sequence_step + (datum.approach === 'with' ? 1 : 0)", "as": "row_order"}
+  ],
+  "encoding": {
+    "y": {
+      "field": "finish_row",
+      "type": "nominal",
+      "sort": {"field": "row_order", "op": "min", "order": "ascending"},
+      "axis": {"title": null, "domain": false, "ticks": false, "labelPadding": 12, "labelLimit": 0}
+    },
+    "color": {
+      "field": "approach",
+      "type": "nominal",
+      "scale": {"domain": ["without", "with"], "range": ["#8A5000", "#1D4E89"]},
+      "legend": null
+    }
+  },
+  "layer": [
+    {
+      "transform": [{"filter": {"field": "value", "equal": "to be verified"}}],
+      "mark": {"type": "text", "align": "left", "baseline": "middle", "dx": 6},
+      "encoding": {
+        "x": {"value": 0},
+        "text": {"field": "value", "type": "nominal"},
+        "tooltip": [
+          {"field": "milestone_label", "type": "nominal", "title": "Milestone"},
+          {"field": "approach_label", "type": "nominal", "title": "Approach"},
+          {"field": "value", "type": "nominal", "title": "Finish"},
+          {"field": "conditional", "type": "nominal", "title": "Conditional"}
+        ]
+      }
+    },
+    {
+      "transform": [
+        {"filter": "datum.value !== 'to be verified' && datum.value !== '' && indexof(['measured', 'inferred', 'proposed'], datum.evidence_term) >= 0"},
+        {"calculate": "toNumber(datum.value)", "as": "finish"},
+        {"filter": "isFinite(datum.finish) && datum.finish >= 0 && datum.unit !== ''"},
+        {"joinaggregate": [{"op": "max", "field": "finish", "as": "max_finish"}]},
+        {"calculate": "datum.max_finish > 0 ? datum.finish / datum.max_finish : 0", "as": "span_fraction"},
+        {"calculate": "datum.value + ' ' + datum.unit", "as": "finish_label"},
+        {"calculate": "datum.approach + (datum.conditional === 'yes' ? '-conditional' : '')", "as": "span_style"}
+      ],
+      "encoding": {
+        "x": {"field": "span_fraction", "type": "quantitative", "scale": {"domain": [0, 1], "nice": false}, "axis": null},
+        "tooltip": [
+          {"field": "milestone_label", "type": "nominal", "title": "Milestone"},
+          {"field": "approach_label", "type": "nominal", "title": "Approach"},
+          {"field": "finish_label", "type": "nominal", "title": "Finish"},
+          {"field": "evidence_term", "type": "nominal", "title": "Evidence"},
+          {"field": "conditional", "type": "nominal", "title": "Conditional"}
+        ]
+      },
+      "layer": [
+        {
+          "mark": {"type": "rule", "strokeWidth": 4},
+          "encoding": {
+            "x2": {"datum": 0},
+            "strokeDash": {
+              "field": "span_style",
+              "type": "nominal",
+              "scale": {
+                "domain": ["without", "without-conditional", "with", "with-conditional"],
+                "range": [[8, 4], [8, 3, 2, 3], [], [3, 3]]
+              },
+              "legend": null
+            }
+          }
+        },
+        {
+          "mark": {"type": "text", "align": "left", "baseline": "middle", "dx": 6},
+          "encoding": {"text": {"field": "finish_label", "type": "nominal"}}
+        }
+      ]
+    }
+  ],
+  "config": {
+    "background": "white",
+    "font": "sans-serif",
+    "view": {"stroke": null},
+    "axis": {"labelFontSize": 12},
+    "text": {"fontSize": 12}
+  }
+}
