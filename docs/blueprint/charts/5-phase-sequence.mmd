@@ -1,0 +1,40 @@
+---
+config:
+  htmlLabels: false
+  theme: neutral
+  themeCSS: '.edgeLabel rect { opacity: 1 !important; }'
+  flowchart:
+    htmlLabels: false
+    nodeSpacing: 16
+    rankSpacing: 18
+    wrappingWidth: 460
+    padding: 8
+---
+flowchart TD
+    accTitle: Proposed migration phases and gates
+    accDescr: Solid arrows show phase order. Dotted arrows show additional wave prerequisites for cross-cutting work. Exception review is a sign-off gate, not migration work.
+
+    P1["PH-1 Proof slice<br/>G1: Qualify pilot peer and verifier<br/>WebAuthn registration and assertion verification<br/>WI-075 and WI-112 before WI-110"]
+    P2["PH-2 Sample first pass<br/>G2: Record proof-slice evidence"]
+    P3["PH-3 Sample remainder<br/>G3: Record first-pass dispositions"]
+    P41["PH-4.1 Protocols and identity<br/>G4.1: Record sample parity and rollback evidence"]
+    P42["PH-4.2 Server platform<br/>G4.2: Record protocols and identity wave evidence"]
+    P43["PH-4.3 Identity integration<br/>G4.3: Record server platform wave evidence"]
+    P44["PH-4.4 Cluster operations<br/>G4.4: Record identity integration wave evidence"]
+    P5["PH-5 Cross-cutting<br/>G5: Use wave evidence and verify family gates"]
+    P6["PH-6 Completion<br/>G6: Check coexistence and rollback before retirement"]
+    Review["G7: Close or renew scoped exceptions<br/>Reconcile the final CBOM before sign-off"]
+
+    P1 -->|WI-112 before WI-074| P2
+    P2 -->|WI-137 before WI-285| P3
+    P3 --> P41 --> P42 --> P43 --> P44
+    P44 -->|Operator prerequisites| P5
+    P5 --> P6 --> Review
+    P41 -.-> P5
+    P42 -.-> P5
+    P43 -.-> P5
+
+    classDef phase fill:#eff6ff,stroke:#315980,color:#162e47
+    classDef gate fill:#fff5df,stroke:#946a22,color:#482f0a
+    class P1,P2,P3,P41,P42,P43,P44,P5,P6 phase
+    class Review gate
