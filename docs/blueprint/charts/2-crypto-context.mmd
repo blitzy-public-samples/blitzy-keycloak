@@ -31,23 +31,23 @@ flowchart TB
 
     subgraph SignIn["Sign-in credentials"]
         direction TB
-        password["Passwords<br/>CX06 CB-IAM-0354<br/>Argon2id non-FIPS default"]:::known
-        otp["One-time passwords<br/>CX07 CB-IAM-0643<br/>HMAC-SHA1 by default"]:::known
-        passkey["Passkeys<br/>CX08 CB-IAM-0645<br/>Default policy includes ES256"]:::known
+        password["Passwords<br/>CX06 CB-IAM-1577<br/>Argon2id non-FIPS default"]:::known
+        otp["One-time passwords<br/>CX07 CB-IAM-1875<br/>HMAC-SHA1 by default"]:::known
+        passkey["Passkeys<br/>CX08 CB-IAM-1877<br/>Default policy includes ES256"]:::known
     end
 
     subgraph Messages["Issued tokens and messages"]
         direction TB
-        tokens["Realm tokens<br/>CX04 CB-IAM-0764<br/>RS256 by default"]:::known
-        saml["SAML messages<br/>CX05 CB-IAM-0941<br/>RSA-SHA256 by default"]:::known
-        wallet["Wallet credentials<br/>CX09 CB-IAM-0620<br/>SHA-256 disclosures"]:::known
-        events["Security events<br/>CX10 CB-IAM-1175<br/>RS256 by default"]:::known
+        tokens["Realm tokens<br/>CX04 CB-IAM-2003<br/>RS256 by default"]:::known
+        saml["SAML messages<br/>CX05 CB-IAM-2196<br/>RSA-SHA256 by default"]:::known
+        wallet["Wallet credentials<br/>CX09 CB-IAM-1852<br/>SHA-256 disclosures"]:::known
+        events["Security events<br/>CX10 CB-IAM-2433<br/>RS256 by default"]:::known
     end
 
     subgraph Custody["Realm keys held by Keycloak"]
         direction TB
-        rsaKeys["Private keys<br/>CX11 CB-IAM-0774<br/>RSA 2048 by default"]:::known
-        aesKeys["Secret keys<br/>CX12 CB-IAM-0807<br/>AES-256 generated"]:::known
+        rsaKeys["Private keys<br/>CX11 CB-IAM-2015<br/>RSA 2048 by default"]:::known
+        aesKeys["Secret keys<br/>CX12 CB-IAM-2048<br/>AES-256 generated"]:::known
     end
 
     clients["Keycloak storage, cluster and outbound clients"]:::open
@@ -59,24 +59,24 @@ flowchart TB
     mail["Mail<br/>relay"]:::peer
 
     subgraph Nonproduction["Nonproduction evidence"]
-        tests["Test fixtures<br/>CX19 CB-TSA-0809<br/>RSA test key"]:::known
+        tests["Test fixtures<br/>CX19 CB-TSA-2169<br/>RSA test key"]:::known
         release["Release signing<br/>CX20 CB-GOV-0028<br/>Algorithm not stated"]:::open
-        vendored["Binary key stores<br/>CX21 CB-TSA-0754<br/>Contents not opened"]:::open
+        vendored["Binary key stores<br/>CX21 CB-TSA-2114<br/>Contents not opened"]:::open
     end
 
     people -.->|"CX01 TLS<br/>CB-RUN-0010"| main
     operator -.->|"CX03 TLS<br/>CB-OPR-0005"| main
-    monitor -.->|"CX02 TLS cipher suites<br/>CB-RUN-0016"| management
+    monitor -.->|"CX02 TLS cipher suites<br/>CB-RUN-0146"| management
     main -->|"Check"| SignIn
     SignIn -->|"Issue"| Messages
     Messages -->|"Use keys"| Custody
     Custody -->|"Store and send"| clients
-    clients -.->|"CX13 JDBC<br/>CB-RUN-0044"| database
+    clients -.->|"CX13 JDBC<br/>CB-RUN-0175"| database
     clients -.->|"CX14 TLS<br/>CB-PER-0021"| cluster
     clients -.->|"CX15 TLS<br/>CB-PER-0024"| cache
     clients -.->|"CX16 StartTLS<br/>CB-IDA-0004"| directory
-    clients -.->|"CX17 HTTPS<br/>CB-IAM-0672"| partners
-    clients -.->|"CX18 SMTP TLS<br/>CB-IAM-0756"| mail
+    clients -.->|"CX17 HTTPS<br/>CB-IAM-1902"| partners
+    clients -.->|"CX18 SMTP TLS<br/>CB-IAM-1996"| mail
     cluster ~~~ tests
     cache ~~~ release
     directory ~~~ vendored

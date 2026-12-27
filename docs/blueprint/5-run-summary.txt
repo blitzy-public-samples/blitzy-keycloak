@@ -17,7 +17,7 @@ Fallbacks used
 ==============
 The roadmap attachment supplied the schedule layout and the `to be verified` convention. No figures from it were used.
 The dependency-evidence run reported successful installs and trees for the 163-project Maven reactor and selected product, FIPS, Aurora, common-test and documentation profiles. No failed Maven tree requiring a direct-only fallback was recorded in the assembled dependency report.
-The three unresolved versions identify unpinned release tooling, a CI runner executable and the deployer's browser. Unknown version or capability evidence is not evidence of absent support.
+Six unresolved versions identify three separately installed database driver edges, unpinned release tooling, a CI runner executable and the deployer's browser. Resolved examples from other Maven profiles are not evidence of the deployed driver build. Unknown version or capability evidence is not evidence of absent support.
 
 Material tool limits, check results and validation blockers
 ===========================================================
@@ -80,27 +80,41 @@ The inventory correction was checked separately against the pinned repository an
 - Planning data: The sample and proposed slice are unchanged. The corrected inventory joins 168 replacement families, 61 proposed requirements, 55 test definitions and 566 distinct work or exception rows. All required asset populations have work or exceptions as applicable. The 143 limit checks include the upstream client assertion, whose complete encoded size and peer limit are unknown. The outgoing parent ultimately recorded 324 allocation rows: 181 charged paths, 142 later touches and one uncharged exception-only path. Its P1/P2/P3/P4 charged amounts were 1/8/31/141, with 182 counted paths for sizing.
 - Rendering: Rendered seven Mermaid diagrams and six Vega-Lite charts with Mermaid CLI 11.4.2, Vega-Lite 5.21.0 and Vega 5.33.0. Rerendered all four PDFs using Pandoc 3.1.11, WeasyPrint 62.3 and pydyf 0.10.0. Page raster, table bounds and the worked-example asset were checked in all four PDFs, which had 26, 32, 13 and 28 A4 pages respectively.
 
+Incoming dependency checkpoint (historical)
+
+- Whole-package check: All 17 check groups covering AAP section 0.9.3 passed before the dependency reconciliation on the inherited package of 54 authorized additions, with no changes to existing files. That package retained 2,980 assets and reconciled 3,929 rows of dependency evidence and 159 dependency pairs, 174 replacement families, 197 interface rows, 224 capacity checks, and 452 work items and 242 exceptions. The 330 allocation records cover 186 uniquely charged paths, one exception-only path and 143 later touches, reconciling to 187 affected files. The citation check confirms that each cited path and line range exists at the analyzed commit, not that the text supports the claim.
+- PDF checks: The pinned renderer was Pandoc 3.1.11 with WeasyPrint 62.3 and pydyf 0.10.0, without warnings. The merged dependency evidence renders in 28, 37, 14 and 31 A4 pages respectively. All four use one page style and carry portable links. The checked-in charts and diagrams were retained when updating the evidence.
+
+Coverage reconciliation checkpoint (historical)
+
+- Inventory and planning: The merged inventory has 2,983 canonical assets, including 1,079 PROD, and retains the three distinct TEST WebAuthn browser requests added in this reconciliation. CycloneDX 1.6 schema validation and the 2,983-row CSV round trip passed. The 3,929 dependency records and 159 evidence pairs agree in both CSV directions and in JSON `provides`. The backlog reconciles 452 work items and 245 exceptions; both required vulnerable-asset populations and all 586 PROD UNKNOWN resolver memberships passed. Sizing, allocation and schedule counts were unchanged by this reconciliation.
+- Rendering and links: The affected class chart and all four PDFs were rendered with the pinned tools; the PROD risk SVG reproduced the landed bytes. The PDFs at that checkpoint contained 30, 38, 15 and 33 A4 pages, 116 in total. Visual inspection found no clipped tables or figures. The 320 link annotations match the Markdown; relative package targets and heading fragments resolve, and none carries a file URI.
+
 Current merged package
 
-- Whole-package check: All 17 check groups covering AAP section 0.9.3 passed on the merged package of 54 authorized additions, with no changes to existing files. The package reconciles 2,980 assets, 882 rows of dependency evidence and 157 dependency pairs, 174 replacement families, 197 interface rows, 224 capacity checks, and 452 work items and 252 exceptions. The 330 allocation records cover 186 uniquely charged paths, one exception-only path and 143 later touches, reconciling to 187 affected files. The citation check confirms that each cited path and line range exists at the analyzed commit, not that the text supports the claim.
+- Asset numbering: Numbers were assigned once in canonical sort order after the last inventory change; 199 assets kept their number and 2,784 took a new one. Retired numbers by owner: CON 0001-0073, 0075-0078; DOC 0006; GOV none; IAM 0001, 0003, 0007, 0012-0014, 0039, 0042, 0050-1175, 1179-1271; IDA 0023, 0026-0040; OPR 0015-0080; PER 0029-0054, 0056-0057; RUN 0014-0134, 0136-0143; TSA 0037-1409, 1411-1421. Retired numbers are not reused. Find the asset behind a retired number by its path, algorithm, parameter size, purpose and role.
+- Whole-package check: All 17 check groups covering AAP section 0.9.3 passed on the merged package of 54 authorized additions, with no changes to existing files. The package reconciles 2,983 assets, 3,929 rows of dependency evidence and 159 dependency pairs, 174 replacement families, 197 interface rows, 224 capacity checks, and 452 work items and 252 exceptions. The 330 allocation records cover 186 uniquely charged paths, one exception-only path and 143 later touches, reconciling to 187 affected files. The citation check confirms that each cited path and line range exists at the analyzed commit, not that the text supports the claim.
+- Coverage: The 117 search-group rows reconcile to all 2,983 canonical asset IDs. The pinned-source ledger has 36,370 exact candidates; 14,444 are reviewed, comprising 2,612 credit events and 11,832 confirmed set-asides. The 21,926 pending candidates do not count as reviewed or set aside. They include 14,612 code, 6,006 configuration, 858 provider-registration and 450 key-material candidates. These are not missing-asset counts. The regenerated ledger reproduced byte for byte; the twelve focused source and inventory checks passed. The original aggregate counts are historical and their individual events cannot be reconstructed from those aggregates alone.
 - Corrections made while merging: The agility table in Document 3 and the wave risk sums, work breakdown counts and wave prerequisite pairs in Document 5 were restated from the merged data; the wave order did not change. The merge also repaired a citation to a test path that does not exist and two security event entries that an earlier merge had garbled.
 - Gaps between the merged changes, now closed:
   - 48 assets that the inventory correction added or regrouped had no interim exception while their family gate is open. Ten new exceptions and the extended existing ones cover them.
   - 34 joins from assets or limit checks named an interface whose family list lacked that family. Each was settled from the pinned source: five assets and three limit checks named the wrong interface and were corrected, and the other interfaces gained the family. The register now has 911 exchange-family pairs.
   - 92 of the 197 interfaces had no disposition in Document 5. Each interface now has exactly one, and the earlier rows for 14 interfaces were checked again against their current register text.
   - 689 assets in `data/2-cbom.json` lacked all or part of the CycloneDX classification that the same algorithms carried before the inventory correction. The file was rebuilt with one mapping for all assets; that mapping reproduces the file from before the correction exactly.
+  - 44 dependency rows gave three packages (jakarta.mail-api 2.1.1, keycloak-crypto-default and keycloak-saml-wildfly-modules) a different PQC support value from other rows of the same exact version. Each package version now has one value, settled from the published artifact or the pinned source.
+  - Two corrections had each added interim exceptions for the seven generated deployment examples. One set remains, EXC-248 to EXC-250, with the controls and limits of both.
 - Security event signing: Documents 2 to 5, BR-C-015, FAM-11, PM-55, EXC-17 and WI-056 agree that Keycloak limits only a receiver override to RS256; without an override it uses the transmitter setting, then the built-in RS256 fallback.
-- PDF checks: The pinned renderer was Pandoc 3.1.11 with WeasyPrint 62.3 and pydyf 0.10.0, without warnings. The documents have 27, 37, 11 and 40 A4 pages respectively. All four use one page style, carry portable links and match a fresh render of their sources in text, links and page images. The review examined all 115 page images at reduced scale and found no clipped tables or figures. All 13 SVGs are byte-identical to a fresh render.
+- PDF checks: The pinned renderer was Pandoc 3.1.11 with WeasyPrint 62.3 and pydyf 0.10.0, without warnings. The documents have 28, 37, 11 and 40 A4 pages respectively. All four use one page style, carry portable links and match a fresh render of their sources in text, links and page images. The review examined all 116 page images at reduced scale and found no clipped tables or figures. All 13 SVGs are byte-identical to a fresh render.
 
 The outstanding schedule inputs still block numeric forecasts. The proof slice and its tests remain proposed; this documentation establishes no operational or peer test result.
 
 Validation sample
 =================
-PASS: CB-CON-0073 > FAM-13 > DE-10 > FR-16 > WI-110.
-CB-CON-0073 is the first qualifying PROD asset with a work item in the proposed WebAuthn slice for Admin and Account Consoles. The PASS records the asset-to-work-item documentation join, not a proof-slice result.
+PASS: CB-CON-0151 > FAM-13 > DE-10 > FR-16 > WI-110.
+CB-CON-0151 is the first qualifying PROD asset with a work item in the proposed WebAuthn slice for Admin and Account Consoles. The PASS records the asset-to-work-item documentation join, not a proof-slice result.
 
 Final rendered trace:
-CB-CON-0073 appears in Document 2 on page 25, Document 3 on pages 20 and 35, Document 4 on page 3 and Document 5 on page 5.
+CB-CON-0151 appears in Document 2 on page 26, Document 3 on pages 20 and 35, Document 4 on page 3 and Document 5 on page 5.
 This is a documentation trace, not evidence that the proof slice was built or run.
 
 Commits

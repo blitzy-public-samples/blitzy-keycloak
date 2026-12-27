@@ -13,7 +13,7 @@ The proposed release gates require a reconciled inventory, settings-only selecti
 
 ### Whole-system requirements
 
-The [CBOM](data/2-cbom.csv) measures 2,980 assets, including 1,079 PROD assets; the table excludes coverage rows and is a baseline, not a closing inventory [data/2-cbom.csv:row_type, scope_tag, class].
+The [CBOM](data/2-cbom.csv) measures 2,983 assets, including 1,079 PROD assets; the table excludes coverage rows and is a baseline, not a closing inventory [data/2-cbom.csv:row_type, scope_tag, class].
 
 | Class | PROD | TEST | VENDORED | TOOLING | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -23,8 +23,8 @@ The [CBOM](data/2-cbom.csv) measures 2,980 assets, including 1,079 PROD assets; 
 | Q-RESIZE | 71 | 113 | 0 | 3 | 187 |
 | PQC-PRESENT | 31 | 36 | 0 | 0 | 67 |
 | Q-SAFE | 140 | 177 | 1 | 1 | 319 |
-| UNKNOWN | 586 | 674 | 94 | 6 | 1,360 |
-| Total | 1,079 | 1,777 | 96 | 28 | 2,980 |
+| UNKNOWN | 586 | 677 | 94 | 6 | 1,363 |
+| Total | 1,079 | 1,780 | 96 | 28 | 2,983 |
 
 The [requirements catalog](data/4-traceability.csv) defines 61 proposed requirements, covering all 64 families with a replace, resize or hybrid treatment and all 30 future-state rules [data/4-traceability.csv:family_ids, rule_ids] [data/3-replacement-map.csv:mode] [data/2-business-rules.csv:state].
 The following work areas account for every requirement; the CSV gives each requirement's exact wording and joins.
@@ -75,9 +75,9 @@ Use the owners in Technical Specification section 5.1.2 and in the [interface re
 ### Representative component and proposed proof slice
 
 Admin and Account Consoles is the representative component; [Defined scope of delivery](5-implementation-plan.md#defined-scope-of-delivery) owns its selection and the slice entry gate.
-At the traced PROD asset **CB-CON-0073**, the browser offers ES256 when the login template supplies an empty signature algorithm array, not when the argument is omitted [themes/src/main/resources/theme/base/login/webauthn-register.ftl:L25-L32] [themes/src/main/resources/theme/base/login/resources/js/webauthnRegister.js:L19, L82-L90] [data/2-cbom.csv:CB-CON-0073].
+At the traced PROD asset **CB-CON-0151**, the browser offers ES256 when the login template supplies an empty signature algorithm array, not when the argument is omitted [themes/src/main/resources/theme/base/login/webauthn-register.ftl:L25-L32] [themes/src/main/resources/theme/base/login/resources/js/webauthnRegister.js:L19, L82-L90] [data/2-cbom.csv:CB-CON-0151].
 Separately, the server expects ES256 and RS256 for registration when the realm's WebAuthn policy has an empty signature algorithm list [services/src/main/java/org/keycloak/authentication/requiredactions/WebAuthnRegister.java:L435-L442] [server-spi-private/src/main/java/org/keycloak/models/Constants.java:L96].
-The trace runs from CB-CON-0073 through FAM-13, DE-10 and FR-16 to WI-110 under BR-F-16 [data/3-replacement-map.csv:FAM-13] [3-target-design.md:High-level design] [data/4-traceability.csv:FR-16] [data/5-backlog.csv:WI-110] [data/2-business-rules.csv:BR-F-16].
+The trace runs from CB-CON-0151 through FAM-13, DE-10 and FR-16 to WI-110 under BR-F-16 [data/3-replacement-map.csv:FAM-13] [3-target-design.md:High-level design] [data/4-traceability.csv:FR-16] [data/5-backlog.csv:WI-110] [data/2-business-rules.csv:BR-F-16].
 For creation and registration on EXT-02 and EXT-22, the proposed strict path offers policy-approved ML-DSA-65 or clearly refuses unsupported enrollment without an implicit ES256 fallback [data/3-external-interfaces.csv:EXT-02, EXT-22].
 With the same eligible browser and authenticator, record the offered algorithm and registered credential, then request its assertion on EXT-160 and verify that assertion on EXT-58 [data/3-external-interfaces.csv:EXT-160, EXT-58].
 T-23 covers the successful flow and authorized classical control, and T-24 covers rejection of disallowed enrollment or an invalid assertion [data/4-tests.csv:T-23, T-24] [data/4-parity.csv:PM-29, PM-31 through PM-34].
@@ -229,7 +229,7 @@ BR-C-015 and PM-55 record these separate decisions [data/2-business-rules.csv:BR
 | Library or runtime | Evidence and acceptance relevance |
 | --- | --- |
 | [`com.webauthn4j:webauthn4j-core` 0.32.0.RELEASE](https://github.com/webauthn4j/webauthn4j/releases/tag/0.32.0.RELEASE) and [WebAuthn Level 2](https://www.w3.org/TR/webauthn-2/#dictdef-publickeycredentialparameters) | The W3C Recommendation defines the credential algorithm parameter; the pinned library adds ML-DSA but does not establish browser, authenticator or provider support [services/pom.xml:L268] [data/2-dependency-crypto.csv:DEP-046]. |
-| [`io.vertx:vertx-core` 4.5.36](https://raw.githubusercontent.com/eclipse-vertx/vert.x/4.5.36/src/main/asciidoc/net.adoc) and OpenJDK 25.0.5 | The versioned networking documentation requires a capable TLS engine; the product guide gives this runtime as an example, not proof about a deployment [quarkus/runtime/src/main/java/org/keycloak/quarkus/runtime/tls/HybridKeyExchange.java:L85-L107] [docs/guides/server/post-quantum-cryptography.adoc:L94-L99] [data/2-dependency-crypto.csv:DEP-240]. |
+| [`io.vertx:vertx-core` 4.5.36](https://raw.githubusercontent.com/eclipse-vertx/vert.x/4.5.36/src/main/asciidoc/net.adoc) and OpenJDK 25.0.5 | The versioned networking documentation distinguishes relaxed, client-negotiated and strict policies on the selected engine; Keycloak resolves group policy separately, and the product guide gives this runtime as an example, not proof about a deployment [quarkus/runtime/src/main/java/org/keycloak/quarkus/runtime/tls/HybridKeyExchange.java:L85-L107] [docs/guides/server/post-quantum-cryptography.adoc:L94-L99] [data/2-dependency-crypto.csv:DEP-240]. |
 | [`org.bouncycastle:bcprov-jdk18on` 1.86](https://www.bouncycastle.org/resources/new-release-bouncy-castle-java-1-86/), `org.bouncycastle:bcpkix-jdk18on` 1.86 and `org.bouncycastle:bcutil-jdk18on` 1.86 | The default provider artifact supplies PQC primitives; the companions supply PKIX and message structures respectively, without establishing the same algorithm support [crypto/default/pom.xml:L58-L64] [data/2-dependency-crypto.csv:DEP-420, DEP-434, DEP-452]. |
 | [Bouncy Castle FIPS](https://www.bouncycastle.org/download/bouncy-castle-java-fips/): `org.bouncycastle:bc-fips` 2.1.3, `org.bouncycastle:bctls-fips` 2.1.25, `org.bouncycastle:bcpkix-fips` 2.1.13 and `org.bouncycastle:bcutil-fips` 2.1.8 | The deployer supplies these separate FIPS artifacts; verify the exact approved combination rather than inferring support from the default provider [quarkus/runtime/pom.xml:L210-L218] [docs/guides/server/fips.adoc:L40-L46] [data/2-dependency-crypto.csv:DEP-404, DEP-409, DEP-438, DEP-443]. |
 | [`org.apache.santuario:xmlsec` 3.0.6](https://github.com/apache/santuario-xml-security-java/releases/tag/xmlsec-3.0.6) | The pinned library is part of the SAML implementation; its built-in method and provider boundaries are detailed below [saml-core/pom.xml:L64] [data/2-dependency-crypto.csv:DEP-389, DEP-391]. |
@@ -237,4 +237,4 @@ BR-C-015 and PM-55 record these separate decisions [data/2-business-rules.csv:BR
 
 Santuario 3.0.6 has no built-in post-quantum signature or KEM method in its tagged [signature registrations](https://github.com/apache/santuario-xml-security-java/blob/xmlsec-3.0.6/src/main/java/org/apache/xml/security/algorithms/SignatureAlgorithm.java#L416-L533), [JCE mappings](https://github.com/apache/santuario-xml-security-java/blob/xmlsec-3.0.6/src/main/java/org/apache/xml/security/algorithms/JCEMapper.java#L60-L356) or [XML cipher methods](https://github.com/apache/santuario-xml-security-java/blob/xmlsec-3.0.6/src/main/java/org/apache/xml/security/encryption/XMLCipher.java#L295-L320).
 Keycloak SAML requests `ApacheXMLDSig` for the DOM signature factory and falls back to the platform-selected DOM provider if the named provider is absent [saml-core/src/main/java/org/keycloak/saml/processing/core/util/XMLSignatureUtil.java:L165-L177].
-A future library change does not close the separate XML profile and partner verification gates.
+The [merged but unreleased ML-DSA signature change](https://github.com/apache/santuario-xml-security-java/pull/651) does not close the separate XML profile and partner verification gates [data/2-dependency-crypto.csv:DEP-391].
