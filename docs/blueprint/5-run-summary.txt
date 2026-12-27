@@ -1,6 +1,6 @@
 Unresolved schedule values
 ==========================
-The schedule check reconciled 179 basis rows with the four schedule sections. Of those, 147 read `to be verified`: 10 benchmark inputs, 15 traditional GSI schedule values, 112 assisted-roadmap and comparison values, and 10 first-project pod values.
+In the incoming parent snapshot, the schedule check reconciled 179 basis rows with the four schedule sections. Of those, 147 read `to be verified`: 10 benchmark inputs, 15 traditional GSI schedule values, 112 assisted-roadmap and comparison values, and 10 first-project pod values.
 
 - For both approaches, elapsed time, person-hours and staffing are unresolved for P1 Proof slice, P2 Representative component, P3 Domain waves, P4 Cross-cutting and completion, and the total, including peak staffing.
 - Finish dates are unresolved for both approaches at M-01 through M-09. M-03 finishes the first project (P1 and P2); M-09 finishes the full codebase. The sequence steps are known and are not duration estimates.
@@ -11,7 +11,7 @@ What is needed to resolve them
 ==============================
 Supply the stock schedule template with its section structure and labels, the example of an absent value, and one authorized benchmark record for each delivery approach.
 Each record must give person-hours per affected file, one-stream elapsed time per affected file, the observed number of parallel streams, productive hours per person in the same time unit, and the effort split by role.
-Benchmarks must cover comparable cryptography replacement across comparable languages, count an affected file in the same unit, and demonstrate the parallelism the plan assumes. The 182 proposed charged paths are the quantity to size, not a benchmark.
+Benchmarks must cover comparable cryptography replacement across comparable languages, count an affected file in the same unit, and demonstrate the parallelism the plan assumes. The 186 proposed charged paths are the quantity to size, not a benchmark.
 
 Fallbacks used
 ==============
@@ -21,23 +21,86 @@ The three unresolved versions identify unpinned release tooling, a CI runner exe
 
 Material tool limits, check results and validation blockers
 ===========================================================
-The integration check at 7e801618560303d8f85847b7b5f6da43659ed0a9 passed 24 checks covering AAP section 0.9.3 on the 53 plan artifacts, before this summary was added. The recheck at that point validated this report's structure and history. After later corrections to Documents 2, 3 and 4 and their data, the full check passed again on the complete package of 54 authorized additions, with no changes to existing files.
+Footprint and gap checkpoint (historical; before family, capacity and interface remediation)
 
-- Inventory and coverage: 2,991 assets, including 1,022 PROD, plus one coverage row excluded from the totals. IDs, path and locator metadata, scope, classification and inference bases, score and band arithmetic, and agility fields passed. The 117-row coverage matrix reconciled to asset counts by owner. The former console hit attribution gap is closed.
-- Exchange data: CycloneDX 1.6 schema validation and the column-by-column CSV round trip passed. The dependency report has 882 rows; all 147 dependency-to-asset pairs agree in both CSV directions and in JSON `provides`. Findings and protected-flow evidence joined to the inventory; class totals agree across the four plans.
-- Planning data: Requirement, design and test joins, all ten countable acceptance criteria, both backlog coverage populations and work for every PROD UNKNOWN asset passed. Allocation has 328 unique path/work-item pairs: 182 charged paths, 146 uncharged repeat touches, and no paths without a work item. All six sizing totals reconcile. WI-432, WI-433 and WI-434 cover the managed FIPS and Santuario work on the root POM.
-- Text and schedule: The integrated check passed the writing rules, schedule order, rollups, formula dependencies and reconciliation with Document 5. The ordinal chart has nine milestone diamonds. The finish and effort SVGs show 18 and 64 `to be verified` labels respectively, without elapsed-time or effort data bars. The effort panels contain 34, 14 and 16 of those labels.
-- Diagram and chart checks: The seven Mermaid diagrams and six Vega-Lite charts passed rendering and label checks. The scoped Vega-Lite 5.21.0 and Vega 5.33.0 checks rejected a missing-CSV warning even when the command returned zero. The production risk chart retained its 16 marks and agreed with the final CBOM totals; the agility chart reconciled nine rows, eight current and six target marks. The sandboxed phase diagram passed backlog acyclicity and SVG-label checks.
-- PDF checks: The pinned renderer was Pandoc 3.1.11 with WeasyPrint 62.3 and pydyf 0.10.0. The final documents have 25, 24, 9 and 21 A4 pages respectively. The review examined all 79 page images and found no clipped tables or figures. All four PDFs use one page style and match a fresh render of their sources in text, links and page images. The text recheck confirmed all four PDFs and their trace.
-- Formatting: Maven Wrapper `-Pspotless spotless:apply` passed across 163 projects in a disposable export containing the 54 deliverables. Spotless only formats Java in this repository. It was not rerun for the earlier CAEP correction itself, which did not change Java.
+- Footprint and allocation: The scoped checks passed, including 459 distinct pinned line citations and 12 finding-level assertions. The footprint had 237 distinct paths. There were 326 unique path/work-item pairs: 182 charged and 144 uncharged. The six affected-file sizing counts were: RUN 25, IAM 131, PER 8, IDA 7, CON 9 and OPR 2. The charged schedule rollups P1, P2, P3 and P4 were 1, 8, 31 and 142, for 182 total.
+- Agility chart: The regenerated SVG had nine units, eight current marks and six target marks. Documentation (DOC) had current agility UNKNOWN and no target.
+- PDFs: Documents 3 through 5 had 25, 12 and 27 A4 pages, respectively. They were rendered without warnings using Pandoc 3.1.11, WeasyPrint 62.3 and pydyf 0.10.0. Their layouts were checked, and their URI annotations were portable. That checkpoint retained the integrated Document 2 PDF. Text extraction passed on all four PDFs; see Validation sample for the trace.
+- Snapshot checks: Structural checks passed across 54 artifacts, including Pandoc ASTs, chart inputs, SVG XML and strict CSV parsing. CycloneDX 1.6 schema, asset identity, occurrence and property checks passed for the 2,991 assets in this snapshot. Backlog coverage, ten acceptance IDs and five charged-file schedule counts reconciled. These were scoped and structural checks, not a new whole-package gate before delivery.
 
-The outstanding schedule inputs block numeric forecasts, not the documentation trace. No implementation, Keycloak runtime tests or peer qualification ran as part of this documentation delivery.
+Historical inventory blocker in the incoming checkpoints: The Documentation gap cited seven generated inputs that configure or request cryptography, but the checked CBOM had zero DOC asset rows and the DOC zero-asset coverage sentinel. The gap recorded DOC agility as UNKNOWN. The corrected inventory below added the missing rows: the merged CBOM has seven DOC assets and no DOC coverage row, and the whole-package check passed on it.
+
+Initial integration (2026-12-27, historical)
+
+The integration check at 7e801618560303d8f85847b7b5f6da43659ed0a9 passed 24 checks covering AAP section 0.9.3 on the 53 plan artifacts, before this summary was added. The follow-up at that snapshot confirmed those artifacts were byte-identical, validated this report's structure and history, and found 54 authorized additions with no changes to existing files, including either bug-triage SVG.
+
+- Inventory and coverage: 2,991 assets, including 1,022 PROD, plus one coverage row excluded from the totals. IDs, path and locator metadata, scope, classification and inference bases, score and band arithmetic, and agility fields passed. The 117-row coverage matrix reconciled to asset counts by owner. The former console hit attribution gap was closed.
+- Exchange data: CycloneDX 1.6 schema validation and the column-by-column CSV round trip passed. The dependency report had 882 rows; all 147 dependency-to-asset pairs agreed in both CSV directions and in JSON `provides`. Findings and protected-flow evidence joined to the inventory; class totals agreed across the four plans.
+- Planning data: Requirement, design and test joins, all ten countable acceptance criteria, both backlog coverage populations and work for every PROD UNKNOWN asset passed. Allocation had 328 unique path/work-item pairs: 182 charged paths, 146 uncharged repeat touches, and no paths without a work item. All six sizing totals reconciled. WI-432, WI-433 and WI-434 covered the managed FIPS and Santuario work on the root POM.
+- Text and schedule: The integrated check passed the writing rules, schedule order, rollups, formula dependencies and reconciliation with Document 5. The ordinal chart had nine milestone diamonds. The finish and effort SVGs showed 18 and 64 `to be verified` labels respectively, without elapsed-time or effort data bars. The effort panels contained 34, 14 and 16 of those labels.
+- Diagram and chart checks: The seven Mermaid diagrams and six Vega-Lite charts passed rendering and label checks. The scoped Vega-Lite 5.21.0 and Vega 5.33.0 checks rejected a missing-CSV warning even when the command returned zero. The production risk chart retained its 16 marks and agreed with the integration CBOM totals; the agility chart reconciled nine rows, eight current and six target marks. The sandboxed phase diagram passed backlog acyclicity and SVG-label checks.
+- PDF checks: The pinned renderer was Pandoc 3.1.11 with WeasyPrint 62.3 and pydyf 0.10.0. The integration review examined all 75 A4 page images and found no clipped tables or figures. The original stylesheets for Documents 3 and 4 were unavailable; those PDFs were compared with their Markdown by text and links, not by pixel equivalence. The independent text recheck confirmed all four PDFs and their trace.
+- Formatting: Maven Wrapper `-Pspotless spotless:apply` passed across 163 projects in a disposable export containing the 54 deliverables. Spotless only formats Java in this repository. It was not rerun for the earlier CAEP correction or for the current merge; neither changed Java.
+
+Family, capacity and backlog remediation (historical checkpoint)
+
+- Planning data: Requirement, design and test joins, all ten countable acceptance criteria, both backlog coverage populations and work for every PROD UNKNOWN asset passed static checks. This checkpoint had 172 replacement families, 219 capacity checks (87 fits, 129 unknown, 3 does not fit), and 666 backlog rows (441 work items, 225 exceptions). Allocation had 332 unique path/work-item pairs: 187 charged, 145 uncharged repeat touches, and no paths without a work item. All six sizing totals reconciled. WI-432, WI-433 and WI-434 covered the managed FIPS and Santuario work on the root POM.
+- Scoped finding and publisher checks: The static check covered 37 assigned findings, including individual verification of 13 previously missing family/consumer pairs and 27 not-applicable dispositions, and verification of all seven interim controls. The HTTP check returned 200 after following redirects for nine scoped publisher URLs. This establishes reachability, not protocol adoption or counterparty qualification.
+- PDF evidence: The pinned renderer was Pandoc 3.1.11 with WeasyPrint 62.3 and pydyf 0.10.0. At the integration checkpoint, the review examined 75 page images and found no clipped tables or figures. The original stylesheets for Documents 3 and 4 were unavailable at that checkpoint; those PDFs were compared with their Markdown by text and links, not by pixel equivalence. The family and capacity review checked corrected text, page footers, portable links and visible text bounds on 97 A4 pages (24, 32, 13 and 28 in Documents 2 through 5) across eleven contact sheets.
+
+Interface-register checkpoint (historical)
+
+The complete gate passed on the interface-register checkpoint before the merge. Its register had 197 records and 186 counted exchanges across 54 distinct counterparty keys. T-55 covered precisely those counted exchanges as a verification plan, not observed peer support. The 146 capacity checks included distinct HS512 introspection and SOAP logout consumers; open capacity and counterparty qualification remain delivery-plan gates.
+
+- The checkpoint gate checked all 54 artifacts, the CycloneDX 1.6 schema and 2,991-asset round trip, pinned interface locators, reference and dependency joins, class/coverage counts, backlog and acceptance populations, allocation and all 179 schedule basis rows, text and copied-sensitive-value patterns.
+- The pinned rendering checks passed for seven Mermaid diagrams, six Vega-Lite charts and the four PDFs. Documents 2 through 5 had 14, 25, 9 and 20 A4 pages respectively. All 68 page rasters were reviewed; the tables and figures were legible and the title footer and page number appeared on every page.
+- The pinned OpenID July and December CAEP references both returned HTTP 200. The register and its consumers distinguished these revisions from the pinned product's RS256-only stream override, which does not constrain the separate transmitter SPI signing default. The receiver adoption and evidence gates remained open.
+
+Interface-remediation integration (historical input to the incoming parent)
+
+The incoming parent's artifact gate passed the structural, content and rendering checks across 54 artifacts, including 197 register records, the exact T-55 set of 186 counted exchanges across 54 counterparty keys, the 2,991-asset CycloneDX schema and round trip, all 146 capacity rows, 182 charged paths and all 179 schedule basis rows. The 7 Mermaid and 6 Vega-Lite sources rendered with their pinned tools. The four rebuilt PDFs had 20, 31, 11 and 25 A4 pages respectively. Review covered all 87 page rasters, title footers and that snapshot's trace.
+
+This validated that snapshot's interface and artifact work, not exhaustive inventory completeness; the DOC generated-input inventory blocker noted above was still open there.
+
+Combined family, capacity and interface verification (historical incoming parent)
+
+That snapshot passed package checks for all 54 artifacts. Its tables contained 2,991 classified assets, 172 families, 197 interface rows and 223 capacity checks. T-55 covered exactly the 186 counted exchanges across 54 counterparty keys. LC-205 through LC-208 retained the SAML certificate checks; LC-304 through LC-307 added refresh and offline token introspection and direct SAML SOAP logout. The backlog had 441 work items and 225 exceptions, with one exception for each of 2,432 open-gate asset and family pairs. The six sizing rows, 187 charged paths and 179 schedule basis rows reconciled. Both the 37 assigned-finding checks and the PDF text and layout checks passed on that snapshot. The DOC inventory blocker above was still open there.
+
+Those PDFs totaled 102 A4 pages: 24 in Document 2, 36 in Document 3, 13 in Document 4 and 29 in Document 5. The inspection captured all 102 pages across twelve contact sheets.
+
+The incoming snapshot had 87 capacity checks that fit, 133 unknown and three that did not fit; open outcomes still require verification for migration acceptance.
+
+Corrected inventory checkpoint (historical outgoing parent)
+
+The inventory correction was checked separately against the pinned repository and the artifact joins below. These results describe that snapshot, not a new check of the merged package.
+
+- Inventory: 2,980 asset records, including 1,079 PROD. All nine owners have qualifying records, including seven DOC assets, so the previous zero-asset sentinel was removed. The static checks verified unique canonical tuples, pinned locators, schema fields, risk arithmetic and dependent joins.
+- Coverage: The 117 search-group rows credit each of the 2,980 canonical assets exactly once. The corrected groups distinguish measured source locations that earn credit from those that are evidence only. The hit and set-aside columns retain historical observations; the original per-hit ledger was not available for re-deriving those whole-group totals.
+- Exchange data: The CycloneDX 1.6 schema and full asset round trip passed. The 882 dependency rows and 157 dependency-to-asset pairs agree with the inventory inverse and JSON `provides`.
+- Planning data: The sample and proposed slice are unchanged. The corrected inventory joins 168 replacement families, 61 proposed requirements, 55 test definitions and 566 distinct work or exception rows. All required asset populations have work or exceptions as applicable. The 143 limit checks include the upstream client assertion, whose complete encoded size and peer limit are unknown. The outgoing parent ultimately recorded 324 allocation rows: 181 charged paths, 142 later touches and one uncharged exception-only path. Its P1/P2/P3/P4 charged amounts were 1/8/31/141, with 182 counted paths for sizing.
+- Rendering: Rendered seven Mermaid diagrams and six Vega-Lite charts with Mermaid CLI 11.4.2, Vega-Lite 5.21.0 and Vega 5.33.0. Rerendered all four PDFs using Pandoc 3.1.11, WeasyPrint 62.3 and pydyf 0.10.0. Page raster, table bounds and the worked-example asset were checked in all four PDFs, which had 26, 32, 13 and 28 A4 pages respectively.
+
+Current merged package
+
+- Whole-package check: All 17 check groups covering AAP section 0.9.3 passed on the merged package of 54 authorized additions, with no changes to existing files. The package reconciles 2,980 assets, 882 rows of dependency evidence and 157 dependency pairs, 174 replacement families, 197 interface rows, 224 capacity checks, and 452 work items and 252 exceptions. The 330 allocation records cover 186 uniquely charged paths, one exception-only path and 143 later touches, reconciling to 187 affected files. The citation check confirms that each cited path and line range exists at the analyzed commit, not that the text supports the claim.
+- Corrections made while merging: The agility table in Document 3 and the wave risk sums, work breakdown counts and wave prerequisite pairs in Document 5 were restated from the merged data; the wave order did not change. The merge also repaired a citation to a test path that does not exist and two security event entries that an earlier merge had garbled.
+- Gaps between the merged changes, now closed:
+  - 48 assets that the inventory correction added or regrouped had no interim exception while their family gate is open. Ten new exceptions and the extended existing ones cover them.
+  - 34 joins from assets or limit checks named an interface whose family list lacked that family. Each was settled from the pinned source: five assets and three limit checks named the wrong interface and were corrected, and the other interfaces gained the family. The register now has 911 exchange-family pairs.
+  - 92 of the 197 interfaces had no disposition in Document 5. Each interface now has exactly one, and the earlier rows for 14 interfaces were checked again against their current register text.
+  - 689 assets in `data/2-cbom.json` lacked all or part of the CycloneDX classification that the same algorithms carried before the inventory correction. The file was rebuilt with one mapping for all assets; that mapping reproduces the file from before the correction exactly.
+- Security event signing: Documents 2 to 5, BR-C-015, FAM-11, PM-55, EXC-17 and WI-056 agree that Keycloak limits only a receiver override to RS256; without an override it uses the transmitter setting, then the built-in RS256 fallback.
+- PDF checks: The pinned renderer was Pandoc 3.1.11 with WeasyPrint 62.3 and pydyf 0.10.0, without warnings. The documents have 27, 37, 11 and 40 A4 pages respectively. All four use one page style, carry portable links and match a fresh render of their sources in text, links and page images. The review examined all 115 page images at reduced scale and found no clipped tables or figures. All 13 SVGs are byte-identical to a fresh render.
+
+The outstanding schedule inputs still block numeric forecasts. The proof slice and its tests remain proposed; this documentation establishes no operational or peer test result.
 
 Validation sample
 =================
 PASS: CB-CON-0073 > FAM-13 > DE-10 > FR-16 > WI-110.
-CB-CON-0073 is the first qualifying PROD asset with a work item in the proposed WebAuthn slice for Admin and Account Consoles.
-The CBOM, family, design element, requirement and work item join, and the same asset ID is printed in Document 2 on page 23, Document 3 on pages 12 and 23, Document 4 on page 3 and Document 5 on page 4.
+CB-CON-0073 is the first qualifying PROD asset with a work item in the proposed WebAuthn slice for Admin and Account Consoles. The PASS records the asset-to-work-item documentation join, not a proof-slice result.
+
+Final rendered trace:
+CB-CON-0073 appears in Document 2 on page 25, Document 3 on pages 20 and 35, Document 4 on page 3 and Document 5 on page 5.
 This is a documentation trace, not evidence that the proof slice was built or run.
 
 Commits

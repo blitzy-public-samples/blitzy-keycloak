@@ -19,14 +19,14 @@ config:
 ---
 flowchart TB
     accTitle: Proposed crypto-agile architecture
-    accDescr: E keys mark pinned evidence; DE keys mark proposed design. Optimized build registers SPI providers. Separately, Quarkus selects the Java cryptographic provider class by FIPS mode at startup. ServiceLoader is the fallback only when no provider is set. Transport is enforced before a realm is known. OIDC discovery reads the registry without enforcing policy.
+    accDescr: E keys mark pinned evidence; DE keys mark proposed design. Optimized build configures and registers SPI providers. Separately, Quarkus explicitly selects and installs the primitive provider by FIPS mode during static initialization. Java ServiceLoader is used only if no provider was installed. Transport is enforced before a realm is known. OIDC discovery reads the registry without enforcing policy.
 
     subgraph Init["Separate provider selection and registration"]
         direction LR
         subgraph Build["Optimized build and provider registration"]
             spi["E1: Configure and enable SPI providers<br/>Rebuild to populate the SPI registry"]:::evidence
         end
-        primitive["E2: Java crypto provider bootstrap<br/>Quarkus selects by FIPS mode<br/>ServiceLoader fallback only if no provider is set<br/>DE-01: Abstraction and capability reporting"]:::boundary
+        primitive["E2: Quarkus installs the primitive provider<br/>Quarkus selects by FIPS mode<br/>ServiceLoader only if none is installed<br/>DE-01: Crypto provider abstraction<br/>and capability reporting"]:::boundary
         Build ~~~ primitive
     end
 
@@ -34,10 +34,10 @@ flowchart TB
         startup["E5: JSSE provider at startup<br/>Reads process-wide groups once<br/>Operator list overrides feature list"]:::evidence
         groups["DE-04: Hybrid TLS key exchange<br/>Proposed groups per listener<br/>and outbound client"]:::design
         proxy["E8: Terminating proxy, if used<br/>Controls client-facing TLS<br/>Separate Keycloak hop"]:::evidence
-        hops["E6: Main listener, including /admin<br/>E7: Management, health and metrics<br/>E5: Outbound, client JSSE protocols"]:::evidence
+        hops["E6: Main listener, including /admin<br/>E7: Health and metrics on management if routed there<br/>E5: Outbound, check connector TLS settings"]:::evidence
         gates["Check FIPS approval and peer readiness<br/>separately from provider availability"]:::design
         chain["DE-12: Certificate and signing chain"]:::design
-        certs["DE-05: TLS certificate authentication<br/>DE-06: Cluster certificates via SPI"]:::design
+        certs["DE-05: TLS certificate profile<br/>DE-06: Cluster transport certificates"]:::design
         startup -.-> groups
         proxy -->|Main listener hop| hops
         groups -->|Key exchange| hops
@@ -46,11 +46,11 @@ flowchart TB
     end
 
     subgraph Requests["Request-time realm and client policy"]
-        registry["E3: Session factory registry<br/>DE-02: Algorithm registry"]:::boundary
+        registry["E3: Session factory registry<br/>DE-02: Algorithm registry and discovery"]:::boundary
         discovery["E4: OIDC discovery<br/>Read-only advertisement"]:::evidence
-        policy["DE-03: Permitted and default algorithms<br/>DE-14: Retirement and approved exceptions"]:::design
-        crypto["DE-07: Token signing and verification<br/>DE-08: Token encryption<br/>DE-09: SAML cryptography<br/>DE-10: Passkeys and verifiable credentials"]:::design
-        controls["DE-11: Key rotation and custody<br/>DE-13: Symmetric and hash resizing,<br/>password parameters"]:::design
+        policy["DE-03: Algorithm policy: permitted, default<br/>and retired algorithms per realm and client<br/>DE-14: Weak algorithm retirement<br/>and exception register"]:::design
+        crypto["DE-07: ML-DSA token signing and verification<br/>DE-08: Token encryption<br/>DE-09: SAML cryptographic profile<br/>DE-10: Passkey and verifiable credential signatures"]:::design
+        controls["DE-11: Key lifecycle and custody: rotation,<br/>coexistence, vault and keystores<br/>DE-13: Symmetric, hash and password parameters"]:::design
         registry -->|Factory IDs| discovery
         policy -->|Algorithm lookup| registry
         registry -->|Implementation| crypto

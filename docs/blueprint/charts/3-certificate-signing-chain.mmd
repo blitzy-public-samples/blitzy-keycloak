@@ -38,7 +38,7 @@ flowchart TB
         construction -.->|"CS05 · FAM-36: Construction only"| cluster
         cluster -->|"CS06 · FAM-03: Present credentials"| clusterPeer
         status -->|"CS07 · FAM-25: Signed status"| tlsPeer
-        tlsPeer -->|"CS08 · FAM-26: OCSP ID"| status
+        tlsPeer -->|"CS08 · FAM-26: OCSP request CertID"| status
     end
 
     tlsBoundary["CS04 / CS06: ML-DSA TLS authentication<br/>is not yet a published standard.<br/>Requires a published profile, compatible<br/>runtime and peers, and validated<br/>provider support where FIPS applies.<br/>DE-04 / FAM-01: Hybrid key exchange<br/>protects session confidentiality,<br/>not certificate or token authenticity."]
