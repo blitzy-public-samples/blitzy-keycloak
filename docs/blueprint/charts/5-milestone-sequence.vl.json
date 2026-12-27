@@ -1,0 +1,90 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "title": {
+    "text": "Program milestones by sequence step",
+    "subtitle": "Proposed order · Dashed spans depend on a gate · Diamonds mark milestones",
+    "anchor": "start",
+    "offset": 16
+  },
+  "description": "Proposed phase spans by inclusive sequence step. Each diamond closes a phase. The first project ends at M-03.",
+  "data": {
+    "url": "../data/5-schedule-basis.csv",
+    "format": {"type": "csv", "parse": {"step_start": "number", "step_end": "number"}}
+  },
+  "transform": [
+    {
+      "filter": "datum.section === 'Blitzy transformation roadmap' && datum.item === 'Milestone sequence' && datum.measure === 'step' && datum.approach === 'both'"
+    },
+    {"calculate": "datum.rollup_row + '  ' + split(datum.assumption, '. ')[0]", "as": "phase"},
+    {
+      "calculate": "datum.milestone_id === 'M-03' ? 'First project ends' : datum.milestone_id === 'M-01' && datum.conditional === 'yes' ? join(slice(split(datum.assumption, '. '), 1), '. ') : ''",
+      "as": "annotation"
+    },
+    {
+      "calculate": "length(datum.annotation) > 48 ? replace(datum.annotation, /^(.{1,48})\\s+(.+)$/, '$1\\n$2') : datum.annotation",
+      "as": "annotation_lines"
+    }
+  ],
+  "width": 408,
+  "height": {"step": 32},
+  "encoding": {
+    "y": {
+      "field": "phase",
+      "type": "ordinal",
+      "sort": {"field": "step_start", "op": "min", "order": "ascending"},
+      "axis": {"title": null, "domain": false, "ticks": false, "labelLimit": 0, "labelPadding": 10}
+    }
+  },
+  "layer": [
+    {
+      "mark": {"type": "rule", "color": "#1d4ed8", "strokeWidth": 2.5},
+      "encoding": {
+        "x": {
+          "field": "step_start",
+          "type": "ordinal",
+          "sort": "ascending",
+          "scale": {"type": "band", "padding": 0},
+          "bandPosition": 0.12,
+          "axis": {"title": "Sequence step", "labelAngle": 0, "grid": true, "gridColor": "#e2e8f0"}
+        },
+        "x2": {"field": "step_end", "bandPosition": 0.68},
+        "strokeDash": {"condition": {"test": "datum.conditional === 'yes'", "value": [4, 3]}, "value": {"expr": "null"}},
+        "tooltip": [
+          {"field": "phase", "type": "nominal", "title": "Phase"},
+          {"field": "domain", "type": "nominal", "title": "Domain"},
+          {"field": "step_start", "type": "ordinal", "title": "First step"},
+          {"field": "step_end", "type": "ordinal", "title": "Last step"},
+          {"field": "conditional", "type": "nominal", "title": "Conditional"},
+          {"field": "assumption", "type": "nominal", "title": "Phase conditions"}
+        ]
+      }
+    },
+    {
+      "encoding": {
+        "x": {"field": "step_end", "type": "ordinal", "sort": "ascending", "bandPosition": 0.68}
+      },
+      "layer": [
+        {
+          "mark": {"type": "point", "shape": "diamond", "filled": true, "color": "#1d4ed8", "size": 92, "opacity": 1},
+          "encoding": {"tooltip": [{"field": "milestone_id", "type": "nominal", "title": "Milestone"}]}
+        },
+        {
+          "mark": {"type": "text", "align": "left", "baseline": "middle", "dx": 7, "fontWeight": "bold", "color": "#172554"},
+          "encoding": {"text": {"field": "milestone_id", "type": "nominal"}}
+        },
+        {
+          "transform": [{"filter": "datum.annotation !== ''"}],
+          "mark": {"type": "text", "align": "left", "baseline": "middle", "dx": 49, "lineBreak": "\n", "lineHeight": 12, "color": "#334155"},
+          "encoding": {"text": {"field": "annotation_lines", "type": "nominal"}}
+        }
+      ]
+    }
+  ],
+  "config": {
+    "font": "Noto Sans",
+    "view": {"stroke": null},
+    "axis": {"labelFontSize": 11, "titleFontSize": 12},
+    "text": {"fontSize": 11},
+    "title": {"fontSize": 16, "subtitleFontSize": 11, "subtitleColor": "#334155"}
+  }
+}
