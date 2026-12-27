@@ -21,9 +21,11 @@ config:
 ---
 flowchart TB
     accTitle: Where Keycloak uses cryptography
-    accDescr: Each CX key names one representative asset from the inventory. A dashed outline or arrow means the source does not settle the algorithm for that asset. A solid one means the repository states or defaults the algorithm. The figure shows what the source supports, not what a deployment runs. At-rest protection inside the database is unknown. The nonproduction group is separate because those assets protect no user data.
+    accDescr: Each CX key identifies representative assets. For keyed assets, dashed outlines and arrows indicate that the effective algorithm or parameters are unknown. Solid ones identify what the source states or defaults. The figure shows source capabilities, not deployment settings. At-rest protection inside the database is unknown. Nonproduction assets protect no user data.
 
     people["Browsers and<br/>applications"]:::peer
+    consoles["Admin and Account Consoles<br/>CON"]:::known
+    browserApi["Browser credential API"]:::peer
     operator["Keycloak Operator"]:::open
     monitor["Health and<br/>metrics clients"]:::peer
     main["Keycloak main listener<br/>Sign-in and administration"]:::open
@@ -31,7 +33,7 @@ flowchart TB
 
     subgraph SignIn["Sign-in credentials"]
         direction TB
-        password["Passwords<br/>CX06 CB-IAM-4114<br/>Argon2id non-FIPS default"]:::known
+        password["Passwords<br/>CX06 CB-IAM-4114<br/>Argon2 provider default<br/>outside FIPS mode"]:::known
         otp["One-time passwords<br/>CX07 CB-IAM-4476<br/>HMAC-SHA1 by default"]:::known
         passkey["Passkeys<br/>CX08 CB-IAM-4478<br/>Default policy includes ES256"]:::known
     end
@@ -50,7 +52,7 @@ flowchart TB
         aesKeys["Secret keys<br/>CX12 CB-IAM-4654<br/>AES-256 generated"]:::known
     end
 
-    clients["Keycloak storage, cluster and outbound clients"]:::open
+    clients["Cluster and<br/>outbound clients"]:::open
     database["Database<br/>At-rest protection<br/>unknown"]:::peer
     cluster["Cluster<br/>peers"]:::peer
     cache["External<br/>cache"]:::peer
@@ -65,13 +67,15 @@ flowchart TB
     end
 
     people -.->|"CX01 TLS<br/>CB-RUN-0322"| main
+    consoles -->|"EXT-42<br/>Console calls"| main
+    consoles -->|"CX22 EXT-02<br/>Create passkey"| browserApi
     operator -.->|"CX03 TLS<br/>CB-OPR-0195"| main
     monitor -.->|"CX02 TLS protocols<br/>CB-RUN-0329"| management
     main -->|"Check"| SignIn
     SignIn -->|"Issue"| Messages
-    Messages -->|"Use keys"| Custody
-    Custody -->|"Store and send"| clients
-    clients -.->|"CX13 JDBC<br/>CB-RUN-0360"| database
+    Messages -->|"Key lookup only"| Custody
+    Messages ~~~ clients
+    Custody -.->|"CX13 JDBC storage<br/>CB-RUN-0360"| database
     clients -.->|"CX14 TLS<br/>CB-PER-0099"| cluster
     clients -.->|"CX15 TLS<br/>CB-PER-0102"| cache
     clients -.->|"CX16 StartTLS<br/>CB-IDA-0091"| directory

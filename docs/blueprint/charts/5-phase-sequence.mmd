@@ -14,7 +14,7 @@ flowchart TD
     accTitle: Proposed migration phases and gates
     accDescr: Solid arrows show program order. Dotted arrows show direct work dependencies that skip phases. Labels count direct work-item pairs. Exception review is a sign-off gate, not migration work.
 
-    P1["PH-1 Proof slice<br/>G1: Qualify pilot peer and verifier<br/>WebAuthn registration and assertion verification<br/>WI-075 and WI-112 before WI-110"]
+    P1["PH-1 Proof slice<br/>G1: Qualify peer, verifier and realm profile readiness<br/>WI-075 and WI-112 before WI-110"]
     P2["PH-2 Sample first pass<br/>G2: Record proof-slice evidence"]
     P3["PH-3 Sample remainder<br/>G3: Record first-pass dispositions"]
     P41["PH-4.1 Protocols and identity<br/>G4.1: Record sample parity and rollback evidence"]
@@ -22,20 +22,23 @@ flowchart TD
     P43["PH-4.3 Identity integration<br/>G4.3: Record server platform wave evidence"]
     P44["PH-4.4 Cluster operations<br/>G4.4: Record identity integration wave evidence"]
     P5["PH-5 Cross-cutting<br/>G5: Use wave evidence and verify family gates"]
-    P6["PH-6 Completion<br/>G6: Check coexistence and rollback before retirement"]
-    Review["G7: Close or renew scoped exceptions<br/>Reconcile the final CBOM before sign-off"]
+    P6["PH-6 Completion<br/>G6: Require replacement, capacity, parity, rollback and dependency clearance before retirement"]
+    Review["G7: Reconcile census, final CBOM and exceptions<br/>Accept only when all release criteria pass"]
 
     P1 -->|2 pairs| P2
     P2 -->|5 pairs| P3
     P3 --> P41
     P41 -->|2 pairs| P42
-    P42 --> P43 --> P44
+    P42 --> P43
+    P43 --> P44
     P44 -->|3 pairs| P5
-    P5 --> P6 --> Review
-    P41 -. 35 pairs .-> P5
-    P42 -. 10 pairs .-> P5
+    P5 --> P6
+    P6 --> Review
+    P41 -. 1 pair .-> P43
+    P41 -. 39 pairs .-> P5
+    P42 -. 9 pairs .-> P5
     P42 -. 1 pair .-> P6
-    P43 -. 11 pairs .-> P5
+    P43 -. 13 pairs .-> P5
 
     classDef phase fill:#eff6ff,stroke:#315980,color:#162e47
     classDef gate fill:#fff5df,stroke:#946a22,color:#482f0a

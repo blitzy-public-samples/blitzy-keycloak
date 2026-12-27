@@ -54,11 +54,12 @@
     },
     {
       "transform": [
-        {"filter": "datum.value !== 'to be verified' && datum.value !== '' && indexof(['measured', 'inferred', 'proposed'], datum.evidence_term) >= 0"},
+        {"filter": "isString(datum.value) && trim(datum.value) !== '' && datum.value !== 'to be verified' && indexof(['measured', 'inferred', 'proposed'], datum.evidence_term) >= 0"},
         {"calculate": "toNumber(datum.value)", "as": "finish"},
-        {"filter": "isFinite(datum.finish) && datum.finish >= 0 && datum.unit !== ''"},
-        {"joinaggregate": [{"op": "max", "field": "finish", "as": "max_finish"}]},
-        {"calculate": "datum.max_finish > 0 ? datum.finish / datum.max_finish : 0", "as": "span_fraction"},
+        {"calculate": "indexof(['elapsed hour', 'elapsed hours'], datum.unit) >= 0 ? datum.finish : indexof(['elapsed day', 'elapsed days'], datum.unit) >= 0 ? 24 * datum.finish : null", "as": "finish_hours"},
+        {"filter": "isNumber(datum.finish_hours) && isFinite(datum.finish_hours) && datum.finish_hours >= 0"},
+        {"joinaggregate": [{"op": "max", "field": "finish_hours", "as": "max_finish_hours"}]},
+        {"calculate": "datum.max_finish_hours > 0 ? datum.finish_hours / datum.max_finish_hours : 0", "as": "span_fraction"},
         {"calculate": "datum.value + ' ' + datum.unit", "as": "finish_label"},
         {"calculate": "datum.approach + (datum.conditional === 'yes' ? '-conditional' : '')", "as": "span_style"}
       ],

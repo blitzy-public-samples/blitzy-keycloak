@@ -15,12 +15,17 @@ config:
     clusterBorder: '#b1c3d1'
   flowchart:
     htmlLabels: false
-    nodeSpacing: 22
-    rankSpacing: 21
+    nodeSpacing: 18
+    rankSpacing: 17
+    subGraphTitleMargin:
+      top: 4
+      bottom: 8
     padding: 8
     curve: monotoneY
 ---
-flowchart LR
+flowchart TB
+    accTitle: Keycloak listener and transport boundaries
+    accDescr: Follow keyed arrows from source to destination. The main listener receives browser and admin traffic, directly or through a reverse proxy, while the management listener serves enabled health and metrics endpoints when routed there. The same Keycloak session handler appears at the end of main ingress and the start of storage and cluster transport. Other flows distinguish outbound proxy tunnels from proxy termination, security event poll requests from responses, and Kubernetes Secret reads, returns and conditional creates.
     subgraph exportRoutes["Security events, audit export and cluster operations"]
         direction TB
         sender["Keycloak event endpoints<br/>and log exporters"]
@@ -30,10 +35,13 @@ flowchart LR
         controller["Keycloak Operator"]
         api["Kubernetes API<br/>Including Secrets"]
         sender -->|"TR23<br/>Push"| receiver
-        receiver -->|"TR24 Poll<br/>Main listener"| sender
+        receiver -->|"TR24 OAuth poll"| sender
+        sender -->|"TR30 Signed SET"| receiver
         sender -->|"TR25 OTLP<br/>Log export"| collector
-        sender -->|"TR26 Syslog<br/>TCP, UDP or TLS"| syslog
-        controller -->|"TR27 API request"| api
+        sender -->|"TR26 Syslog"| syslog
+        controller -->|"TR27 Read Secret"| api
+        api -->|"TR33 Secret data"| controller
+        controller -->|"TR34 Create<br/>bootstrap Secret"| api
     end
 
     subgraph identityRoutes["Directory and outbound application clients"]
@@ -51,21 +59,22 @@ flowchart LR
         iam -->|"TR17 Local<br/>D-Bus"| sssd
         iam -->|"TR18 Local<br/>PAM"| sssd
         iam -->|"TR19 HTTP<br/>or HTTPS"| origin
-        iam -->|"TR20 Proxy<br/>route"| forward
+        iam -->|"TR20 To forward proxy"| forward
+        forward -->|"TR32 To origin<br/>Tunnel or proxy-owned leg"| origin
         iam -->|"TR21 OAuth"| tokenIssuer
-        iam -->|"TR22 SMTP<br/>TLS if configured<br/>Connector protocol list"| mail
+        iam -->|"TR22 SMTP<br/>Optional TLS"| mail
     end
 
     subgraph storageRoutes["Persistence and cluster transport"]
         direction TB
-        runtime["Keycloak node"]
-        database["Database<br/>Realm and session data"]
-        cluster["Keycloak cluster peer<br/>Session data"]
+        runtime["Keycloak node<br/>Session handling"]
+        database["Database<br/>Realm, session<br/>and audit data"]
+        cluster["Keycloak<br/>cluster peer<br/>Session data"]
         cache["External Infinispan<br/>Configured caches"]
-        runtime -->|"TR11 JDBC<br/>Driver and URL decide TLS"| database
-        runtime -->|"TR12 Default<br/>cluster TLS"| cluster
-        cluster -->|"TR13 Default<br/>cluster TLS"| runtime
-        runtime -->|"TR14 Hot Rod<br/>Configurable TLS"| cache
+        runtime -->|"TR11 JDBC"| database
+        runtime -->|"TR12 Cluster TLS"| cluster
+        cluster -->|"TR13 Cluster TLS"| runtime
+        runtime -->|"TR14 Hot Rod"| cache
     end
 
     subgraph managementRoutes["Management listener: conditional health and metrics"]
@@ -74,30 +83,36 @@ flowchart LR
         scraper["Metrics scraper"]
         managementKubelet["Kubelet probe<br/>HTTP or HTTPS"]
         management["Keycloak management listener"]
-        probe -->|"TR08 Default health route<br/>HTTP or HTTPS"| management
-        scraper -->|"TR09 Metrics routed here<br/>HTTP or HTTPS"| management
-        managementKubelet -->|"TR10 Management health<br/>and no legacy mode"| management
+        probe -->|"TR08 Health"| management
+        scraper -->|"TR09 Metrics"| management
+        managementKubelet -->|"TR10 Kubelet"| management
     end
 
     subgraph mainRoutes["Main listener: identity and administration"]
         direction TB
         browser["Browser"]
-        ingress["Terminating reverse proxy"]
+        ingress["Terminating<br/>reverse proxy"]
         admin["Admin REST client"]
         operator["Keycloak Operator"]
         mainProbe["Health probe"]
         mainKubelet["Kubelet probe<br/>HTTP or HTTPS"]
         main["Keycloak main listener<br/>Admin Console and Admin REST"]
-        browser -->|"TR01 HTTPS<br/>Direct or passthrough"| main
+        sessions["Keycloak node<br/>Session handling"]
+        browser -->|"TR01 HTTPS<br/>Direct or<br/>passthrough"| main
         browser -->|"TR02 TLS ends here"| ingress
-        ingress -->|"TR03 TLS Re-encrypt"| main
         ingress -->|"TR04 HTTP<br/>Edge backend"| main
         ingress -.->|"TR05 Forwarded<br/>cert header"| main
+        ingress -->|"TR03 TLS<br/>Re-encrypt"| main
         admin -->|"TR06 HTTPS"| main
-        operator -->|"TR07 HTTPS<br/>Optional mutual TLS"| main
-        mainProbe -->|"TR08 Management health off<br/>or legacy mode"| main
-        mainKubelet -->|"TR10 Legacy mode or<br/>management health off"| main
+        operator -->|"TR07 HTTPS<br/>Optional<br/>mutual TLS"| main
+        mainProbe -->|"TR28 Health"| main
+        mainKubelet -->|"TR29 Kubelet"| main
+        main -->|"TR31 Internal handoff"| sessions
     end
 
+    mainRoutes ~~~ identityRoutes
+    identityRoutes ~~~ managementRoutes & storageRoutes
+    managementRoutes & storageRoutes ~~~ exportRoutes
+
     classDef keycloak fill:#dceaf7,stroke:#456b8b,stroke-width:2px
-    class main,management,runtime,iam,sender,operator,controller keycloak
+    class main,management,sessions,runtime,iam,sender,operator,controller keycloak

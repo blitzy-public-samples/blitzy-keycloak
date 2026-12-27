@@ -1,6 +1,9 @@
 ---
 title: Proposed crypto-agile architecture
 config:
+  layout: elk
+  elk:
+    nodePlacementStrategy: SIMPLE
   htmlLabels: false
   fontFamily: 'Noto Sans, sans-serif'
   theme: base
@@ -11,54 +14,67 @@ config:
     edgeLabelBackground: "#ffffff"
   flowchart:
     htmlLabels: false
-    nodeSpacing: 20
-    rankSpacing: 32
+    wrappingWidth: 410
+    nodeSpacing: 10
+    rankSpacing: 12
     subGraphTitleMargin:
-      bottom: 4
-    padding: 8
+      bottom: 8
+    padding: 4
 ---
 flowchart TB
     accTitle: Proposed crypto-agile architecture
-    accDescr: E keys mark pinned evidence; DE keys mark proposed design. Optimized build configures and registers SPI providers. Separately, Quarkus explicitly selects and installs the primitive provider by FIPS mode during static initialization. Java ServiceLoader is used only if no provider was installed. Transport is enforced before a realm is known. OIDC discovery reads the registry without enforcing policy.
+    accDescr { E keys mark pinned evidence; DE keys mark proposed design.
+        Optimized build registers SPI providers. Separately, Quarkus installs the primitive provider by FIPS mode during static initialization. Java ServiceLoader is used only if no provider was installed.
+        Before realm selection, current JSSE groups are process-wide at startup; proposed group settings apply per TLS listener and outbound client. The terminating proxy controls client-facing TLS and reaches only the main listener when re-encrypting. Only main, which includes /admin, feeds the realm request path. Management handles health and metrics when routed there. TLS certificate profiles apply separately to the listeners and outbound clients where applicable; cluster certificates apply to node-to-node TLS. Approval, profile and peer gates remain separate from provider availability.
+        Current OIDC discovery enumerates factory IDs. The proposed read-side filter intersects registered IDs with permitted realm and protocol capabilities. Public discovery advertises the filtered offer, not per-client privileges, and enforces nothing. The request path separately enforces realm and client policy and looks up the allowed algorithm in the registry. }
 
     subgraph Init["Separate provider selection and registration"]
         direction LR
-        subgraph Build["Optimized build and provider registration"]
-            spi["E1: Configure and enable SPI providers<br/>Rebuild to populate the SPI registry"]:::evidence
-        end
-        primitive["E2: Quarkus installs the primitive provider<br/>Quarkus selects by FIPS mode<br/>ServiceLoader only if none is installed<br/>DE-01: Crypto provider abstraction<br/>and capability reporting"]:::boundary
-        Build ~~~ primitive
+        spi["E1: Configure and enable<br/>SPI providers at build<br/>Rebuild to update registry"]:::evidence
+        primitive["E2: Quarkus installs the<br/>primitive provider by FIPS mode<br/>ServiceLoader only if none is installed<br/>DE-01: Crypto provider abstraction<br/>and capability reporting"]:::boundary
+        spi ~~~ primitive
     end
 
     subgraph Transport["Pre-realm transport"]
-        startup["E5: JSSE provider at startup<br/>Reads process-wide groups once<br/>Operator list overrides feature list"]:::evidence
-        groups["DE-04: Hybrid TLS key exchange<br/>Proposed groups per listener<br/>and outbound client"]:::design
-        proxy["E8: Terminating proxy, if used<br/>Controls client-facing TLS<br/>Separate Keycloak hop"]:::evidence
-        hops["E6: Main listener, including /admin<br/>E7: Health and metrics on management if routed there<br/>E5: Outbound, check connector TLS settings"]:::evidence
-        gates["Check FIPS approval and peer readiness<br/>separately from provider availability"]:::design
-        chain["DE-12: Certificate and signing chain"]:::design
-        certs["DE-05: TLS certificate profile<br/>DE-06: Cluster transport certificates"]:::design
+        chain["DE-12: Certificate<br/>and signing chain"]:::design
+        gates["Check FIPS approval and<br/>peer readiness separately<br/>from provider availability"]:::design
+        startup["E5: JSSE groups at startup<br/>Reads one process-wide list<br/>Operator list overrides feature list"]:::evidence
+        proxy["E8: Terminating proxy,<br/>if used<br/>Controls client-facing TLS"]:::evidence
+        clusterCerts["DE-06: Cluster certificates<br/>Qualify the TLS profile"]:::design
+        certs["DE-05: TLS certificate<br/>profile per applicable hop<br/>Qualify issuer and<br/>peer support"]:::design
+        groups["DE-04: Hybrid groups<br/>Proposed per listener<br/>and outbound client"]:::design
+        cluster["Cluster TLS<br/>Node-to-node"]:::evidence
+        outbound["Outbound connector TLS<br/>Check connector settings"]:::evidence
+        main["E6: Main listener TLS<br/>Includes /admin"]:::evidence
+        management["E7: Management TLS<br/>Health and metrics if routed here"]:::evidence
+        chain --> clusterCerts & certs
+        gates -.-> clusterCerts & certs & groups
         startup -.-> groups
-        proxy -->|Main listener hop| hops
-        groups -->|Key exchange| hops
-        gates -.-> groups & certs
-        chain --> certs
+        clusterCerts --> cluster
+        certs --> outbound & main & management
+        groups --> outbound & main & management
+        proxy -->|Re-encryption only| main
     end
 
-    subgraph Requests["Request-time realm and client policy"]
-        registry["E3: Session factory registry<br/>DE-02: Algorithm registry and discovery"]:::boundary
-        discovery["E4: OIDC discovery<br/>Read-only advertisement"]:::evidence
-        policy["DE-03: Algorithm policy: permitted, default<br/>and retired algorithms per realm and client<br/>DE-14: Weak algorithm retirement<br/>and exception register"]:::design
-        crypto["DE-07: ML-DSA token signing and verification<br/>DE-08: Token encryption<br/>DE-09: SAML cryptographic profile<br/>DE-10: Passkey and verifiable credential signatures"]:::design
-        controls["DE-11: Key lifecycle and custody: rotation,<br/>coexistence, vault and keystores<br/>DE-13: Symmetric, hash and password parameters"]:::design
-        registry -->|Factory IDs| discovery
-        policy -->|Algorithm lookup| registry
-        registry -->|Implementation| crypto
+    subgraph Requests["Application policy and discovery"]
+        direction TB
+        registry["E3: Session factory registry"]:::evidence
+        discovery["E4: Current OIDC discovery<br/>Read-only advertisement"]:::evidence
+        filter["DE-02: Proposed filter<br/>Registered IDs that match<br/>permitted realm and protocol capabilities"]:::design
+        publicOffer["Proposed OIDC discovery<br/>Public, non-enforcing"]:::design
+        policy["DE-03: Enforce realm<br/>and client policy<br/>DE-14: Weak algorithm<br/>retirement and exceptions"]:::design
+        crypto["DE-07: ML-DSA token signing and verification<br/>DE-08: Token encryption<br/>DE-09: SAML crypto profile<br/>DE-10: Passkey and verifiable<br/>credential signatures"]:::design
+        controls["DE-11: Key lifecycle and custody:<br/>rotation, coexistence, vault and keystores<br/>DE-13: Symmetric, hash and<br/>password parameters"]:::design
         policy --> controls
+        policy -->|Request-time lookup| registry
+        registry -->|Implementation| crypto
+        registry -->|Registered IDs| filter
+        registry -->|Factory IDs| discovery
+        filter -->|Filtered offer| publicOffer
     end
 
     Init ~~~ Transport
-    Transport -->|After main listener transport| Requests
+    main -->|After TLS| Requests
 
     classDef evidence fill:#f1f5f9,stroke:#52677c,color:#172c40
     classDef design fill:#e8f2ff,stroke:#27598a,color:#142f4c

@@ -17,7 +17,7 @@
     },
     {"calculate": "datum.rollup_row + '  ' + split(datum.assumption, '. ')[0]", "as": "phase"},
     {
-      "calculate": "datum.milestone_id === 'M-03' ? 'First project ends' : datum.milestone_id === 'M-01' && datum.conditional === 'yes' ? join(slice(split(datum.assumption, '. '), 1), '. ') : ''",
+      "calculate": "datum.milestone_id === 'M-03' ? 'First project ends' : datum.milestone_id === 'M-01' && datum.conditional === 'yes' ? split(datum.assumption, '. ')[1] : ''",
       "as": "annotation"
     },
     {
