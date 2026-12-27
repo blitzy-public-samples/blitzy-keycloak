@@ -120,8 +120,8 @@ The separate evidence trace starts with the first qualifying asset in the slice 
 
 ## Engineering backlog
 
-The proposed backlog contains 478 work items and 309 exception rows [data/5-backlog.csv:row_type, id].
-Of those exceptions, 225 cover more than one asset; together the 309 rows cover 3,276 distinct assets [data/5-backlog.csv:row_type, asset_ids].
+The proposed backlog contains 478 work items and 313 exception rows [data/5-backlog.csv:row_type, id].
+Of those exceptions, 226 cover more than one asset; together the 313 rows cover 3,276 distinct assets [data/5-backlog.csv:row_type, asset_ids].
 A work item belongs to one accountable component, carries that component's size and joins the assets it treats; use a work package to coordinate related items across components [data/5-backlog.csv:component, size_class, asset_ids, work_package].
 Census-area evidence follows its accountable component without increasing that component's PROD count [data/2-cbom.csv:component, accountable_component, scope_tag].
 Rank by lowest asset band (Band 1: 15 to 25; Band 2: 8 to 14; Band 3: 1 to 7), descending sum of known scores and ascending ID; retain the unknown-score tally and put wholly unknown scores last [data/5-backlog.csv:priority_band, risk_score_sum, unknown_scores].
@@ -130,7 +130,7 @@ Rank by lowest asset band (Band 1: 15 to 25; Band 2: 8 to 14; Band 3: 1 to 7), d
 | --- | ---: | ---: |
 | 1 | 162 | 52 |
 | 2 | 138 | 34 |
-| 3 | 164 | 220 |
+| 3 | 164 | 224 |
 | UNKNOWN | 14 | 3 |
 
 | Work item in rank order (selected) | Accountable component | Size | Band | Known score sum | Unknown scores | Treatment |
@@ -159,7 +159,7 @@ An exception is proposed for identified assets and requires a reason, a control 
 For example, EXC-01 retains authorized classical verification keys for its listed FAM-04 assets while applications qualify; the security architecture owner reviews on capability or profile change or before expiry, and key coexistence provides no hybrid signature [data/5-backlog.csv:EXC-01].
 The FAM-22 legacy fixture exception covers only its listed TEST and TOOLING assets; neither that exception nor the unresolved deployment records EXC-25 and EXC-282 authorize fallback to a legacy type [data/2-business-rules.csv:BR-F-30] [data/3-replacement-map.csv:FAM-22] [data/5-backlog.csv:EXC-25, EXC-282].
 Retain the generated fencing and Infinispan cross-site TLS examples as references under EXC-248 and EXC-249, with isolated validation in WI-016 and WI-408 [data/5-backlog.csv:EXC-248, EXC-249, WI-016, WI-408].
-In the three generated Keycloak examples, treat the inbound HTTPS listener credential references (CB-DOC-0010, CB-DOC-0011 and CB-DOC-0012) under EXC-250 and WI-020, separately from outbound PostgreSQL JDBC server verification (CB-DOC-0005, CB-DOC-0007 and CB-DOC-0009) under EXC-308 and WI-473 [data/5-backlog.csv:EXC-250, EXC-308, WI-020, WI-473].
+In the three generated Keycloak examples, treat the inbound HTTPS listener credential references (CB-DOC-0010, CB-DOC-0014 and CB-DOC-0016) under EXC-250 and WI-020, separately from outbound PostgreSQL JDBC server verification (CB-DOC-0005, CB-DOC-0013 and CB-DOC-0015) under EXC-308 and WI-473 [data/5-backlog.csv:EXC-250, EXC-308, WI-020, WI-473].
 Both work items depend on TLS certificate parameter resolution in WI-022 but qualify their own hops [data/5-backlog.csv:WI-022, WI-020, WI-473].
 Use synthetic material, keep peer verification enabled and keep the listener credential separate from the JDBC trust source; retained examples establish neither deployed parameters nor peer support [data/5-backlog.csv:EXC-248, EXC-249, EXC-250, EXC-308].
 
@@ -198,7 +198,7 @@ The table shows work item counts by package and component; IDs in parentheses id
 
 | Domain | Component | Work packages and work items | WP-10 exceptions |
 | ----------------- | ------------------- | ---------------------------------------------------- | -----------: |
-| Protocols and identity | IAM | WP-01: 1 (WI-075); WP-02: 81; WP-03: 54 (WI-024, WI-156); WP-04: 16 (WI-082); WP-05: 19; WP-06: 7 (WI-023, WI-155, WI-433, WI-434); WP-07: 6; WP-08: 35; WP-09: 20; WP-10: 1 (WI-001). | 146 |
+| Protocols and identity | IAM | WP-01: 1 (WI-075); WP-02: 81; WP-03: 54 (WI-024, WI-156); WP-04: 16 (WI-082); WP-05: 19; WP-06: 7 (WI-023, WI-155, WI-433, WI-434); WP-07: 6; WP-08: 35; WP-09: 20; WP-10: 1 (WI-001). | 150 |
 | Server platform | RUN | WP-02: 11 (WI-469); WP-03: 16 (WI-020); WP-04: 7 (WI-432); WP-08: 2; WP-09: 14 (WI-264, WI-481); WP-10: 1 (WI-002). | 55 |
 | Server platform | PER | WP-02: 14 (WI-458, WI-459); WP-03: 15 (WI-473); WP-04: 3; WP-05: 2; WP-06: 2; WP-08: 7; WP-09: 3; WP-10: 1 (WI-150). | 26 |
 | Identity integration | IDA | WP-02: 15; WP-03: 23; WP-04: 3; WP-05: 6; WP-06: 3; WP-07: 2; WP-08: 1; WP-09: 11; WP-10: 1 (WI-021). | 47 |

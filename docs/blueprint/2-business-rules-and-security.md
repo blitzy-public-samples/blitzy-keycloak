@@ -162,7 +162,7 @@ The [coverage record](data/2-coverage.csv) counts only hits with an evidence-bac
 Reviewed hits that add no inventory record count as set aside (`hits_set_aside`), including hits that support an existing record.
 Every candidate the searches found has an outcome, and `reason` counts each one [data/2-coverage.csv:hits_reviewed, hits_set_aside, reason].
 The asset count (`assets_recorded`) is the number of distinct canonical records, not matching lines.
-The [inventory](data/2-cbom.csv) measures ten DOC assets from seven generated files and has no DOC coverage row [data/2-cbom.csv:CB-DOC-0001, CB-DOC-0002, CB-DOC-0003, CB-DOC-0004, CB-DOC-0005, CB-DOC-0007, CB-DOC-0009, CB-DOC-0010, CB-DOC-0011, CB-DOC-0012].
+The [inventory](data/2-cbom.csv) measures ten DOC assets from seven generated files and has no DOC coverage row [data/2-cbom.csv:CB-DOC-0001, CB-DOC-0002, CB-DOC-0003, CB-DOC-0004, CB-DOC-0005, CB-DOC-0010, CB-DOC-0013, CB-DOC-0014, CB-DOC-0015, CB-DOC-0016].
 Only `row_type=asset` rows contribute to asset totals.
 
 The [machine-readable CBOM](data/2-cbom.json) combines the inventory and the [dependency report](data/2-dependency-crypto.csv) using the CycloneDX 1.6 schema listed in the [evidence appendix](#evidence-appendix).
@@ -235,7 +235,7 @@ Classical compatibility is an explicit policy in the source, not evidence of a p
 
 ### Dependency evidence
 
-The [dependency crypto report](data/2-dependency-crypto.csv) measures 3,929 dependency records and 439 dependency-to-asset pairs.
+The [dependency crypto report](data/2-dependency-crypto.csv) measures 3,930 dependency records and 439 dependency-to-asset pairs.
 It keeps direct, transitive, managed, plugin and deployment-supplied edges separate and distinguishes what a package supplies, what Keycloak uses, and what the publisher establishes for that version.
 An unresolved version does not inherit the capability of a newer release; a resolved library does not establish provider selection, protocol support or readiness of any peer.
 A pair names a call or configuration that uses the library on that consuming edge, not a copy of the JAR, an unrelated classpath entry or a version declaration [data/2-dependency-crypto.csv:DEP-037, DEP-039, DEP-041].
