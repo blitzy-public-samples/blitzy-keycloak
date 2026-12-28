@@ -17,7 +17,7 @@ Fallbacks used
 ==============
 The roadmap attachment supplied the schedule layout and the `to be verified` convention. No figures from it were used.
 The dependency-evidence run reported successful installs and trees for the 163-project Maven reactor and selected product, FIPS, Aurora, common-test and documentation profiles. No failed Maven tree requiring a direct-only fallback was recorded in the assembled dependency report.
-Six unresolved versions identify three separately installed database driver edges, unpinned release tooling, a CI runner executable and the deployer's browser. Resolved examples from other Maven profiles are not evidence of the deployed driver build. Unknown version or capability evidence is not evidence of absent support.
+Nine unresolved versions identify three separately installed database driver edges, the deployed Java runtime and the unpinned OpenJDK 25 packages in the two container images, unpinned release tooling, a CI runner executable and the deployer's browser. Resolved examples from other Maven profiles are not evidence of the deployed driver build. Unknown version or capability evidence is not evidence of absent support.
 
 Material tool limits, check results and validation blockers
 ===========================================================
@@ -143,7 +143,7 @@ Current source reconciliation
 Current package checks
 
 - Whole-package gate: Every check group covering AAP section 0.9.3 passed on the 54 files: ID joins in both directions, inventory and coverage arithmetic, the CycloneDX 1.6 schema and the round trip of 3,741 assets and 3,930 dependency records, class matrices, backlog and requirement coverage, acceptance criteria, allocation, sizing and schedule reconciliation, text, evidence-term and credential rules, all 13 chart renders, all four PDF renders and the complete trace. The citation check confirms that each path and line range exists at the analyzed commit, not that the text supports the claim.
-- PDF checks: Pandoc 3.1.11 and WeasyPrint 62.3 with pydyf 0.10.0 built all four documents without warnings. Documents 2 through 5 have 26, 49, 21 and 48 A4 pages, respectively, in one page style with portable package links. Review of every page image at reduced scale found no clipped table or figure.
+- PDF checks: Pandoc 3.1.11 and WeasyPrint 62.3 with pydyf 0.10.0 built all four documents without warnings. Documents 2 through 5 have 27, 49, 21 and 48 A4 pages, respectively, in one page style with portable package links. Review of every page image at reduced scale found no clipped table or figure.
 - Figure checks: The 13 SVGs match a fresh render of their sources byte for byte. The target architecture and the three protected-data flow figures were laid out again, without changing a node, hop, key or label, because their text printed at 4.4 to 5.7 points; it now prints at 5.9 to 6.8 points.
 - These checks verify the planning artifacts, not a running Keycloak instance, a deployed peer or any proposed protocol, benchmark or migration result.
 
@@ -324,7 +324,7 @@ Validation sample
 PASS: CB-CON-0215 > FAM-13 > DE-10 > FR-16 > WI-110.
 CB-CON-0215 is the first qualifying PROD asset with a work item in the proposed WebAuthn slice for Admin and Account Consoles. The PASS records the asset-to-work-item documentation join, not a proof-slice result.
 
-Current rendered trace: CB-CON-0215 appears in Document 2 on pages 16 and 25, Document 3 on pages 26, 46 and 47, Document 4 on page 18 and Document 5 on page 4. The trace verifies documentation, not proof-slice implementation or execution.
+Current rendered trace: CB-CON-0215 appears in Document 2 on pages 17 and 26, Document 3 on pages 26, 46 and 47, Document 4 on page 18 and Document 5 on page 4. The trace verifies documentation, not proof-slice implementation or execution.
 
 Commits
 ========
