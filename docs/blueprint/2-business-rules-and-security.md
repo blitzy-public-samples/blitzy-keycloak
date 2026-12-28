@@ -93,7 +93,7 @@ Without that override, an explicit SSL context or custom stores, the builder use
 Replace an unusable database certificate before joining if it remains unusable; join with a usable but mismatched certificate and replace it afterward only if still needed [model/infinispan/src/main/java/org/keycloak/jgroups/certificates/DatabaseJGroupsCertificateProvider.java:L116-L126, L257-L278] [model/infinispan/src/main/java/org/keycloak/jgroups/certificates/CertificateReloadManager.java:L186-L194].
 
 **BR-C-042.** The registration form receives the configured list filtered to enabled algorithm identifiers; an empty policy remains empty for the form [services/src/main/java/org/keycloak/authentication/requiredactions/WebAuthnRegister.java:L169-L172, L201-L206, L422-L433].
-The [proof-slice design](3-target-design.md#representative-component-and-proposed-proof-slice) distinguishes a list emptied by filtering from omission of the argument.
+The [WebAuthn enrollment policy](3-target-design.md#webauthn-enrollment-policy) distinguishes a list emptied by filtering from omission of the argument.
 
 **BR-C-047.** The executor defaults unset UserInfo, request-object, ID token and token endpoint authentication signing settings on both registration and update paths, and defaults the access token setting on the admin path only [services/src/main/java/org/keycloak/services/clientpolicy/executor/SecureSigningAlgorithmExecutor.java:L52-L75, L101-L153].
 
@@ -274,12 +274,12 @@ Resize classifications use proposed policy, including AES-256 for encryption and
 | Class | PROD | TEST | TOOLING | VENDORED | All scopes |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | CLASSICAL-WEAK | 35 | 71 | 5 | 5 | 116 |
-| Q-VULN-KX | 110 | 180 | 12 | 0 | 302 |
+| Q-VULN-KX | 66 | 129 | 12 | 0 | 207 |
 | Q-VULN-SIG | 126 | 682 | 1 | 4 | 813 |
 | Q-RESIZE | 81 | 147 | 3 | 0 | 231 |
 | PQC-PRESENT | 31 | 42 | 0 | 0 | 73 |
 | Q-SAFE | 160 | 264 | 1 | 1 | 426 |
-| UNKNOWN | 758 | 911 | 16 | 96 | 1,781 |
+| UNKNOWN | 802 | 962 | 16 | 96 | 1,876 |
 | **Total** | **1,301** | **2,297** | **38** | **106** | **3,742** |
 
 The measured totals describe source assets, not active keys, deployments or counterparties [data/2-cbom.csv:asset rows].
@@ -408,20 +408,18 @@ Migrate each protocol only when its approved ML-KEM profile, implementation and 
 The number of clients or partners that still require CBC is unknown.
 For authorized POST binding CBC use, require the recipient to verify the response document signature covering the ciphertext before decrypting, then verify any required assertion signature to authenticate the assertion's issuer.
 
-### Worked example: WebAuthn registration and sign-in
+### Worked example: Cluster certificates
 
-During registration, the browser offers algorithms to the authenticator for creation (EXT-02), and the server checks the returned credential before saving it (EXT-22) [themes/src/main/resources/theme/base/login/webauthn-register.ftl:L24-L46] [themes/src/main/resources/theme/base/login/resources/js/webauthnRegister.js:L78-L96] [services/src/main/java/org/keycloak/authentication/requiredactions/WebAuthnRegister.java:L317-L377].
-During sign-in, the browser requests an assertion (EXT-160), and the server matches the stored credential and verifies the returned assertion (EXT-58) [themes/src/main/resources/theme/base/login/resources/js/webauthnAuthenticate.js:L60-L97] [services/src/main/java/org/keycloak/credential/WebAuthnCredentialProvider.java:L214-L285].
-In the User interfaces domain, the inferred risk for the traced choice reflects long-lived credentials and use across the browser boundary [data/2-cbom.csv:CB-CON-0219].
-Admin and Account Consoles owns the browser calls, while Realm IAM services owns receipt and verification [data/3-external-interfaces.csv:EXT-02, EXT-22, EXT-160, EXT-58].
-Admin and Account Consoles is the representative sample; see [Defined scope of delivery](5-implementation-plan.md#defined-scope-of-delivery) for the selection and the proposed pilot exchange across these interfaces [data/3-external-interfaces.csv:EXT-02, EXT-22, EXT-160, EXT-58].
-[Implementation sequencing](5-implementation-plan.md#implementation-sequencing) gives the pilot closure evidence [data/4-tests.csv:T-23, T-24].
+Persistence and cluster coordination (PER) is the representative component in the Server platform domain, and FAM-03 Cluster certificates is its proposed proof slice; see [Defined scope of delivery](5-implementation-plan.md#defined-scope-of-delivery) for the selection.
+The traced PROD asset, **CB-PER-0002**, is the 3072-bit RSA default for generated cluster certificates, classified `Q-VULN-SIG`, Band 2, with an inferred score of 12 [model/infinispan/src/main/java/org/keycloak/jgroups/certificates/DefaultJGroupsCertificateProviderFactory.java:L128, L134] [docs/guides/server/caching.adoc:L276-L286] [data/2-cbom.csv:CB-PER-0002].
+Under [Current-state business rules](#current-state-business-rules) (BR-C-029), Keycloak cluster nodes authenticate each other on the default JGroups transport with TLS 1.3 using the generated certificate shared through the database [docs/guides/server/caching.adoc:L276-L286] [data/3-external-interfaces.csv:EXT-41, EXT-84].
 
-The traced asset, **CB-CON-0219**, is the ES256 browser fallback, classified `Q-VULN-SIG`, Band 1, with an inferred score of 25 [themes/src/main/resources/theme/base/login/resources/js/webauthnRegister.js:L78-L96] [data/2-cbom.csv:CB-CON-0219].
-See [Current-state business rules](#current-state-business-rules) (BR-C-042) for why the browser fallback is distinct from the server verification defaults, and [Representative component and proposed proof slice](3-target-design.md#representative-component-and-proposed-proof-slice) for the distinction between an empty rendered list and an omitted argument.
-The proposed enrollment policy is in [Future-state business rules](#future-state-business-rules) (BR-F-16) [data/2-business-rules.csv:BR-F-16]; the [proof-slice design](3-target-design.md#representative-component-and-proposed-proof-slice) shows how binding the offer keeps the fallback out of strict enrollment [data/5-backlog.csv:WI-491, WI-110].
-Follow the asset into the [DE-10 design trace](3-target-design.md#representative-component-and-proposed-proof-slice) and its linked replacement, requirement and backlog records [data/3-replacement-map.csv:FAM-13] [data/4-traceability.csv:FR-16] [data/5-backlog.csv:WI-110].
-The slice does not establish support for other browser, authenticator or provider combinations.
+BR-F-10 in the [future-state business rules](#future-state-business-rules) proposes ML-DSA-65 through the cluster certificate SPI; see the [DE-06 design trace](3-target-design.md#representative-component-and-proposed-proof-slice) [data/3-replacement-map.csv:FAM-03].
+PH-1 waits for publication of the TLS ML-DSA authentication profile, which is not yet a published standard (see the [Evidence appendix](#evidence-appendix)), and for verified support in the selected runtime and library versions and on the participating cluster peers.
+The proposed closing evidence for rolling rotation with overlapping trust is fresh mutual TLS in both handshake roles and continued cluster membership and cache access throughout the rotation [data/4-tests.csv:T-12].
+If overlapping trust cannot be staged, quiesce or isolate traffic for a coordinated cutover of credentials and trust, then verify fresh mutual TLS in both directions, expected cluster membership, and a successful cache operation before resuming traffic [data/4-tests.csv:T-12].
+For either path, rollback evidence must show recovery after restoring both the previous credentials and their matching trust [data/4-tests.csv:T-32].
+FR-33 in the [requirements traceability matrix](4-requirements-and-acceptance.md#requirements-traceability-matrix) links the verification criteria, and the [engineering backlog](5-implementation-plan.md#engineering-backlog) records the migration work item WI-153 and the proposed exception EXC-47 [data/4-traceability.csv:FR-33] [data/5-backlog.csv:WI-153, EXC-47].
 
 ## Evidence appendix
 

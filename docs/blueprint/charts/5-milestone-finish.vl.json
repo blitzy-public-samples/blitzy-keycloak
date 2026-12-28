@@ -17,9 +17,13 @@
     {"filter": {"field": "measure", "equal": "finish"}},
     {"filter": {"field": "approach", "oneOf": ["without", "with"]}},
     {"calculate": "toNumber(datum.step_end)", "as": "sequence_step"},
-    {"joinaggregate": [{"op": "max", "field": "sequence_step", "as": "last_step"}]},
+    {"calculate": "datum.rollup_row === 'P2' ? datum.sequence_step : null", "as": "sample_step"},
+    {"joinaggregate": [
+      {"op": "max", "field": "sample_step", "as": "first_project_step"},
+      {"op": "max", "field": "sequence_step", "as": "last_step"}
+    ]},
     {"calculate": "datum.approach === 'without' ? 'Without Blitzy' : 'With Blitzy'", "as": "approach_label"},
-    {"calculate": "datum.milestone_id + (datum.milestone_id === 'M-03' ? ' (first project)' : '') + (datum.sequence_step === datum.last_step ? ' (full codebase)' : '')", "as": "milestone_label"},
+    {"calculate": "datum.milestone_id + (datum.sequence_step === datum.first_project_step ? ' (first project)' : '') + (datum.sequence_step === datum.last_step ? ' (full codebase)' : '')", "as": "milestone_label"},
     {"calculate": "datum.milestone_label + ' | ' + datum.approach_label", "as": "finish_row"},
     {"calculate": "2 * datum.sequence_step + (datum.approach === 'with' ? 1 : 0)", "as": "row_order"}
   ],

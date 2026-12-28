@@ -236,7 +236,7 @@ RFC 10024 gives X25519MLKEM768 a 1,216-byte client share and a 1,120-byte server
 These sizes establish neither full-envelope fit nor protocol or peer support.
 For updated X.509 subject and authority key identifiers, verify the full DER certificate or chain at its consumer; the changed encoding and effective allowance remain unknown [data/3-limit-checks.csv:LC-311].
 A family fits only when every applicable row fits; any failed comparison takes precedence over unknown, and a family with no applicable check is `not applicable` with its reason [data/3-replacement-map.csv:fit].
-There are 277 checks: 88 `fits`, 3 `does not fit` and 186 `unknown`; the family results are 6 `fits`, 2 `does not fit`, 56 `unknown` and 123 `not applicable` [data/3-limit-checks.csv:fit] [data/3-replacement-map.csv:fit].
+There are 286 checks: 88 `fits`, 3 `does not fit` and 195 `unknown`; the family results are 6 `fits`, 2 `does not fit`, 56 `unknown` and 123 `not applicable` [data/3-limit-checks.csv:fit] [data/3-replacement-map.csv:fit].
 
 | Checks and consumer | Boundary and implication |
 | ------------------------------ | ---------------------------------------------------------------------- |
@@ -244,7 +244,8 @@ There are 277 checks: 88 `fits`, 3 `does not fit` and 186 `unknown`; the family 
 | LC-005 to LC-028: authorization request and PAR | Separate limits for encoded form attributes, URI references and decoded PAR requests |
 | LC-029 to LC-031, LC-282 and LC-283: `client_assertion` | Both modeled ML-DSA-65 assertions fit the form attribute but exceed the stock decoded limit [data/3-limit-checks.csv:LC-029 to LC-031, LC-282, LC-283]. |
 | LC-035 to LC-054: SAML Redirect and POST | Modeled signed or encrypted POST attributes fit; FAM-09 Redirect fit is unknown [data/3-limit-checks.csv:LC-037, LC-040, LC-042, LC-047, LC-052]. |
-| LC-094, LC-235 and LC-236: SAML artifact format and SOAP | Check the SOAP read limit separately from the SourceID format and peer SOAP allowances. |
+| LC-094, LC-235 and LC-236: SAML ArtifactResolve requests | Check the incoming request at Keycloak and the outgoing requests at their respective peers; SourceID format is a separate constraint. |
+| LC-362 to LC-370: SAML ArtifactResponse on EXT-56 | Check response capacity separately at the HTTP reader, SOAP parser and each HTTP-inspecting intermediary. |
 | LC-055 to LC-060: WebAuthn, security events and wallet messages | The FAM-13 and FAM-35 examples fit the Keycloak registration and authentication form fields; these checks do not establish authenticator, browser, intermediary, event receiver or wallet support [data/3-limit-checks.csv:LC-055 to LC-060]. |
 | LC-061 to LC-073, LC-089 to LC-093, LC-196 to LC-199: TLS and certificate objects | Separate checks for hellos, chains and authentication proofs on each hop; peer fit and negotiation unknown |
 | LC-074 to LC-088: storage, serialization and JWKS | Modeled large-object column fit, not form, serialization, file or application JWKS fit |
@@ -275,13 +276,31 @@ SAML POST has a separate limit of 131,072 bytes per form-encoded attribute [quar
 The modeled POST values, signed or encrypted, fit before decoding with percent escapes included [data/3-limit-checks.csv:LC-037, LC-042, LC-047, LC-052].
 The FAM-09 Redirect upper bound exceeds the request-line limit but does not establish a non-fit because the actual size is unknown [data/3-limit-checks.csv:LC-040].
 
-**SAML artifact and SOAP (LC-094, LC-235 and LC-236).**
-Before parsing, Keycloak caps the SOAP request stream using `maxSoapMessageRequestSize`, a configurable setting with a 120,000-byte default [services/src/main/java/org/keycloak/protocol/saml/SamlProtocolFactory.java:L117-L119, L234-L238] [services/src/main/java/org/keycloak/protocol/saml/SamlProtocol.java:L165] [services/src/main/java/org/keycloak/protocol/saml/SamlService.java:L1208-L1215].
+**SAML ArtifactResolve requests (LC-094, LC-235 and LC-236).**
+When Keycloak receives the request (LC-094 on EXT-55), it caps the SOAP stream before parsing using `maxSoapMessageRequestSize`, a configurable setting with a 120,000-byte default [services/src/main/java/org/keycloak/protocol/saml/SamlProtocolFactory.java:L117-L119, L234-L238] [services/src/main/java/org/keycloak/protocol/saml/SamlProtocol.java:L165] [services/src/main/java/org/keycloak/protocol/saml/SamlService.java:L1208-L1215].
 [OASIS SAML 2.0 Bindings](https://docs.oasis-open.org/security/saml/v2.0/saml-bindings-2.0-os.pdf) section 3.6.4 recommends SHA-1 over the issuer's identifying URL.
 Section 3.6.4.2 requires a 20-byte SourceID for Type `0x0004`, distinct across issuers sharing a receiver.
 Keycloak's default resolver hashes the UTF-8 entity ID with SHA-1 [services/src/main/java/org/keycloak/protocol/saml/DefaultSamlArtifactResolver.java:L98-L116] [server-spi-private/src/main/java/org/keycloak/protocol/saml/util/ArtifactBindingUtils.java:L40-L49].
 The proposed full 32-byte SHA-256 SourceID needs an agreed format and compatible resolvers, regardless of the Keycloak SOAP cap [data/3-limit-checks.csv:LC-094].
-The service provider's or upstream identity provider's SOAP allowance is a separate check [data/3-limit-checks.csv:LC-235, LC-236].
+For outgoing requests, check the service provider's SOAP request allowance on EXT-54 (LC-235) and the upstream identity provider's on EXT-56 (LC-236) [data/3-limit-checks.csv:LC-235, LC-236].
+
+**SAML ArtifactResponse on EXT-56 (LC-362 to LC-370).**
+The upstream identity provider returns the `ArtifactResponse` to the broker in reply to its SOAP request [services/src/main/java/org/keycloak/broker/saml/SAMLIdentityProvider.java:L574-L584].
+`SimpleHttp` reads the response before the SAAJ message factory parses the envelope [services/src/main/java/org/keycloak/protocol/saml/profile/util/Soap.java:L298-L313].
+The broker passes the embedded SAML `Response` to EXT-08 POST-binding processing internally, without another listener hop [services/src/main/java/org/keycloak/broker/saml/SAMLEndpoint.java:L477-L521].
+That processing decrypts encrypted assertions and separately decrypts encrypted subject NameIDs when present [services/src/main/java/org/keycloak/broker/saml/SAMLEndpoint.java:L585-L599, L646-L653].
+
+Measure the complete decoded SOAP envelope, including the embedded `Response` with any encrypted assertion and any encrypted subject NameID, against the Keycloak HTTP client's stock 10,000,000-byte read limit [server-spi-private/src/main/java/org/keycloak/http/simple/SimpleHttpResponse.java:L45-L59] [server-spi-private/src/main/java/org/keycloak/connections/httpclient/HttpClientProvider.java:L102].
+Check the complete decoded envelope separately against the SOAP parser's effective allowance [services/src/main/java/org/keycloak/protocol/saml/profile/util/Soap.java:L298-L313].
+Compare the complete encoded HTTP response body with the limit at each HTTP-inspecting intermediary.
+
+| Family | Keycloak HTTP reader | SOAP parser | Each HTTP-inspecting intermediary |
+| --- | --- | --- | --- |
+| FAM-09 | LC-362 | LC-363 | LC-364 |
+| FAM-10 | LC-365 | LC-366 | LC-367 |
+| FAM-29 | LC-368 | LC-369 | LC-370 |
+
+All nine fits are unknown; record the complete size and effective limit per check in T-37 for AC-05 [data/3-limit-checks.csv:LC-362 to LC-370] [data/4-tests.csv:T-37] [4-requirements-and-acceptance.md:AC-05].
 
 **TLS, storage and authority validation.**
 For LC-061 to LC-073, LC-089 to LC-093 and LC-196 to LC-199, use RFC 9846 for TLS framing and RFC 10024 for hybrid shares.
@@ -322,15 +341,20 @@ Count inbound wallet responses and outbound logout POST at their separate bounda
 Check deployed Hot Rod and positive fixture frames separately [data/3-limit-checks.csv:LC-289, LC-300, LC-301].
 Distinguish deployed replay-marker serialization from the modeled stateless JPA column fit [data/3-limit-checks.csv:LC-302, LC-303].
 
-For FAM-263, the broker posts the signed `client_assertion` to the configured upstream token endpoint when private-key JWT authentication is selected for authorization-code redemption (EXT-48) or refresh-token redemption (EXT-123) [services/src/main/java/org/keycloak/broker/oidc/AbstractOAuth2IdentityProvider.java:L438-L442, L801-L805, L821-L825, L860-L874, L989-L996, L1031-L1034] [data/3-limit-checks.csv:LC-308].
-Qualify the proposed ML-DSA-65 profile separately for each upstream issuer and grant: require an agreed JOSE profile, a registered signing provider with an eligible key, successful upstream signature verification and redemption, and fit of the complete encoded assertion and form POST at the upstream endpoint and each intermediary [data/3-replacement-map.csv:FAM-263] [data/4-tests.csv:T-55].
+For FAM-263, the broker posts the signed `client_assertion` to the configured upstream token endpoint when private-key JWT authentication is selected for authorization-code redemption (EXT-48) or refresh-token redemption (EXT-123) [services/src/main/java/org/keycloak/broker/oidc/AbstractOAuth2IdentityProvider.java:L438-L442, L801-L805, L821-L825, L860-L874, L989-L996, L1031-L1034].
+Qualify the proposed ML-DSA-65 profile separately for each upstream issuer and grant: require an agreed JOSE profile, a registered signing provider with an eligible key, and successful upstream signature verification and redemption [data/3-replacement-map.csv:FAM-263] [data/4-tests.csv:T-55].
+At the upstream token endpoint, check the complete encoded `client_assertion` field separately for each grant [data/3-limit-checks.csv:LC-308].
+For EXT-48, check the complete encoded form POST at the upstream endpoint (LC-326) and at each HTTP-inspecting intermediary (LC-327) [data/3-limit-checks.csv:LC-326, LC-327].
+For EXT-123, check the complete encoded form POST at the upstream endpoint (LC-328) and at each HTTP-inspecting intermediary (LC-329) [data/3-limit-checks.csv:LC-328, LC-329].
+The encoded sizes and effective limits are unknown at all of these boundaries.
 Retain classical signing only under an expiring DE-14 exception scoped to that upstream issuer and grant.
 Require the security architecture owner to approve and record the exact signing algorithm, key parameters, signing provider and assertion audience, and review the exception before expiry or when the profile, provider, deployment or upstream capability changes [data/5-backlog.csv:EXC-238] [data/2-business-rules.csv:BR-F-13].
 Stop issuing classical assertions when the exception expires unless it has been formally renewed; an exception does not count as an interoperability pass.
 The retained classical signature does not provide post-quantum authenticity, even over hybrid TLS.
 
-The separate shared-secret path (FAM-30) uses the same two exchanges; check the encoded `client_assertion` value and complete form POST body independently for each grant [services/src/main/java/org/keycloak/broker/oidc/AbstractOAuth2IdentityProvider.java:L438-L442, L821-L825, L860-L869, L989-L998, L1025-L1034] [server-spi-private/src/main/java/org/keycloak/http/simple/SimpleHttpRequest.java:L224-L229, L275-L284] [data/3-limit-checks.csv:LC-309, LC-310].
-The upstream limits and complete encoded sizes are unknown; Keycloak's inbound token-parameter limit does not govern either path [data/3-limit-checks.csv:LC-308 to LC-310].
+The separate shared-secret path (FAM-30) uses the same two exchanges [services/src/main/java/org/keycloak/broker/oidc/AbstractOAuth2IdentityProvider.java:L438-L442, L821-L825, L860-L869, L989-L998, L1025-L1034].
+For each grant, check the encoded `client_assertion` value at the upstream endpoint (LC-309) separately from the complete encoded form POST at the upstream endpoint and each HTTP-inspecting intermediary (LC-310) [server-spi-private/src/main/java/org/keycloak/http/simple/SimpleHttpRequest.java:L224-L229, L275-L284] [data/3-limit-checks.csv:LC-309, LC-310].
+The shared-secret sizes and limits are also unknown; Keycloak's inbound token-parameter limit does not govern either authentication path [data/3-limit-checks.csv:LC-308 to LC-310].
 On refresh and offline token introspection (EXT-170 and EXT-171; LC-304 and LC-305), measure the complete token as a form-encoded attribute at Keycloak and the full encoded body at the proxy, including any configured client assertion; the introspection handler reads the decoded `token` separately from client authentication [quarkus/runtime/src/main/resources/application.properties:L68-L69] [services/src/main/java/org/keycloak/protocol/oidc/endpoints/TokenIntrospectionEndpoint.java:L94-L116, L144-L169] [data/3-external-interfaces.csv:EXT-170, EXT-171].
 For direct SAML SOAP logout (EXT-101; LC-306 and LC-307), measure the serialized request against the service provider's limit and the decoded response against the Keycloak HTTP client's read limit; neither uses the SAML browser form limit [services/src/main/java/org/keycloak/protocol/saml/SamlProtocol.java:L828-L847] [services/src/main/java/org/keycloak/protocol/saml/profile/util/Soap.java:L262-L315] [server-spi-private/src/main/java/org/keycloak/http/simple/SimpleHttpResponse.java:L49-L59] [data/3-external-interfaces.csv:EXT-101].
 
@@ -399,7 +423,7 @@ Route transition failures to the responsible owner rather than retrying with an 
 ### External interfaces
 
 The [external interface register](data/3-external-interfaces.csv) owns one exchange per direction, including its owner, counterparty role, required capability, evidence and risk link.
-It contains 199 records, including 186 counted exchanges across 54 distinct counterparty keys, and 891 exchange-family pairs [data/3-external-interfaces.csv:counted, counterparty_key, family_ids].
+It contains 199 records, including 186 counted exchanges across 54 distinct counterparty keys, and 894 exchange-family pairs [data/3-external-interfaces.csv:counted, counterparty_key, family_ids].
 Count a counterparty key once per owner across its counted exchanges, sharing the key only when the peer acts in the same role [data/3-external-interfaces.csv:counted, counterparty_key, owner_components].
 The owner counts describe kinds of counterparties, not the unknown number of deployed partners.
 The register catalogs unknown support per exchange and links each unknown to RSK-02 in the [risk register](5-implementation-plan.md#risk-register) [data/3-external-interfaces.csv:evidenced_support, risk_id].
@@ -509,12 +533,12 @@ Resolve every unknown production asset before disposition or record an approved 
 | CBOM class | PROD | TEST | VENDORED | TOOLING | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | CLASSICAL-WEAK | 35 | 71 | 5 | 5 | 116 |
-| Q-VULN-KX | 110 | 180 | 0 | 12 | 302 |
+| Q-VULN-KX | 66 | 129 | 0 | 12 | 207 |
 | Q-VULN-SIG | 126 | 682 | 4 | 1 | 813 |
 | Q-RESIZE | 81 | 147 | 0 | 3 | 231 |
 | PQC-PRESENT | 31 | 42 | 0 | 0 | 73 |
 | Q-SAFE | 160 | 264 | 1 | 1 | 426 |
-| UNKNOWN | 758 | 911 | 96 | 16 | 1,781 |
+| UNKNOWN | 802 | 962 | 96 | 16 | 1,876 |
 | Total | 1,301 | 2,297 | 106 | 38 | 3,742 |
 
 The [proposed change footprint](data/3-change-footprint.csv) records dispositions for 998 distinct pinned paths, with 204 counted: 190 source and 14 configuration paths [data/3-change-footprint.csv:change_kind, counted].
@@ -812,18 +836,17 @@ For TR33, the Operator decodes the configured data key locally after the respons
 Use T-07 to verify transport and T-31 to verify return-path custody separately [data/4-tests.csv:T-07, T-31].
 For TR34, verify create authorization separately from API client transport in T-07 [data/3-external-interfaces.csv:EXT-151] [data/4-tests.csv:T-07].
 
-### Representative component and proposed proof slice
+### WebAuthn enrollment policy
 
 In the User interfaces domain, Admin and Account Consoles supplies the browser creation and assertion calls (EXT-02 and EXT-160), while Realm IAM services verifies the returned credential and sign-in assertion (EXT-22 and EXT-58) [data/3-external-interfaces.csv:EXT-02, EXT-22, EXT-160, EXT-58] [services/src/main/java/org/keycloak/authentication/requiredactions/WebAuthnRegister.java:L323-L377] [services/src/main/java/org/keycloak/credential/WebAuthnCredentialProvider.java:L214-L285].
-Admin and Account Consoles is the representative component; its selection is explained in [Defined scope of delivery](5-implementation-plan.md#defined-scope-of-delivery).
 
 The server converts supported realm policy algorithm names to COSE identifiers, drops unmapped entries and passes the resulting list to the registration form [services/src/main/java/org/keycloak/authentication/requiredactions/WebAuthnRegister.java:L169-L172, L201-L216, L422-L432].
 The shared login theme renders that list as an explicit array in `webauthn-register.ftl` and passes it to `registerByWebAuthn`, which builds `pubKeyCredParams` for `navigator.credentials.create` [themes/src/main/resources/theme/base/login/webauthn-register.ftl:L23-L46] [themes/src/main/resources/theme/base/login/resources/js/webauthnRegister.js:L19, L78-L96].
-The traced asset is **CB-CON-0219**: an empty rendered algorithm offer triggers the browser's ES256 fallback, even if the realm list was nonempty but every entry was filtered out; omitting the argument does not trigger it [services/src/main/java/org/keycloak/authentication/requiredactions/WebAuthnRegister.java:L422-L432] [themes/src/main/resources/theme/base/login/resources/js/webauthnRegister.js:L82-L96] [data/2-cbom.csv:CB-CON-0219].
+**CB-CON-0219** records the browser's ES256 fallback: an empty rendered algorithm offer triggers it, even if the realm list was nonempty but every entry was filtered out; omitting the argument does not trigger it [services/src/main/java/org/keycloak/authentication/requiredactions/WebAuthnRegister.java:L422-L432] [themes/src/main/resources/theme/base/login/resources/js/webauthnRegister.js:L82-L96] [data/2-cbom.csv:CB-CON-0219].
 During registration verification, the server separately uses ES256 and RS256 as the default expected algorithms when the configured realm policy list itself is empty [services/src/main/java/org/keycloak/authentication/requiredactions/WebAuthnRegister.java:L317, L435-L443] [server-spi-private/src/main/java/org/keycloak/models/Constants.java:L96].
-Follow the full trace for CB-CON-0219 in [Document 5: Proposed proof slice](5-implementation-plan.md#proposed-proof-slice); this design applies DE-10 to the FAM-13 enrollment offer under BR-F-16 [data/3-replacement-map.csv:FAM-13] [data/2-business-rules.csv:BR-F-16].
+DE-10 applies BR-F-16 to the FAM-13 enrollment offer; WI-491 implements the proposed server-owned policy and WI-110 verifies the browser offer and sign-in [data/3-replacement-map.csv:FAM-13] [data/2-business-rules.csv:BR-F-16] [data/5-backlog.csv:WI-491, WI-110].
 
-The proposed strict slice replaces the implicit ES256 fallback with an ML-DSA-65-only offer, reusing FAM-35 support once the browser, authenticator, runtime and provider are qualified.
+The proposed strict enrollment policy replaces the implicit ES256 fallback with an ML-DSA-65-only offer, reusing FAM-35 support once the browser, authenticator, runtime and provider are qualified.
 The server resolves one effective enrollment policy from the selected realm profile, the registered COSE algorithms and the provider capabilities approved for enrollment.
 The server binds that profile and its ordered algorithm list to the single-use registration challenge and authentication session, and supplies the same list to the browser and the registration verifier.
 The browser uses only the server's offer and refuses an empty offer or an unsupported browser or authenticator combination without trying a classical default.
@@ -832,12 +855,24 @@ Before storing a credential, the server checks the returned credential public ke
 Classical enrollment requires a separately approved compatibility profile with explicitly permitted algorithms, excluding `RS1`, and is never selected after strict refusal.
 Existing passkeys continue to sign in under the separate assertion-verification policy when their enrolled algorithms remain authorized.
 The proposed offer uses the credential-generation parameters in [WebAuthn Level 2, section 5.3](https://www.w3.org/TR/2021/REC-webauthn-2-20210408/#dictdef-publickeycredentialparameters), a W3C Recommendation.
-For the proposed slice, verify creation and registration on EXT-02 and EXT-22, then assertion retrieval and sign-in verification on EXT-160 and EXT-58 with the same approved browser and authenticator [data/3-external-interfaces.csv:EXT-02, EXT-22, EXT-160, EXT-58].
+Verify creation and registration on EXT-02 and EXT-22, then assertion retrieval and sign-in verification on EXT-160 and EXT-58 with the same approved browser and authenticator [data/3-external-interfaces.csv:EXT-02, EXT-22, EXT-160, EXT-58].
 Proposed closing evidence records an ML-DSA-65 browser offer, a matching credential accepted and stored by the server, and a verified sign-in assertion from that credential [data/4-tests.csv:T-23].
 For empty and unsupported strict profiles, record browser refusal and server rejection separately, with no credential stored on rejection.
 Record server rejection of an out-of-policy classical credential independently of the browser result [data/4-tests.csv:T-24].
 Record a successful enrollment under the approved compatibility profile and a successful sign-in with an existing authorized classical credential as separate controls [data/5-backlog.csv:WI-110] [data/4-tests.csv:T-23].
 RFC 9964's COSE registration and WebAuthn4J support do not establish browser or authenticator support, an approved FIPS operation or readiness to change the default [docs/guides/server-admin/partials/authentication/webauthn.adoc:L133-L144] [data/2-dependency-crypto.csv:DEP-046].
+
+### Representative component and proposed proof slice
+
+Persistence and cluster coordination (PER) is the representative component, and FAM-03 Cluster certificates is its proposed proof slice; see [Defined scope of delivery](5-implementation-plan.md#defined-scope-of-delivery) in Document 5 for the selection.
+The worked example starts at **CB-PER-0002**, the default RSA-3072 setting for cluster certificates [docs/guides/server/caching.adoc:L276-L286] [data/2-cbom.csv:CB-PER-0002].
+FAM-03 would replace the default RSA credential with ML-DSA-65 through the cluster certificate SPI (DE-06), applying BR-F-10 through FR-33 and WI-153 [data/3-replacement-map.csv:FAM-03] [data/2-business-rules.csv:BR-F-10] [data/4-traceability.csv:FR-33] [data/5-backlog.csv:WI-153].
+Keycloak cluster nodes would authenticate each other over JGroups mutual TLS on outbound EXT-41 and inbound EXT-84 [data/3-external-interfaces.csv:EXT-41, EXT-84].
+Check the certificate and authentication proof in both directions (LC-072), database serialization (LC-075), and the file-backed keystore and truststore (LC-076); fit remains unknown [data/3-limit-checks.csv:LC-072, LC-075, LC-076].
+
+The slice is not eligible: PH-1 requires a published TLS ML-DSA authentication profile and a runtime and library that support it [data/3-replacement-map.csv:FAM-03].
+Until then, retain classical compatibility only if the scoped exception EXC-47 is approved and active [data/5-backlog.csv:EXC-47].
+Proposed closing evidence would show that fresh mutual TLS handshakes verify both peers in each direction and that expected cluster membership and a cache operation succeed after rotation, with separate results for database-backed and file-backed credentials [data/4-tests.csv:T-12].
 
 ## Evidence appendix
 
@@ -870,14 +905,14 @@ The Technical Specification is the source for component ownership and control bo
 | [RFC 10024](https://www.rfc-editor.org/info/rfc10024) and [IANA TLS Parameters](https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml) | Published Proposed Standard and registry; see [Document 2: Evidence appendix](2-business-rules-and-security.md#evidence-appendix) for scope and use the registry-recommended X25519MLKEM768 for FAM-01 without assuming certificate authentication. |
 | [RFC 9964](https://www.rfc-editor.org/info/rfc9964), [IANA JOSE](https://www.iana.org/assignments/jose/jose.xhtml) and [IANA COSE](https://www.iana.org/assignments/cose/cose.xhtml) | Published Proposed Standard and registries; apply the scope in [Document 2: Evidence appendix](2-business-rules-and-security.md#evidence-appendix) without inferring Keycloak capabilities, changing defaults or opening the JOSE key-management gate. |
 | [W3C Web Authentication Level 3](https://www.w3.org/TR/2026/REC-webauthn-3-20260825/) | W3C Recommendation, August 25, 2026; Level 3 credential API and registered-algorithm model alongside the Level 2 scope in [Document 2: Evidence appendix](2-business-rules-and-security.md#evidence-appendix). |
-| [W3C Web Authentication Level 2](https://www.w3.org/TR/2021/REC-webauthn-2-20210408/#dictdef-publickeycredentialparameters) | W3C Recommendation, April 8, 2021; use the credential algorithm parameter described in [Document 2: Evidence appendix](2-business-rules-and-security.md#evidence-appendix) for the proposed registration slice. |
+| [W3C Web Authentication Level 2](https://www.w3.org/TR/2021/REC-webauthn-2-20210408/#dictdef-publickeycredentialparameters) | W3C Recommendation, April 8, 2021; use the credential algorithm parameter described in [Document 2: Evidence appendix](2-business-rules-and-security.md#evidence-appendix) for the [WebAuthn enrollment policy](#webauthn-enrollment-policy). |
 | [RFC 9113: HTTP/2](https://www.rfc-editor.org/info/rfc9113) | Published Proposed Standard, June 2022; header-list accounting and the `:path` pseudo-header for encoded-message checks. |
 | [OASIS SAML 2.0 Bindings](https://docs.oasis-open.org/security/saml/v2.0/saml-bindings-2.0-os.pdf) | OASIS Standard, March 15, 2005; sections 3.6.4 and 3.6.4.2 govern the artifact derivation recommendation and wire format checked in LC-094. |
 | [RFC 9881](https://www.rfc-editor.org/info/rfc9881), [RFC 9909](https://www.rfc-editor.org/info/rfc9909) and [RFC 9935](https://www.rfc-editor.org/info/rfc9935) | Published Proposed Standards; use the certificate identifiers cataloged in [Document 2: Evidence appendix](2-business-rules-and-security.md#evidence-appendix) without treating them as TLS handshake authentication. |
 | [IETF ML-DSA TLS authentication](https://datatracker.ietf.org/doc/draft-ietf-tls-mldsa/) | Not yet a published standard (scope in [Document 2: Evidence appendix](2-business-rules-and-security.md#evidence-appendix)); code-point assignment alone does not close FAM-02 or FAM-03. |
 | [IANA XML Security URIs](https://www.iana.org/assignments/xml-security-uris/xml-security-uris.xhtml) and [IETF XML Security URIs proposal](https://datatracker.ietf.org/doc/draft-eastlake-rfc9231bis-xmlsec-uris/) | The proposal is not yet a published standard (scope in [Document 2: Evidence appendix](2-business-rules-and-security.md#evidence-appendix)); FAM-08 and FAM-09 still need an interoperable SAML profile. |
 | [RFC 9846](https://www.rfc-editor.org/info/rfc9846) | Published Standards Track TLS 1.3 specification; use its handshake framing for size checks and see [Document 2: Evidence appendix](2-business-rules-and-security.md#evidence-appendix) for hybrid-group scope, not peer capability. |
-| [OpenID CAEP Interoperability Profile 1.0, section 2.6](https://openid.net/specs/openid-caep-interoperability-profile-1_0.html#section-2.6) | The profile is not yet a published standard; see [Document 2: Evidence appendix](2-business-rules-and-security.md#evidence-appendix) for scope and [Replacement map and gates](#replacement-map-and-gates) for the FAM-11 receiver gate. |
+| [OpenID CAEP Interoperability Profile 1.0, section 2.6](https://openid.net/specs/openid-caep-interoperability-profile-1_0.html#section-2.6) | See document 2's [Evidence appendix](2-business-rules-and-security.md#evidence-appendix) for publication status and profile scope; see [Replacement map and gates](#replacement-map-and-gates) for the FAM-11 receiver gate. |
 | [OpenJDK JEP 496](https://openjdk.org/jeps/496), [JEP 497](https://openjdk.org/jeps/497) and [Red Hat OpenJDK 25.0.5 release notes](https://docs.redhat.com/en/documentation/red_hat_build_of_openjdk/25/html/release_notes_for_red_hat_build_of_openjdk_25.0.5/rn-features-in-openjdk-2505_openjdk) | The JEPs establish the upstream Java 24 primitive APIs; Red Hat documents X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024 for its exact 25.0.5 build, not for other vendors or unpinned RPMs. |
 | `io.vertx:vertx-core` 4.5.36 [networking documentation](https://raw.githubusercontent.com/eclipse-vertx/vert.x/4.5.36/src/main/asciidoc/net.adoc) | The named-group policy uses a TLS engine that must offer the hybrid group; policy support alone does not establish JSSE or peer capability. |
 | `org.bouncycastle:bcprov-jdk18on` 1.86 [release notes](https://www.bouncycastle.org/resources/new-release-bouncy-castle-java-1-86/) | Documents ML-KEM, ML-DSA and SLH-DSA primitives for the default provider, not validated FIPS operations. |

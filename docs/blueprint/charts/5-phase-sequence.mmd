@@ -5,44 +5,48 @@ config:
   themeCSS: '.edgeLabel rect { opacity: 1 !important; }'
   flowchart:
     htmlLabels: false
-    nodeSpacing: 16
+    nodeSpacing: 8
     rankSpacing: 18
-    wrappingWidth: 460
+    wrappingWidth: 250
     padding: 8
 ---
 flowchart TD
     accTitle: Proposed migration phases and gates
     accDescr: Solid arrows show program order. Dotted arrows show direct work dependencies that skip phases. Labels count direct work-item pairs. Exception review is a sign-off gate, not migration work.
 
-    P1["PH-1 Proof slice<br/>G1: Qualify peer, verifier and realm profile readiness<br/>WI-075 and WI-112 before WI-491, then WI-110"]
-    P2["PH-2 Sample first pass<br/>G2: Record proof-slice evidence"]
-    P3["PH-3 Sample remainder<br/>G3: Record first-pass dispositions"]
-    P41["PH-4.1 Protocols and identity<br/>G4.1: Record sample parity and rollback evidence"]
-    P42["PH-4.2 Server platform<br/>G4.2: Record protocols and identity wave evidence"]
-    P43["PH-4.3 Identity integration<br/>G4.3: Record server platform wave evidence"]
-    P44["PH-4.4 Cluster operations<br/>G4.4: Record identity integration wave evidence"]
-    P5["PH-5 Cross-cutting<br/>G5: Use wave evidence and verify family gates"]
-    P6["PH-6 Completion<br/>G6: Require replacement, capacity, parity, rollback and dependency clearance before retirement"]
+    P1["PH-1 Proof slice · M-01<br/>G1: Published TLS ML-DSA authentication profile and supporting runtime<br/>WI-166 resolves parameters, WI-154 qualifies the gate, then WI-153 proposes the cluster proof"]
+    P2["PH-2 Persistence first pass · M-02<br/>G2: Record cluster peer authentication, fit, parity and rollback evidence"]
+    P3["PH-3 Persistence remainder · M-03<br/>G3: Record first-pass dispositions<br/>WI-497 stages a passive realm key for WI-236 cache refresh"]
+    P41["PH-4.1 Protocols and identity · M-04<br/>G4.1: Record Persistence sample parity, fit and rollback"]
+    P42["PH-4.2 Server platform · M-05<br/>G4.2: Record protocols and identity wave evidence before Quarkus runtime work"]
+    P43["PH-4.3 User interfaces · M-06<br/>G4.3: Record server platform wave evidence"]
+    P44["PH-4.4 Identity integration · M-07<br/>G4.4: Record user interfaces wave evidence"]
+    P45["PH-4.5 Cluster operations · M-08<br/>G4.5: Record identity integration wave evidence"]
+    P5["PH-5 Cross-cutting · M-09<br/>G5: Use wave evidence and verify certificate, custody and interoperability gates"]
+    P6["PH-6 Completion · M-10<br/>G6: Require replacement, capacity, parity, rollback and dependency clearance before retirement"]
     Review["G7: Reconcile census, final CBOM and exceptions<br/>Accept only when all release criteria pass"]
 
-    P1 -->|2 pairs| P2
-    P2 -->|5 pairs| P3
+    P1 --> P2
+    P2 -->|16 pairs| P3
     P3 --> P41
-    P41 -->|2 pairs| P42
+    P41 -->|1 pair| P42
     P42 --> P43
     P43 --> P44
-    P44 -->|3 pairs| P5
-    P5 -->|2 pairs| P6
+    P44 --> P45
+    P45 -->|3 pairs| P5
+    P5 -->|3 pairs| P6
     P6 --> Review
-    P1 -. 1 pair .-> P5
-    P2 -. 2 pairs .-> P6
-    P41 -. 1 pair .-> P43
+    P2 -. 2 pairs .-> P41
+    P3 -. 1 pair .-> P5
+    P41 -. 1 pair .-> P44
     P41 -. 38 pairs .-> P5
-    P42 -. 11 pairs .-> P5
+    P42 -. 6 pairs .-> P5
     P42 -. 1 pair .-> P6
     P43 -. 15 pairs .-> P5
+    P43 -. 1 pair .-> P6
+    P44 -. 15 pairs .-> P5
 
     classDef phase fill:#eff6ff,stroke:#315980,color:#162e47
     classDef gate fill:#fff5df,stroke:#946a22,color:#482f0a
-    class P1,P2,P3,P41,P42,P43,P44,P5,P6 phase
+    class P1,P2,P3,P41,P42,P43,P44,P45,P5,P6 phase
     class Review gate

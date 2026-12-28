@@ -26,11 +26,11 @@
       "as": "span_style"
     },
     {
-      "calculate": "datum.milestone_id + (datum.conditional === 'yes' ? '*' : '') + (datum.item === 'Technical governance' ? ' / ' + split(split(datum.source, ';')[0], ':')[1] : datum.domain ? ' / ' + datum.domain : '')",
+      "calculate": "datum.milestone_id + (datum.conditional === 'yes' ? '*' : '') + (datum.domain ? ' / ' + datum.domain : '')",
       "as": "row_label"
     },
     {"calculate": "toNumber(datum.step_end)", "as": "phase_step"},
-    {"calculate": "toNumber(slice(datum.basis_id, 3))", "as": "basis_order"},
+    {"calculate": "datum.phase_step * 1000 + toNumber(slice(datum.basis_id, 3))", "as": "basis_order"},
     {"calculate": "datum.approach === 'without' ? 0 : 148", "as": "column_start"},
     {
       "calculate": "datum.value === 'to be verified' || !isValid(datum.value) || trim(datum.value) === '' ? null : toNumber(datum.value)",

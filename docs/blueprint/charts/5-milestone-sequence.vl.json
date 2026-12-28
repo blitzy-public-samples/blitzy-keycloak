@@ -6,7 +6,7 @@
     "anchor": "start",
     "offset": 16
   },
-  "description": "Proposed phase spans by inclusive sequence step. Each diamond closes a phase. The first project ends at M-03.",
+  "description": "Proposed phase spans by inclusive sequence step. Each diamond closes a phase. The first project ends when the representative component is complete.",
   "data": {
     "url": "../data/5-schedule-basis.csv",
     "format": {"type": "csv", "parse": {"step_start": "number", "step_end": "number"}}
@@ -16,8 +16,10 @@
       "filter": "datum.section === 'Blitzy transformation roadmap' && datum.item === 'Milestone sequence' && datum.measure === 'step' && datum.approach === 'both'"
     },
     {"calculate": "datum.rollup_row + '  ' + split(datum.assumption, '. ')[0]", "as": "phase"},
+    {"calculate": "datum.rollup_row === 'P2' ? datum.step_end : null", "as": "sample_step"},
+    {"joinaggregate": [{"op": "max", "field": "sample_step", "as": "first_project_step"}]},
     {
-      "calculate": "datum.milestone_id === 'M-03' ? 'First project ends' : datum.milestone_id === 'M-01' && datum.conditional === 'yes' ? split(datum.assumption, '. ')[1] : ''",
+      "calculate": "datum.step_end === datum.first_project_step ? 'First project ends' : datum.rollup_row === 'P1' && datum.conditional === 'yes' ? split(datum.assumption, '. ')[1] : ''",
       "as": "annotation"
     },
     {
