@@ -6,7 +6,7 @@ lang: en-US
 ## Executive summary
 
 Deliver the migration in gates: qualify one passkey exchange, finish the representative component, then expand by domain before retiring classical defaults.
-The measured baseline includes 245 PROD assets classified as quantum-vulnerable key exchange or signatures and 746 PROD assets whose algorithm or parameters are unknown [data/2-cbom.csv:row_type, scope_tag, class].
+The measured baseline includes 245 PROD assets classified as quantum-vulnerable key exchange or signatures and 748 PROD assets whose algorithm or parameters are unknown [data/2-cbom.csv:row_type, scope_tag, class].
 Give priority to long-lived data on exposed connections, but require qualification at the actual enforcement point before enabling a new algorithm or retiring an old one.
 **Evidence limits.** Repository evidence describes shipped behavior, not deployed peer support, effective deployment policy or production performance [data/3-external-interfaces.csv:evidenced_support] [2-business-rules-and-security.md:Security and vulnerability assessment].
 
@@ -49,8 +49,8 @@ The empty JAR is `quarkus/runtime/src/test/resources/providers/some.jar` [quarku
 | Q-RESIZE | 81 | 147 | 0 | 3 | 231 |
 | PQC-PRESENT | 31 | 42 | 0 | 0 | 73 |
 | Q-SAFE | 160 | 264 | 1 | 1 | 426 |
-| UNKNOWN | 746 | 906 | 96 | 16 | 1,764 |
-| Total | 1,298 | 2,297 | 106 | 38 | 3,739 |
+| UNKNOWN | 748 | 906 | 96 | 16 | 1,766 |
+| Total | 1,300 | 2,297 | 106 | 38 | 3,741 |
 
 Class counts exclude coverage rows; the CycloneDX projection is not a second inventory [data/2-cbom.csv:row_type, class, scope_tag] [data/2-cbom.json:components].
 
@@ -86,8 +86,8 @@ Count reverse routing, health probe clients and Operator-configured kubelet prob
 | CON | 1 | 11 | 1 | 12 | 23 | 135 | 0 | EXT-02, EXT-160, EXT-172 |
 | PER | 2 | 2 | 8 | 10 | 32 | 116 | 0 | EXT-32 to EXT-33 |
 | OPR | 1 | 0 | 0 | 0 | 15 | 0 | 0 | EXT-39, EXT-151 |
-| IAM | 34 | 99 | 114 | 213 | 568 | 2,139 | 0 | EXT-03 to EXT-06, EXT-14 to EXT-16, EXT-19 to EXT-20, EXT-22 to EXT-31, EXT-46, EXT-53 to EXT-55, EXT-58 to EXT-59, EXT-61, EXT-65 to EXT-83, EXT-86, EXT-88, EXT-92 to EXT-94, EXT-96 to EXT-102, EXT-107, EXT-117 to EXT-119, EXT-124 to EXT-126, EXT-133 to EXT-137, EXT-141 to EXT-142, EXT-161 to EXT-171, EXT-173 to EXT-175, EXT-180 to EXT-183, EXT-186 to EXT-210 |
-| IDA | 15 | 2 | 3 | 5 | 31 | 63 | 0 | EXT-07 to EXT-13, EXT-17 to EXT-18, EXT-21, EXT-47 to EXT-52, EXT-56 to EXT-57, EXT-60, EXT-87, EXT-89 to EXT-91, EXT-95, EXT-103 to EXT-106, EXT-108 to EXT-116, EXT-120 to EXT-121, EXT-123, EXT-127, EXT-129, EXT-131 to EXT-132, EXT-143 to EXT-149, EXT-184 to EXT-185 |
+| IAM | 34 | 99 | 114 | 213 | 569 | 2,139 | 0 | EXT-03 to EXT-06, EXT-14 to EXT-16, EXT-19 to EXT-20, EXT-22 to EXT-31, EXT-46, EXT-53 to EXT-55, EXT-58 to EXT-59, EXT-61, EXT-65 to EXT-83, EXT-86, EXT-88, EXT-92 to EXT-94, EXT-96 to EXT-102, EXT-107, EXT-117 to EXT-119, EXT-124 to EXT-126, EXT-133 to EXT-137, EXT-141 to EXT-142, EXT-161 to EXT-171, EXT-173 to EXT-175, EXT-180 to EXT-183, EXT-186 to EXT-210 |
+| IDA | 15 | 2 | 3 | 5 | 32 | 63 | 0 | EXT-07 to EXT-13, EXT-17 to EXT-18, EXT-21, EXT-47 to EXT-52, EXT-56 to EXT-57, EXT-60, EXT-87, EXT-89 to EXT-91, EXT-95, EXT-103 to EXT-106, EXT-108 to EXT-116, EXT-120 to EXT-121, EXT-123, EXT-127, EXT-129, EXT-131 to EXT-132, EXT-143 to EXT-149, EXT-184 to EXT-185 |
 | RUN | 8 | 5 | 0 | 5 | 77 | 75 | 0 | EXT-01, EXT-34 to EXT-38, EXT-62 to EXT-64, EXT-140, EXT-150, EXT-152 |
 
 **Admin and Account Consoles** is the representative component: it leads the eligible set, ahead of Persistence and cluster coordination and the Kubernetes Operator [data/2-cbom.csv:accountable_component, class, risk_score] [data/3-external-interfaces.csv:EXT-02, EXT-32, EXT-33, EXT-39, EXT-151, EXT-160, EXT-172].
@@ -114,28 +114,29 @@ The proposed FAM-13 slice uses EXT-02 for browser credential creation and EXT-22
 The exact pilot peer combination remains unknown until G1 records browser and authenticator readiness, the non-FIPS runtime and verifier versions, the enabled feature and the effective realm configuration without requiring a pilot enrollment [data/3-external-interfaces.csv:EXT-02, EXT-22, EXT-160, EXT-58] [data/5-backlog.csv:WI-075, WI-112].
 Today the server maps realm policy names to supported COSE identifiers, dropping unsupported names; the experimental `webauthn-ml-dsa` feature controls whether the map includes ML-DSA [services/src/main/java/org/keycloak/authentication/requiredactions/WebAuthnRegister.java:L169-L172,L422-L442] [services/src/main/java/org/keycloak/crypto/WebAuthnSignatureAlgorithms.java:L12-L25,L36-L41] [docs/guides/server-admin/partials/authentication/webauthn.adoc:L137-L144].
 The browser adds ES256 only when the list it receives is empty; otherwise it passes through the supplied identifiers [themes/src/main/resources/theme/base/login/resources/js/webauthnRegister.js:L82-L96].
-Use separately configured strict and compatibility realm profiles for the proposed pilot, with the offer and server verification bound to the same effective policy as specified in ADR-01 [data/5-backlog.csv:WI-110].
+After G1, Realm IAM services implements the server-owned enrollment policy for the approved non-FIPS pilot, using separate strict and compatibility realms as specified in ADR-01 [data/5-backlog.csv:WI-491].
+The console's WI-110 consumes that policy for browser enrollment and the sign-in proof [data/5-backlog.csv:WI-110].
 For M-01, require T-23 to record actual ML-DSA-65 enrollment and a server-verified assertion from that credential on the approved non-FIPS combination with the feature enabled, and separately record the permitted classical control in T-23; require strict refusal in T-24 and collect form capacity, parity and rollback evidence [data/4-tests.csv:T-23, T-24, T-32, T-38, T-47] [docs/guides/server-admin/partials/authentication/webauthn.adoc:L137-L144].
 The separate evidence trace starts with the first qualifying asset in the slice with a work item: **CB-CON-0215** joins FAM-13, DE-10, FR-16 and WI-110 under BR-F-16 [data/2-cbom.csv:CB-CON-0215] [data/3-replacement-map.csv:FAM-13] [3-target-design.md:Representative component and proposed proof slice] [data/4-traceability.csv:FR-16] [data/5-backlog.csv:WI-110] [data/2-business-rules.csv:BR-F-16].
 
 ## Engineering backlog
 
-The proposed backlog contains 484 work items and 317 exception rows [data/5-backlog.csv:row_type, id].
-Of those exceptions, 226 cover more than one asset; together the 317 rows cover 3,280 distinct assets [data/5-backlog.csv:row_type, asset_ids].
+The proposed backlog contains 485 work items and 317 exception rows [data/5-backlog.csv:row_type, id].
+Of those exceptions, 226 cover more than one asset; together the 317 rows cover 3,282 distinct assets [data/5-backlog.csv:row_type, asset_ids].
 A work item belongs to one accountable component, carries that component's size and joins the assets it treats; use a work package to coordinate related items across components [data/5-backlog.csv:component, size_class, asset_ids, work_package].
 Census-area evidence follows its accountable component without increasing that component's PROD count [data/2-cbom.csv:component, accountable_component, scope_tag].
 Rank by lowest asset band (Band 1: 15 to 25; Band 2: 8 to 14; Band 3: 1 to 7), descending sum of known scores and ascending ID; retain the unknown-score tally and put wholly unknown scores last [data/5-backlog.csv:priority_band, risk_score_sum, unknown_scores].
 
 | Priority band | Work items | Exceptions |
 | --- | ---: | ---: |
-| 1 | 165 | 52 |
+| 1 | 166 | 52 |
 | 2 | 139 | 34 |
 | 3 | 166 | 228 |
 | UNKNOWN | 14 | 3 |
 
 | Work item in rank order (selected) | Accountable component | Size | Band | Known score sum | Unknown scores | Treatment |
 | ------------ | ------------ | ----- | ------: | ---------: | ---------: | -------------------------------------------- |
-| WI-001 | IAM | XL | 1 | 6,088 | 21 | Require G6 replacement, capacity, parity and rollback passes at every affected boundary and confirm no consumer or object still needs the old default or key. |
+| WI-001 | IAM | XL | 1 | 6,098 | 21 | Require G6 replacement, capacity, parity and rollback passes at every affected boundary and confirm no consumer or object still needs the old default or key. |
 | WI-002 | RUN | L | 1 | 1,121 | 0 | Use WI-469's effective record-protection evidence in the same G6 checks; reconcile scoped exceptions separately from G7 release acceptance. |
 | WI-003 | IAM | XL | 1 | 1,056 | 0 | Activate eligible realm token signing only after WI-142 confirms that readers can verify with the candidate published by WI-141. |
 | WI-004 | IAM | XL | 1 | 1,056 | 0 | Register and qualify the IAM realm-token signer without enabling issuance. |
@@ -143,11 +144,12 @@ Rank by lowest asset band (Band 1: 15 to 25; Band 2: 8 to 14; Band 3: 1 to 7), d
 | WI-018 | IAM | XL | 1 | 409 | 0 | Qualify the browser and authenticator with positive registration and sign-in evidence separate from callback coverage. |
 | WI-016 | RUN | L | 1 | 345 | 0 | Qualify the runtime and each TLS hop, incorporating the Operator result from WI-109 and testing the generated fencing example separately from delivered paths. |
 | WI-473 | PER | L | 1 | 60 | 0 | Verify PostgreSQL JDBC server identity in the generated examples independently of listener credentials. |
+| WI-491 | IAM | XL | 1 | 50 | 0 | After WI-075 and WI-112 close G1 readiness, enforce the server-owned enrollment policy for the approved non-FIPS pilot. |
 | WI-408 | PER | L | 1 | 49 | 0 | Validate the generated Infinispan cross-site TLS examples separately from deployed trust chains. |
 | WI-082 | IAM | XL | 1 | 40 | 1 | Record exact vendor validation and prepare the IAM changes for the isolated FIPS candidate. |
 | WI-432 | RUN | L | 1 | 40 | 0 | Pin and test the isolated candidate with both guards in place; promote that same candidate only for modes and operations that pass. |
 | WI-489 | RUN | L | 1 | 40 | 0 | Verify exact build resolution and promote only the Santuario release jointly qualified in WI-434. |
-| WI-110 | CON | L | 1 | 25 | 0 | Prove actual ML-DSA-65 pilot enrollment and sign-in after WI-075 and WI-112 close G1 readiness. |
+| WI-110 | CON | L | 1 | 25 | 0 | Prove actual ML-DSA-65 pilot enrollment and sign-in using the server policy supplied by WI-491. |
 | WI-434 | IAM | XL | 2 | 20 | 0 | Hand off the exact Santuario release with passing signature and key-transport evidence, without changing the managed pin. |
 | WI-433 | IAM | XL | 2 | 10 | 0 | Record the exact signature-qualified Santuario candidate from WI-024 without changing the managed pin. |
 
@@ -181,15 +183,16 @@ The proposed footprint counts each affected source or configuration path once, n
 | Component | PROD assets | External counterparty kinds | Affected files | Size class | Deciding count |
 | ------------------------------- | ----------: | -------------: | -----------: | --------- | ----------------------- |
 | Quarkus runtime | 87 | 8 | 21 | L | PROD assets; counterparties |
-| Realm IAM services | 1,043 | 34 | 147 | XL | PROD assets; counterparties |
+| Realm IAM services | 1,044 | 34 | 147 | XL | PROD assets; counterparties |
 | Persistence and cluster coordination | 56 | 2 | 8 | L | PROD assets |
-| External identity adapters | 41 | 15 | 13 | L | counterparties |
+| External identity adapters | 42 | 15 | 13 | L | counterparties |
 | Admin and Account Consoles | 55 | 1 | 9 | L | PROD assets |
 | Kubernetes Operator | 16 | 1 | 3 | M | PROD assets |
 
 The allocation charges a path to the earliest phase that changes it and to the highest-ranked work item in that phase; later touches remain visible without another charge [data/5-footprint-allocation.csv:path, phase, work_item_id, charged, reason] [data/5-backlog.csv:priority_band, risk_score_sum, id].
 Each exception-only path has a single uncharged allocation and reason.
-The 359 allocation rows cover 201 charged paths and 158 additional uncharged touches, with no exception-only allocation rows [data/5-footprint-allocation.csv:path, work_item_id, charged] [data/5-sizing.csv:affected_files].
+The 360 allocation rows cover 201 charged paths and 159 additional uncharged touches, with no exception-only allocation rows [data/5-footprint-allocation.csv:path, work_item_id, charged] [data/5-sizing.csv:affected_files].
+Charge `WebAuthnRegister.java` to WI-491 in PH-1, not again to WI-017 in PH-5 [data/5-footprint-allocation.csv:WI-491, WI-017].
 The outbound OAuth client-assertion verification in WI-444 plans no source edit, and the FAM-263 exception does not establish peer capacity [data/5-backlog.csv:WI-444, EXC-238] [data/3-change-footprint.csv:services/src/main/java/org/keycloak/broker/oidc/AbstractOAuth2IdentityProvider.java] [data/3-limit-checks.csv:LC-308].
 In particular, `pom.xml` is charged once to WI-264 in PH-4.2, not again for the WI-432 FIPS candidate and WI-489 Santuario pin in PH-5 [data/5-footprint-allocation.csv:pom.xml].
 For the conditional FIPS startup guard, WI-432 records an uncharged touch because WI-015 already charges `HybridKeyExchange.java` in PH-5 [data/5-footprint-allocation.csv:WI-015, WI-432].
@@ -200,7 +203,7 @@ The table shows work item counts by package and component; IDs in parentheses id
 
 | Domain | Component | Work packages and work items | WP-10 exceptions |
 | ----------------- | ------------------- | ---------------------------------------------------- | -----------: |
-| Protocols and identity | IAM | WP-01: 1 (WI-075); WP-02: 81; WP-03: 53 (WI-024, WI-156); WP-04: 16 (WI-082); WP-05: 19; WP-06: 8 (WI-023, WI-155, WI-433, WI-434); WP-07: 6; WP-08: 36; WP-09: 20; WP-10: 1 (WI-001). | 150 |
+| Protocols and identity | IAM | WP-01: 2 (WI-075, WI-491); WP-02: 81; WP-03: 53 (WI-024, WI-156); WP-04: 16 (WI-082); WP-05: 19; WP-06: 8 (WI-023, WI-155, WI-433, WI-434); WP-07: 6; WP-08: 36; WP-09: 20; WP-10: 1 (WI-001). | 150 |
 | Server platform | RUN | WP-02: 11 (WI-469); WP-03: 15 (WI-020); WP-04: 7 (WI-432); WP-06: 1 (WI-489); WP-08: 3; WP-09: 14 (WI-264, WI-481); WP-10: 1 (WI-002). | 56 |
 | Server platform | PER | WP-02: 14 (WI-458, WI-459); WP-03: 14 (WI-473); WP-04: 3; WP-05: 2; WP-06: 2; WP-08: 8; WP-09: 4; WP-10: 1 (WI-150). | 27 |
 | Identity integration | IDA | WP-02: 15; WP-03: 22; WP-04: 3; WP-05: 6; WP-06: 6; WP-07: 2; WP-08: 1; WP-09: 11; WP-10: 1 (WI-021). | 47 |
@@ -215,13 +218,13 @@ A link orders only the items it connects, not the entire packages; exception row
 
 | Work package | Direct prerequisites | Reason | Direct milestone feeds |
 | ---------------------- | --------------------------- | -------------------------------------- | ------------- |
-| WP-01 WebAuthn pilot | None | WI-075 qualifies the runtime, feature and verifier; WI-112 qualifies the browser, authenticator and configured offer. Neither requires pilot enrollment. WI-110 then records the actual credential algorithm and verifies its sign-in assertion. | M-01 |
+| WP-01 WebAuthn pilot | None | WI-075 and WI-112 qualify the verifier, peer and realm profile without requiring pilot enrollment; WI-491 then supplies the server-owned policy for WI-110 to prove enrollment and sign-in. | M-01 |
 | WP-02 Parameter resolution | None | Use the CBOM and the accountable owner's evidence to resolve parameters before applying a target. | M-02, M-04, M-05, M-06, M-07, M-08 |
 | WP-03 Gate qualification | WP-01, WP-02 | Carry the pilot offer into WI-074 and use resolved parameters to qualify applicable profile, provider and peer gates. | M-02, M-03, M-04, M-05, M-06, M-07, M-08 |
 | WP-04 Transport, certificates and FIPS | WP-02, WP-03 | Use resolved settings and qualified provider and peer combinations for separate trust hops and for promoting runtime guard changes. | M-02, M-04, M-08 |
 | WP-05 JOSE and tokens | WP-02, WP-03, WP-08 | Separate realm signing from client and partner verification, and qualify support and complete messages before changing issuance or acceptance. | M-02, M-03, M-04, M-05, M-06, M-08 |
 | WP-06 SAML and directories | WP-02, WP-03, WP-08, WP-09 | Use resolved parameters for early SAML hardening and qualified profiles, releases and peers for later registration and enablement; require the WI-489 pin for new registrations, WI-175 key evidence for WI-174 signing descriptor promotion, and WI-290 compatibility evidence for WI-490 encryption metadata promotion. | M-02, M-03, M-04, M-06, M-08 |
-| WP-07 Credentials and wallets | WP-01, WP-02, WP-03 | Use the pilot browser offer and resolved credential parameters; qualify the format and its wallet or authenticator before enablement. | M-02, M-03, M-04, M-08 |
+| WP-07 Credentials and wallets | WP-01, WP-02, WP-03 | Use the pilot browser offer and resolved credential parameters, qualify the format and its wallet or authenticator before enablement, and reuse WI-491's policy in WI-017 for broader rollout and separately qualified FIPS profiles. | M-02, M-03, M-04, M-08 |
 | WP-08 Keys, parameters and shared policy | WP-02, WP-03 | Stage passive public keys after signer qualification, verify reader refresh or import, and retain authorized key reads during rotation. | M-02, M-03, M-04, M-05, M-07, M-08 |
 | WP-09 Fixtures and release | WP-03, WP-08 | Keep positive fixtures on the supported profile until the verifier is registered and qualified; preserve compatibility, refusal and applicable release consumer evidence. | M-03, M-04, M-05, M-06, M-07, M-08 |
 | WP-10 Retirement and closing evidence | WP-02 | WI-002 uses the runtime record-protection inventory from WI-469 to reconcile final evidence. | M-09 |
@@ -279,16 +282,16 @@ The lifecycle gates in [Implementation sequencing](#implementation-sequencing) s
 ## Implementation sequencing
 
 Assign an item to the first matching phase in this precedence: PH-6, PH-1, PH-2, PH-3, PH-5, PH-4.n; execute the phases in number order [data/5-backlog.csv:phase, family_ids, depends_on].
-Promote only a blocking prerequisite as its own earlier work item, as with the pilot-only IAM verifier WI-075 in WP-01 [data/5-backlog.csv:WI-075, WI-110, WI-112].
+Promote only a blocking prerequisite as its own earlier work item: WP-01 keeps IAM's verifier readiness in WI-075 and gives the pilot-only enrollment policy to WI-491, leaving the broader rollout in WI-017 [data/5-backlog.csv:WI-075, WI-491, WI-017].
 PH-2 takes the sample's other Band 1 and unresolved parameter items; PH-3 takes its remaining migration, while PH-5 reserves out-of-sample certificate, custody and external interoperability work [data/5-backlog.csv:phase, priority_band, family_ids].
 
 The wave order uses the descending sum of known risk scores over all PROD assets in each out-of-sample domain, with unknown scores reported, wholly unknown domains last and ties ordered by name [data/2-cbom.csv:domain, scope_tag, risk_score].
 
 | Domain | Known PROD risk sum | Unknown scores | Assignment |
 | --- | ---: | ---: | --- |
-| Protocols and identity | 11,357 | 26 | PH-4.1 |
+| Protocols and identity | 11,367 | 26 | PH-4.1 |
 | Server platform | 1,878 | 0 | PH-4.2 |
-| Identity integration | 528 | 0 | PH-4.3 |
+| Identity integration | 536 | 0 | PH-4.3 |
 | Cluster operations | 194 | 0 | PH-4.4 |
 | User interfaces | 638 | 4 | PH-1 to PH-3 sample; not ranked as an outside wave. |
 
@@ -296,14 +299,14 @@ The wave order uses the descending sum of known risk scores over all PROD assets
 
 | Phase | Entry gate | Milestone, exit gate and closing evidence |
 | --------------------- | ---------------------------------- | --------------------------------------------- |
-| PH-1 Proof slice | G1: WI-075 and WI-112 record readiness of the exact browser, authenticator, non-FIPS runtime, provider, feature and effective realm configuration without pilot enrollment. | M-01: WI-110 records the actual ML-DSA-65 credential selected at enrollment and its server-verified assertion (T-23), the permitted classical control (T-23) and refusal (T-24), plus capacity, parity and rollback evidence (AC-04, AC-05, AC-09, AC-10). |
+| PH-1 Proof slice | G1: WI-075 and WI-112 record readiness of the exact browser, authenticator, non-FIPS runtime, provider, feature and effective realm configuration without pilot enrollment. | M-01: After G1, WI-491 supplies the enrollment policy and WI-110 records the actual ML-DSA-65 credential and its server-verified assertion (T-23), the permitted classical control (T-23) and refusal (T-24), plus capacity, parity and rollback evidence (AC-04, AC-05, AC-09, AC-10). |
 | PH-2 Sample first pass | G2: Record proof-slice evidence. | M-02: Record Band 1 and unknown-parameter dispositions, with gated items and approved exceptions distinguished from changes that passed (AC-01, AC-03, AC-08). |
 | PH-3 Sample remainder | G3: Record first-pass dispositions. | M-03: Record sample parity, capacity and rollback evidence, and resolve or scope open gates (AC-04, AC-05, AC-09, AC-10). |
 | PH-4.1 Protocols and identity | G4.1: Record sample parity and rollback evidence. | M-04: Record protocol and credential treatments, complete-message evidence and prerequisites for PH-5 (AC-01, AC-03, AC-05, AC-08). |
 | PH-4.2 Server platform | G4.2: Record protocols and identity wave evidence. | M-05: Record runtime, persistence and cluster treatments, agreed compatibility and release prerequisites and rollback evidence (AC-01, AC-02, AC-08, AC-10). |
 | PH-4.3 Identity integration | G4.3: Record server platform wave evidence. | M-06: Record directory and broker treatments and partner gate evidence, separating each exchange direction (AC-03, AC-04, AC-08, AC-09). |
 | PH-4.4 Cluster operations | G4.4: Record identity integration wave evidence. | M-07: Record Operator treatments and certificate and Kubernetes prerequisites, even where no new path is charged (AC-03, AC-04, AC-10). |
-| PH-5 Cross-cutting | G5: Use wave evidence and verify family gates; execute the managed FIPS and Santuario version chains in the work dependency matrix. | M-08: Record profile, provider, certificate, custody, capacity and per-peer evidence; open gates are not passed (AC-04, AC-05, AC-08, AC-10). |
+| PH-5 Cross-cutting | G5: Use wave evidence, verify family gates and execute the managed FIPS and Santuario version chains in the work dependency matrix; WI-017 reuses the WI-491 policy after pilot proof and enforces the rollout's own provider and peer gates. | M-08: Record profile, provider, certificate, custody, capacity and per-peer evidence; open gates are not passed (AC-04, AC-05, AC-08, AC-10). |
 | PH-6 Completion | G6: Before retiring each classical default or key, require the replacement to pass with capacity, parity and rollback evidence at every affected boundary and confirm that no remaining consumer or object needs the old path. | M-09 / G7: Require T-48's pinned release census, search coverage and baseline, new-asset and omission reconciliation; review exception dispositions, component scores and retirement evidence, and withhold release acceptance if any criterion is unmet, including AC-04 and AC-05 (AC-01 to AC-10). |
 
 Apply the first-evidence gates and environments in [Master test strategy](#master-test-strategy) in addition to the phase evidence above.
@@ -328,6 +331,7 @@ The links carry work evidence across phases without changing their sequential or
 | Prerequisite phase | Consuming phase | Direct work-item pairs |
 | ------------------ | --------------- | ---------------------------------------------------------------------------------- |
 | PH-1 | PH-2 | WI-112 to WI-071 and WI-074. |
+| PH-1 | PH-5 | WI-491 to WI-017. |
 | PH-2 | PH-3 | WI-137 to WI-285; WI-453 to WI-157 and WI-159; WI-454 to WI-116 and WI-118. |
 | PH-4.1 | PH-4.2 | WI-253 to WI-413; WI-459 to WI-203. |
 | PH-4.1 | PH-4.3 | WI-486 to WI-488. |
@@ -352,7 +356,7 @@ A file charged once is the unit of extrapolation, not a productivity benchmark.
 | Codebase and data estate | See [Defined scope of delivery](#defined-scope-of-delivery) for the measured estate and the delivery boundaries. |
 | Benchmark | Use a separate authorized record for each approach with comparable cryptography replacement, languages and file unit; apply only the parallelism shown by the record [data/5-schedule-basis.csv:SB-001 to SB-010]. |
 | Target technical stack | The server compiles for Java 21 [pom.xml:L33-L41]; the server and Operator image recipes select OpenJDK 25 headless without pinning a patch or establishing what a deployment runs [quarkus/container/Dockerfile:L19-L28] [operator/Dockerfile:L1-L9]; the Admin and Account Consoles use TypeScript/TSX and the pnpm workspace build [js/package.json:L5-L17] [js/apps/admin-ui/src/main.tsx:file] [js/apps/account-ui/src/main.tsx:file]; the FIPS guide records testing on OpenJDK 25 but recommends OpenJDK 21 for FIPS 140-2 compliance, including custom FIPS images, because the underlying module is not officially validated on OpenJDK 25 [docs/guides/server/fips.adoc:L12-L15]; qualify each approved runtime/provider combination before changing a pin (RSK-04); proposed changes cover Java and Quarkus provider, registry and policy layers, console browser scripts, and protocol and custody boundaries [3-target-design.md:Target-state architecture]. |
-| Codebase scope boundary | P1: 1, P2: 8, P3: 42, P4: 150; total: 201 proposed charged files shared by both approaches [data/5-schedule-basis.csv:SB-011 to SB-015]. |
+| Codebase scope boundary | P1: 2, P2: 8, P3: 42, P4: 149; total: 201 proposed charged files shared by both approaches [data/5-schedule-basis.csv:SB-011 to SB-015]. |
 | Throughput and velocity basis | For both approaches, person-hours per affected file: to be verified; one-stream elapsed time per affected file: to be verified; demonstrated parallel streams: to be verified; productive hours per person per elapsed hour: to be verified; effort split by role: to be verified [data/5-schedule-basis.csv:SB-001 to SB-010]. |
 
 Phase person-hours are the per-file effort multiplied by that phase's charged files.
@@ -382,7 +386,7 @@ The values are the elapsed, staffing and effort rows in [data/5-schedule-basis.c
 
 | Phase | Timeline with staffing | Person-hours | Engineering deliverable |
 | ---------------------- | --------------------------- | -------------- | ------------------------------------- |
-| P1 Proof slice | Elapsed: to be verified; staffing: to be verified | to be verified | PH-1 through M-01: pilot enrollment, assertion and refusal evidence. |
+| P1 Proof slice | Elapsed: to be verified; staffing: to be verified | to be verified | PH-1 through M-01: server enrollment policy and pilot enrollment, assertion and refusal evidence. |
 | P2 Representative component | Elapsed: to be verified; staffing: to be verified | to be verified | PH-2 and PH-3 through M-03: console policy, capacity, parity and rollback. |
 | P3 Domain waves | Elapsed: to be verified; staffing: to be verified | to be verified | PH-4.1 to PH-4.4 through M-07: component treatments and partner gates. |
 | P4 Cross-cutting and completion | Elapsed: to be verified; staffing: to be verified | to be verified | PH-5 and PH-6 through M-09: joint migration, defaults and final reconciliation. |
@@ -402,7 +406,7 @@ The values are the elapsed, staffing and effort rows in [data/5-schedule-basis.c
 
 | Phase | Timeline with staffing | Person-hours | Execution and verification |
 | ---------------------- | --------------------------- | -------------- | ------------------------------------- |
-| P1 Proof slice | Elapsed: to be verified; staffing: to be verified | to be verified | PH-1 through M-01: isolate the WebAuthn policy change and verify the pilot contract. |
+| P1 Proof slice | Elapsed: to be verified; staffing: to be verified | to be verified | PH-1 through M-01: implement the pilot-only server enrollment policy, then verify the browser and server contract. |
 | P2 Representative component | Elapsed: to be verified; staffing: to be verified | to be verified | PH-2 and PH-3 through M-03: apply dispositions and verify console parity and rollback. |
 | P3 Domain waves | Elapsed: to be verified; staffing: to be verified | to be verified | PH-4.1 to PH-4.4 through M-07: migrate domain work and capture prerequisites. |
 | P4 Cross-cutting and completion | Elapsed: to be verified; staffing: to be verified | to be verified | PH-5 and PH-6 through M-09: verify trust and peer gates, retire defaults and reconcile. |
@@ -432,14 +436,14 @@ Dashed sequence spans denote phases that are conditional on a gate, not missing 
 
 | ID | Step | Workstream | With Blitzy | Without Blitzy | Exit criterion |
 | --------- | ------: | ------------------- | -------------- | -------------- | ------------------------------------- |
-| M-01 | 1 | Proof slice | to be verified | to be verified | PH-1: After G1 readiness, require WI-110's T-23 record of actual ML-DSA-65 enrollment and a server-verified assertion from that credential on the approved non-FIPS profile, plus the permitted classical control in the separate compatibility realm; require T-24 strict refusal, T-16 performance, T-38 form fit, T-47 parity and T-32 rollback with continued sign-in or approved, tested recovery for pre-cutover and pilot credentials. |
+| M-01 | 1 | Proof slice | to be verified | to be verified | PH-1: After WI-491 supplies the pilot policy, require WI-110's T-23 record of actual ML-DSA-65 enrollment and a server-verified assertion from that credential on the approved non-FIPS profile, plus the permitted classical control in the separate compatibility realm; require T-24 strict refusal, T-16 performance, T-38 form fit, T-47 parity and T-32 rollback with continued sign-in or approved, tested recovery for pre-cutover and pilot credentials. |
 | M-02 | 2 | Sample first pass | to be verified | to be verified | Record first-pass dispositions and remaining scoped gates. |
 | M-03 | 3 | Sample remainder | to be verified | to be verified | PH-3: Close the first project with sample parity (T-47), complete-message capacity and rollback (T-32); record a pass or an approved scoped exception for each applicable profile, rotation and partner gate, and keep pending gates open. |
 | M-04 | 4 | Protocols and identity | to be verified | to be verified | PH-4.1: Record protocol and credential treatments and prerequisites for PH-5; record complete encoded message sizes, effective limits and fit at applicable boundaries, with approved scoped exceptions and pending work separate from passes. |
 | M-05 | 5 | Server platform | to be verified | to be verified | PH-4.2: Record runtime, persistence and cluster treatments, agreed compatibility, release prerequisites and rollback evidence; record approved scoped exceptions and pending work separately from passes. |
 | M-06 | 6 | Identity integration | to be verified | to be verified | Record work dispositions and directory and broker peer prerequisites. |
 | M-07 | 7 | Cluster operations | to be verified | to be verified | Record work dispositions and Operator prerequisites. |
-| M-08 | 8 | Cross-cutting | to be verified | to be verified | Record profile, provider, certificate, custody, capacity and per-peer outcomes without passing open gates. |
+| M-08 | 8 | Cross-cutting | to be verified | to be verified | Record profile, provider, certificate, custody, capacity and per-peer outcomes without passing open gates; qualify each FIPS WebAuthn rollout profile separately from the non-FIPS pilot. |
 | M-09 | 9 | Completion | to be verified | to be verified | PH-6/G7: Use T-48 to reconcile the pinned release census, search coverage, class evidence and baseline and new asset dispositions to the closing CBOM and exception register, with no unexplained omissions; review agility and retirement evidence and close or renew exceptions, keeping only active approved scopes; withhold release if any criterion is unmet, including a missing AC-04 counterparty pass or a failed or unknown AC-05 limit, neither of which an exception can satisfy. |
 
 ### Milestone finish comparison
@@ -463,7 +467,7 @@ The symbol `*` marks a conditional row in the chart and tables.
 | Milestone and scope | Charged files | Without Blitzy | With Blitzy |
 | -------------------------------- | -------------: | --------------- | --------------- |
 | M-01\* / User interfaces | 1 | to be verified | to be verified |
-| M-01\* / Protocols and identity | 0 | to be verified | to be verified |
+| M-01\* / Protocols and identity | 1 | to be verified | to be verified |
 | M-02\* / User interfaces | 7 | to be verified | to be verified |
 | M-03\* / User interfaces | 1 | to be verified | to be verified |
 | M-04\* / Protocols and identity | 34 | to be verified | to be verified |
@@ -472,7 +476,7 @@ The symbol `*` marks a conditional row in the chart and tables.
 | M-07\* / Cluster operations | 0 | to be verified | to be verified |
 | M-08\* / Cluster operations | 3 | to be verified | to be verified |
 | M-08\* / Identity integration | 10 | to be verified | to be verified |
-| M-08\* / Protocols and identity | 113 | to be verified | to be verified |
+| M-08\* / Protocols and identity | 112 | to be verified | to be verified |
 | M-08\* / Server platform | 24 | to be verified | to be verified |
 | M-09 / Cluster operations | 0 | to be verified | to be verified |
 | M-09 / Identity integration | 0 | to be verified | to be verified |
@@ -519,15 +523,15 @@ Net compression is one minus the value with Blitzy divided by the value without,
 
 ## First project scope
 
-The proposed first project covers P1 and P2, nine distinct charged files, and closes at M-03; it does not include any domain wave [data/5-schedule-basis.csv:SB-169].
+The proposed first project covers P1 and P2, ten distinct charged files, and closes at M-03; it does not include any domain wave [data/5-schedule-basis.csv:SB-169].
 Limit the pilot to the selected browser, authenticator and verifier, then extend the console work only after its applicable profile, compatibility and rollback gates are verified.
 
 ::: {style="border: 1pt solid #173b5c; padding: 6pt 8pt; break-inside: avoid;"}
 
 | Proposed step | Work and evidence |
 | ------------------- | --------------------------------------------------------------------------------- |
-| **Analyze** | Join FAM-13 and the console CBOM to the user-visible offer, browser boundary and stored credential. Close WI-075 and WI-112 on readiness before exercising WI-110. |
-| **Build** | In WI-110, run strict enrollment and sign-in with the qualified peer in the strict pilot realm. Test permitted classical enrollment in a separately configured and approved compatibility realm, not as a retry after refusal. |
+| **Analyze** | Join FAM-13 and the console CBOM to the user-visible offer, browser boundary and stored credential, and close G1 readiness in WI-075 and WI-112 without enrolling a pilot credential. |
+| **Build** | Have WI-491 enforce the server-owned enrollment policy for the approved non-FIPS pilot before WI-110 proves strict enrollment and sign-in and tests permitted classical enrollment in a separately approved compatibility realm, not as a retry after refusal. |
 | **Close parity** | At M-01, record T-23 success and classical control, T-24 refusal, capacity and T-32 rollback evidence for pre-cutover and pilot passkeys. At M-03, record parity and dispositions for the full representative component, with the same continuity check or approved, tested recovery for any expanded WebAuthn profile. |
 
 :::
@@ -537,15 +541,15 @@ Limit the pilot to the selected browser, authenticator and verifier, then extend
 | Block | Responsibility | Dependencies |
 | ---------------------- | ----------------------------------------- | ------------------------------------- |
 | Console registration and sign-in pages | Forward the server-approved COSE offer unchanged, display refusal without retrying with another offer, and request an assertion for sign-in. | EXT-02, EXT-160, browser WebAuthn API, realm policy, T-23 and T-24. |
-| Realm WebAuthn policy | Resolve one server-owned effective policy from the requested realm before the browser call. Use separately configured strict and compatibility realms for the pilot. | DE-03, DE-10, provider capability and the realm's approved list. |
-| Pilot IAM verifier | Verify EXT-22 against the policy used for the browser offer before storing the credential, then verify EXT-58 against the enrolled credential's algorithm. | WI-075 readiness and WI-110 proof; `com.webauthn4j:webauthn4j-core` 0.32.0.RELEASE; T-23 with the feature and qualified non-FIPS provider enabled, paired with T-24 [data/2-dependency-crypto.csv:DEP-045, DEP-046] [docs/guides/server-admin/partials/authentication/webauthn.adoc:L137-L144]. |
+| Realm WebAuthn policy | WI-491 supplies one effective enrollment policy for the approved non-FIPS pilot, binds its offer to the registration challenge and applies it before storing a credential at EXT-22. | WI-075 and WI-112 readiness; DE-03, DE-10, provider capability and the realm's approved list. |
+| Pilot IAM verifier | Authorize EXT-22 under the WI-491 enrollment policy; verify EXT-58 against the enrolled credential's algorithm without changing existing sign-in or counter verification. | WI-491 enrollment policy and WI-110 proof; `com.webauthn4j:webauthn4j-core` 0.32.0.RELEASE; T-23 with the feature and qualified non-FIPS provider enabled, paired with T-24 [data/2-dependency-crypto.csv:DEP-045, DEP-046] [docs/guides/server-admin/partials/authentication/webauthn.adoc:L137-L144]. |
 | Verification and rollback | Capture encoded form fit and positive and negative parity. In T-32, record fresh verified assertions with both authorized credential generations or demonstrate approved recovery under ADR-03 for any affected users. | FR-16, T-23, T-24, T-32, T-38 and T-47. |
 
 ### Provided and required interface contracts
 
 | Interface | Contract | Provided by | Required by |
 | ---------------------- | -------------------------------------------- | ----------------- | ----------------- |
-| Algorithm offer | Bind the server-selected realm profile and its effective algorithm list to the registration attempt before calling the browser. The strict list contains only supported ML-DSA-65; if no approved algorithm remains, refuse without a browser call. | Realm policy and registration template | Console registration flow and pilot IAM verifier |
+| Algorithm offer | Bind the server-selected realm profile and its effective algorithm list to the registration challenge before calling the browser, offering only supported ML-DSA-65 on the strict path and refusing without a browser call if it is unavailable. | WI-491 server enrollment policy through the registration template | WI-110 console registration flow; WI-491 server enrollment verifier |
 | EXT-02 browser credential API | Use only the approved COSE offer and return the registration result or a clear refusal, with no retry against a compatibility offer [data/3-external-interfaces.csv:EXT-02]. | Qualified browser | Console registration pages |
 | EXT-22 authenticator registration | Verify the returned credential against the same effective policy that supplied the browser offer. Reject disallowed algorithms before storing a credential, even if a browser returns a result [data/3-external-interfaces.csv:EXT-22]. | Qualified authenticator through the browser | Pilot IAM verifier |
 | EXT-160 browser assertion request | Request an assertion for an enrolled credential using interactive sign-in or conditional mediation when enabled and available [data/3-external-interfaces.csv:EXT-160]. | Qualified browser | Console sign-in page |
@@ -560,7 +564,7 @@ Apply each authorized role share to the sum of P1 and P2 person-hours, then divi
 | ------------------------- | --------------- | --------------- | --------------------------------------------- |
 | Security architecture | to be verified | to be verified | Own algorithm policy, capability gates and exception decisions. |
 | Console engineering | to be verified | to be verified | Own registration, sign-in and user-visible parity. |
-| IAM and provider engineering | to be verified | to be verified | Qualify the pilot verifier, provider and configuration contracts. |
+| IAM and provider engineering | to be verified | to be verified | Qualify the pilot verifier and provider, and implement the pilot's server enrollment policy. |
 | Verification engineering | to be verified | to be verified | Collect interoperability, capacity, refusal, parity and rollback evidence. |
 | Verification pod total | to be verified | to be verified | Close first-project evidence through M-03. |
 
@@ -937,7 +941,7 @@ Use the sign-off populations and thresholds below [4-requirements-and-acceptance
 | AC-06 | In T-48, score final PROD selection points (roles `use`, `default` and `permitted`) by accountable component and compare each reached score with its target. Exclude only points covered by an active approved exception and list each asset and exception ID beside the score. Use the lowest evidenced level of the remaining points as the basis for the score; no unexcepted level may be unknown. Award level 5 only when every remaining point is at least level 4 and there is passing negotiation and rotation evidence keyed to each applicable hybrid point, not just a shared result or overlapping keys [data/3-gap-analysis.csv:agility_target] [data/4-tests.csv:T-48]. |
 | AC-07 | Across all PROD selection points, require zero at agility level 1 without an approved, active recorded exception, including single-choice operations such as internal-token signing, which currently uses fixed `HS512` [services/src/main/java/org/keycloak/jose/jws/DefaultTokenManager.java:L205-L223] [server-spi-private/src/main/java/org/keycloak/models/Constants.java:L73-L74]; reconcile with T-48 [data/4-tests.csv:T-48]. |
 | AC-08 | Derive eligible component and family pairs from final CBOM selection points and applicable policy permitting at least two authorized alternatives. Reconcile each derived pair to a passed T-02 parameter and joined operation test on the same artifacts with only the setting changed, or to an evidenced inapplicability decision. Explicitly credit any shared evidence by pair, including RUN/FAM-33 alongside RUN/FAM-01 when both qualify; pending and exception-only outcomes are not passes [data/2-business-rules.csv:BR-F-07] [data/4-tests.csv:T-02]. |
-| AC-09 | Require zero unlisted differences across every row of [data/4-parity.csv:parity_id, test_ids], reconciling T-47 and each row's joined results. Include FAM-76 replay continuity across nodes and rollback with unchanged wire proof, FAM-263 signature and grant outcomes on both outbound exchanges, and independent retained RSA-OAEP digest and MGF outcomes per method and direction without weakening required encryption [data/4-tests.csv:T-20, T-32, T-47, T-51, T-55]. |
+| AC-09 | Require zero unlisted differences across every row of [data/4-parity.csv:parity_id, test_ids], reconciling T-47 and each row's joined results. Include single-use enforcement across nodes through FAM-76 cutover and rollback with unchanged signed wire proof [data/4-parity.csv:PM-72]; separate upstream signature verification and grant completion for the FAM-263 outbound broker authorization-code (EXT-48) and refresh-token (EXT-123) grants [data/4-parity.csv:PM-73]; and independent retained RSA-OAEP digest and MGF outcomes per method and direction without weakening required encryption [data/4-tests.csv:T-20, T-32, T-47, T-51, T-55]. |
 | AC-10 | One passed T-32 rollback for each design element changing a wire format or stored key, with separate continuity outcomes for the applicable no-key-ID readers specified above. |
 
 ## Risk register

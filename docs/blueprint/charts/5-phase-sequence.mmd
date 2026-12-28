@@ -14,7 +14,7 @@ flowchart TD
     accTitle: Proposed migration phases and gates
     accDescr: Solid arrows show program order. Dotted arrows show direct work dependencies that skip phases. Labels count direct work-item pairs. Exception review is a sign-off gate, not migration work.
 
-    P1["PH-1 Proof slice<br/>G1: Qualify peer, verifier and realm profile readiness<br/>WI-075 and WI-112 before WI-110"]
+    P1["PH-1 Proof slice<br/>G1: Qualify peer, verifier and realm profile readiness<br/>WI-075 and WI-112 before WI-491, then WI-110"]
     P2["PH-2 Sample first pass<br/>G2: Record proof-slice evidence"]
     P3["PH-3 Sample remainder<br/>G3: Record first-pass dispositions"]
     P41["PH-4.1 Protocols and identity<br/>G4.1: Record sample parity and rollback evidence"]
@@ -34,6 +34,7 @@ flowchart TD
     P44 -->|3 pairs| P5
     P5 --> P6
     P6 --> Review
+    P1 -. 1 pair .-> P5
     P41 -. 1 pair .-> P43
     P41 -. 39 pairs .-> P5
     P42 -. 9 pairs .-> P5

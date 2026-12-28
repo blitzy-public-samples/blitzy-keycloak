@@ -34,22 +34,22 @@ flowchart TB
     subgraph SignIn["Sign-in credentials"]
         direction TB
         password["Passwords<br/>CX06 CB-IAM-4114<br/>Argon2 provider default<br/>outside FIPS mode"]:::known
-        otp["One-time passwords<br/>CX07 CB-IAM-4476<br/>HMAC-SHA1 by default"]:::known
-        passkey["Passkeys<br/>CX08 CB-IAM-4478<br/>Default policy includes ES256"]:::known
+        otp["One-time passwords<br/>CX07 CB-IAM-5257<br/>HMAC-SHA1 by default"]:::known
+        passkey["Passkeys<br/>CX08 CB-IAM-5259<br/>Default policy includes ES256"]:::known
     end
 
     subgraph Messages["Issued tokens and messages"]
         direction TB
-        tokens["Realm tokens<br/>CX04 CB-IAM-4605<br/>RS256 by default"]:::known
-        saml["SAML messages<br/>CX05 CB-IAM-4814<br/>RSA-SHA256 by default"]:::known
-        wallet["Wallet credentials<br/>CX09 CB-IAM-4447<br/>SHA-256 disclosures"]:::known
-        events["Security events<br/>CX10 CB-IAM-5150<br/>RS256 by default"]:::known
+        tokens["Realm tokens<br/>CX04 CB-IAM-5386<br/>RS256 by default"]:::known
+        saml["SAML messages<br/>CX05 CB-IAM-5595<br/>RSA-SHA256 by default"]:::known
+        wallet["Wallet credentials<br/>CX09 CB-IAM-5228<br/>SHA-256 disclosures"]:::known
+        events["Security events<br/>CX10 CB-IAM-5931<br/>RS256 by default"]:::known
     end
 
     subgraph Custody["Realm keys held by Keycloak"]
         direction TB
-        rsaKeys["Private keys<br/>CX11 CB-IAM-4620<br/>RSA 2048 by default"]:::known
-        aesKeys["Secret keys<br/>CX12 CB-IAM-4654<br/>AES-256 generated"]:::known
+        rsaKeys["Private keys<br/>CX11 CB-IAM-5401<br/>RSA 2048 by default"]:::known
+        aesKeys["Secret keys<br/>CX12 CB-IAM-5435<br/>AES-256 generated"]:::known
     end
 
     clients["Cluster and<br/>outbound clients"]:::open
@@ -78,9 +78,9 @@ flowchart TB
     Custody -.->|"CX13 JDBC storage<br/>CB-RUN-0360"| database
     clients -.->|"CX14 TLS<br/>CB-PER-0099"| cluster
     clients -.->|"CX15 TLS<br/>CB-PER-0102"| cache
-    clients -.->|"CX16 StartTLS<br/>CB-IDA-0091"| directory
-    clients -.->|"CX17 HTTPS<br/>CB-IAM-4503"| partners
-    clients -.->|"CX18 SMTP TLS<br/>CB-IAM-4598"| mail
+    clients -.->|"CX16 StartTLS<br/>CB-IDA-0140"| directory
+    clients -.->|"CX17 HTTPS<br/>CB-IAM-5284"| partners
+    clients -.->|"CX18 SMTP TLS<br/>CB-IAM-5379"| mail
     cluster ~~~ tests
     cache ~~~ release
     directory ~~~ vendored

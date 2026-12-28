@@ -132,21 +132,21 @@ Encryption at rest inside the database is not established by a JDBC setting [doc
 | CX01 | CB-RUN-0322 | Main HTTPS listener protocols; negotiated key exchange unknown | [quarkus/config-api/src/main/java/org/keycloak/config/HttpOptions.java:L68] |
 | CX02 | CB-RUN-0329 | Management HTTPS protocols inherit the main listener's list unless overridden; both options default to TLS 1.3 and 1.2. Cipher suites are configured separately; neither setting establishes the negotiated key-exchange group. | [quarkus/config-api/src/main/java/org/keycloak/config/ManagementOptions.java:L90-L99] [quarkus/config-api/src/main/java/org/keycloak/config/HttpOptions.java:L68-L74] |
 | CX03 | CB-OPR-0195 | Operator client TLS context for the server connection; group unknown | [operator/src/main/java/org/keycloak/operator/controllers/KeycloakClientBaseController.java:L372] |
-| CX04 | CB-IAM-4605 | RS256 fallback for realm token signatures | [services/src/main/java/org/keycloak/jose/jws/DefaultTokenManager.java:L240-L241] [server-spi-private/src/main/java/org/keycloak/models/Constants.java:L73] |
-| CX05 | CB-IAM-4814 | RSA with SHA-256 as the SAML client signature default | [services/src/main/java/org/keycloak/protocol/saml/SamlClient.java:L64] |
+| CX04 | CB-IAM-5386 | RS256 fallback for realm token signatures | [services/src/main/java/org/keycloak/jose/jws/DefaultTokenManager.java:L240-L241] [server-spi-private/src/main/java/org/keycloak/models/Constants.java:L73] |
+| CX05 | CB-IAM-5595 | RSA with SHA-256 as the SAML client signature default | [services/src/main/java/org/keycloak/protocol/saml/SamlClient.java:L64] |
 | CX06 | CB-IAM-4114 | Argon2 is the default password-hash provider outside FIPS mode. | [crypto/default/src/main/java/org/keycloak/crypto/hash/Argon2PasswordHashProviderFactory.java:L150-L157] [docs/guides/server-admin/partials/authentication/password-policies.adoc:L36-L46] |
-| CX07 | CB-IAM-4476 | HMAC-SHA1 for default one-time password policy | [server-spi/src/main/java/org/keycloak/models/OTPPolicy.java:L75] |
-| CX08 | CB-IAM-4478 | ES256 in the default WebAuthn policy | [server-spi/src/main/java/org/keycloak/models/WebAuthnPolicy.java:L57] |
-| CX09 | CB-IAM-4447 | SHA-256 default for SD-JWT disclosures | [server-spi-private/src/main/java/org/keycloak/models/oid4vci/CredentialScopeModel.java:L48, L283-L285] [services/src/main/java/org/keycloak/protocol/oid4vc/issuance/credentialbuilder/SdJwtCredentialBuilder.java:L113-L125] |
-| CX10 | CB-IAM-5150 | Built-in RS256 fallback for security event token signatures | [ssf/transmitter/src/main/java/org/keycloak/ssf/transmitter/event/SsfSignatureAlgorithms.java:L38, L48-L64] |
-| CX11 | CB-IAM-4620 | Built-in 2048-bit factory default for generated RSA realm keys, unless overridden | [services/src/main/java/org/keycloak/keys/AbstractGeneratedRsaKeyProviderFactory.java:L43-L63, L94-L102] |
-| CX12 | CB-IAM-4654 | Configurable generated realm AES key size, default 256 bits | [services/src/main/java/org/keycloak/keys/GeneratedAesKeyProviderFactory.java:L47-L52, L107-L109] |
+| CX07 | CB-IAM-5257 | HMAC-SHA1 for default one-time password policy | [server-spi/src/main/java/org/keycloak/models/OTPPolicy.java:L75] |
+| CX08 | CB-IAM-5259 | ES256 in the default WebAuthn policy | [server-spi/src/main/java/org/keycloak/models/WebAuthnPolicy.java:L57] |
+| CX09 | CB-IAM-5228 | SHA-256 default for SD-JWT disclosures | [server-spi-private/src/main/java/org/keycloak/models/oid4vci/CredentialScopeModel.java:L48, L283-L285] [services/src/main/java/org/keycloak/protocol/oid4vc/issuance/credentialbuilder/SdJwtCredentialBuilder.java:L113-L125] |
+| CX10 | CB-IAM-5931 | Built-in RS256 fallback for security event token signatures | [ssf/transmitter/src/main/java/org/keycloak/ssf/transmitter/event/SsfSignatureAlgorithms.java:L38, L48-L64] |
+| CX11 | CB-IAM-5401 | Built-in 2048-bit factory default for generated RSA realm keys, unless overridden | [services/src/main/java/org/keycloak/keys/AbstractGeneratedRsaKeyProviderFactory.java:L43-L63, L94-L102] |
+| CX12 | CB-IAM-5435 | Configurable generated realm AES key size, default 256 bits | [services/src/main/java/org/keycloak/keys/GeneratedAesKeyProviderFactory.java:L47-L52, L107-L109] |
 | CX13 | CB-RUN-0360 | JDBC TLS mapping for the separate database storage path; negotiated group unknown | [quarkus/runtime/src/main/java/org/keycloak/quarkus/runtime/configuration/mappers/DatabasePropertyMappers.java:L709] [docs/guides/server/db.adoc:L693-L698] |
 | CX14 | CB-PER-0099 | Cluster peer TLS; negotiated group unknown | [model/infinispan/src/main/java/org/keycloak/spi/infinispan/impl/embedded/JGroupsConfigurator.java:L223] |
 | CX15 | CB-PER-0102 | External cache TLS; negotiated group unknown | [model/infinispan/src/main/java/org/keycloak/spi/infinispan/impl/remote/DefaultCacheRemoteConfigProviderFactory.java:L237] |
-| CX16 | CB-IDA-0091 | LDAP StartTLS support; negotiated group unknown | [federation/ldap/src/main/java/org/keycloak/storage/ldap/idm/store/ldap/LDAPContextManager.java:L159] |
-| CX17 | CB-IAM-4503 | Trust configuration for default outbound HTTPS; peer certificate algorithm unknown | [services/src/main/java/org/keycloak/connections/httpclient/DefaultHttpClientFactory.java:L245] |
-| CX18 | CB-IAM-4598 | SMTP TLS socket factory configuration; peer certificate algorithm unknown | [services/src/main/java/org/keycloak/email/DefaultEmailSenderProvider.java:L348-L353] |
+| CX16 | CB-IDA-0140 | LDAP StartTLS support; negotiated group unknown | [federation/ldap/src/main/java/org/keycloak/storage/ldap/idm/store/ldap/LDAPContextManager.java:L159] |
+| CX17 | CB-IAM-5284 | Trust configuration for default outbound HTTPS; peer certificate algorithm unknown | [services/src/main/java/org/keycloak/connections/httpclient/DefaultHttpClientFactory.java:L245] |
+| CX18 | CB-IAM-5379 | SMTP TLS socket factory configuration; peer certificate algorithm unknown | [services/src/main/java/org/keycloak/email/DefaultEmailSenderProvider.java:L348-L353] |
 | CX19 | CB-TSA-3750 | Test certificate authority key fixture, not custody of deployed credentials; the CBOM records RSA from the file label and leaves the key size unknown. | [testsuite/integration-arquillian/servers/auth-server/common/pki/root/ca/private/ca.key.pem:L1] [data/2-cbom.csv:CB-TSA-3750] |
 | CX20 | CB-GOV-0065 | GPG release signing; key algorithm unknown | [pom.xml:L1889] |
 | CX21 | CB-TSA-3689 | Original JKS keystore used to derive PKCS12 and BCFKS test stores; contents and cryptographic parameters unknown. The fixture PKI manifest separately documents PKCS12 client-store creation, not the contents of this JKS. | [testsuite/integration-arquillian/servers/auth-server/common/keystore/keycloak.jks:file] [testsuite/integration-arquillian/servers/auth-server/common/fips/README-keystores-format-conversion.md:L16-L18] [testsuite/integration-arquillian/servers/auth-server/common/pki/README.md:L9-L13, L42] |
@@ -190,8 +190,8 @@ Resize classifications use proposed policy, including AES-256 for encryption and
 | Q-RESIZE | 81 | 147 | 3 | 0 | 231 |
 | PQC-PRESENT | 31 | 42 | 0 | 0 | 73 |
 | Q-SAFE | 160 | 264 | 1 | 1 | 426 |
-| UNKNOWN | 746 | 906 | 16 | 96 | 1,764 |
-| **Total** | **1,298** | **2,297** | **38** | **106** | **3,739** |
+| UNKNOWN | 748 | 906 | 16 | 96 | 1,766 |
+| **Total** | **1,300** | **2,297** | **38** | **106** | **3,741** |
 
 The measured totals describe source assets, not active keys, deployments or counterparties [data/2-cbom.csv:asset rows].
 A class of `UNKNOWN` can still have a risk score when the operation and exposure anchor are known.
@@ -203,11 +203,11 @@ The chart leaves zero cells blank; a populated `UNKNOWN` cell counts assets whos
 | Domain | Band 1 | Band 2 | Band 3 | UNKNOWN | PROD total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Cluster operations | 6 | 7 | 3 | 0 | 16 |
-| Identity integration | 16 | 19 | 6 | 0 | 41 |
-| Protocols and identity | 240 | 634 | 143 | 26 | 1,043 |
+| Identity integration | 16 | 20 | 6 | 0 | 42 |
+| Protocols and identity | 240 | 635 | 143 | 26 | 1,044 |
 | Server platform | 57 | 78 | 8 | 0 | 143 |
 | User interfaces | 13 | 34 | 4 | 4 | 55 |
-| **Total** | **332** | **772** | **164** | **30** | **1,298** |
+| **Total** | **332** | **774** | **164** | **30** | **1,300** |
 
 The CBOM measures 186 families across all scopes and 131 with production assets; a family can span components [data/2-cbom.csv:family_id, scope_tag, accountable_component].
 The table shows the risk distribution by accountable component and leading families by measured Band 1 asset count, not deployment risk.
@@ -216,8 +216,8 @@ The [replacement map](data/3-replacement-map.csv) provides the proposed treatmen
 | Domain and accountable component | PROD families | Band 1 | Band 2 | Band 3 | UNKNOWN | Leading Band 1 families (assets) |
 | ------------------------- | -----------: | -------: | -------: | -------: | -----------: | -------------------------------- |
 | Cluster operations: Kubernetes Operator (OPR) | 6 | 6 | 7 | 3 | 0 | FAM-02 TLS certificates, including mutual TLS (4) |
-| Identity integration: External identity adapters (IDA) | 19 | 16 | 19 | 6 | 0 | FAM-01 TLS key exchange (4) |
-| Protocols and identity: Realm IAM services (IAM) | 111 | 240 | 634 | 143 | 26 | FAM-04 Realm token signatures (48), FAM-25 Verification of authority signatures on certificates, CRLs and OCSP responses (32) |
+| Identity integration: External identity adapters (IDA) | 19 | 16 | 20 | 6 | 0 | FAM-01 TLS key exchange (4) |
+| Protocols and identity: Realm IAM services (IAM) | 111 | 240 | 635 | 143 | 26 | FAM-04 Realm token signatures (48), FAM-25 Verification of authority signatures on certificates, CRLs and OCSP responses (32) |
 | Server platform: Quarkus runtime (RUN) | 8 | 54 | 30 | 3 | 0 | FAM-02 TLS certificates, including mutual TLS (23), FAM-01 TLS key exchange (14) |
 | Server platform: Persistence and cluster coordination (PER) | 18 | 3 | 48 | 5 | 0 | FAM-03 Cluster certificates (1), FAM-174 Generate resource tags for database migrations (1), FAM-260 SCRAM-SHA-512 authentication for external Infinispan Hot Rod (1) |
 | User interfaces: Admin and Account Consoles (CON) | 17 | 13 | 34 | 4 | 4 | FAM-01 TLS key exchange (3), FAM-13 WebAuthn signatures (3) |
@@ -239,7 +239,7 @@ Classical compatibility is an explicit policy in the source, not evidence of a p
 
 ### Dependency evidence
 
-The [dependency crypto report](data/2-dependency-crypto.csv) measures 3,930 dependency records and 439 dependency-to-asset pairs.
+The [dependency crypto report](data/2-dependency-crypto.csv) measures 3,930 dependency records and 441 dependency-to-asset pairs.
 It keeps direct, transitive, managed, plugin and deployment-supplied edges separate and distinguishes what a package supplies, what Keycloak uses, and what the publisher establishes for that version.
 An unresolved version does not inherit the capability of a newer release; a resolved library does not establish provider selection, protocol support or readiness of any peer.
 A pair names a call or configuration that uses the library on that consuming edge, not a copy of the JAR, an unrelated classpath entry or a version declaration [data/2-dependency-crypto.csv:DEP-037, DEP-039, DEP-041].
@@ -302,7 +302,7 @@ Admin and Account Consoles is the representative sample; see [Defined scope of d
 The proposed proof slice uses EXT-02 and EXT-22 for ML-DSA-65 creation and registration, then EXT-160 and EXT-58 for assertion and verified sign-in with the same compatible browser and authenticator, governed by BR-F-16 [data/3-external-interfaces.csv:EXT-02, EXT-22, EXT-160, EXT-58].
 The traced asset is **CB-CON-0215**: if the browser receives an empty algorithm list, this path supplies ES256, which the CBOM classifies `Q-VULN-SIG`, Band 1, with an inferred score of 25 [themes/src/main/resources/theme/base/login/resources/js/webauthnRegister.js:L78-L96] [data/2-cbom.csv:CB-CON-0215].
 The browser fallback differs from the server's ES256 and RS256 registration verification parameters when the policy list is empty (BR-C-042) [services/src/main/java/org/keycloak/authentication/requiredactions/WebAuthnRegister.java:L317-L331, L435-L443] [server-spi-private/src/main/java/org/keycloak/models/Constants.java:L96].
-On the proposed strict path, the server-owned effective enrollment policy produces the ML-DSA-65 offer for the browser and governs verification of the returned credential for that registration [data/2-business-rules.csv:BR-F-16] [data/5-backlog.csv:WI-110].
+On the proposed strict path, the server-owned effective enrollment policy produces the ML-DSA-65 offer for the browser and governs verification of the returned credential for that registration [data/2-business-rules.csv:BR-F-16] [data/5-backlog.csv:WI-491, WI-110].
 The server and browser refuse empty or unsupported strict enrollment, with no classical fallback, and the server rejects a returned credential whose algorithm does not match the offer or is no longer permitted.
 Authorized classical compatibility enrollment follows a separate policy, and sign-in with an existing permitted credential is not a strict enrollment decision.
 The proposed closing evidence is an ML-DSA-65 credential and verified assertion from that peer combination, refusal at both enrollment boundaries, and a passing authorized compatibility control [data/4-tests.csv:T-23, T-24].

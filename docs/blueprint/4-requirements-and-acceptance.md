@@ -13,7 +13,7 @@ The proposed release gates require a reconciled inventory, settings-only selecti
 
 ### Whole-system requirements
 
-The [CBOM](data/2-cbom.csv) measures 3,739 assets, including 1,298 PROD assets; the table excludes coverage rows and is a baseline, not a closing inventory [data/2-cbom.csv:row_type, scope_tag, class].
+The [CBOM](data/2-cbom.csv) measures 3,741 assets, including 1,300 PROD assets; the table excludes coverage rows and is a baseline, not a closing inventory [data/2-cbom.csv:row_type, scope_tag, class].
 
 | Class | PROD | TEST | VENDORED | TOOLING | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -23,8 +23,8 @@ The [CBOM](data/2-cbom.csv) measures 3,739 assets, including 1,298 PROD assets; 
 | Q-RESIZE | 81 | 147 | 0 | 3 | 231 |
 | PQC-PRESENT | 31 | 42 | 0 | 0 | 73 |
 | Q-SAFE | 160 | 264 | 1 | 1 | 426 |
-| UNKNOWN | 746 | 906 | 96 | 16 | 1,764 |
-| Total | 1,298 | 2,297 | 106 | 38 | 3,739 |
+| UNKNOWN | 748 | 906 | 96 | 16 | 1,766 |
+| Total | 1,300 | 2,297 | 106 | 38 | 3,741 |
 
 The [requirements catalog](data/4-traceability.csv) defines 61 proposed requirements, covering all 66 families with a replace, resize or hybrid treatment and all 30 future-state rules [data/4-traceability.csv:family_ids, rule_ids] [data/3-replacement-map.csv:mode] [data/2-business-rules.csv:state].
 The following work areas account for every requirement; the CSV gives each requirement's exact wording and joins.
@@ -184,12 +184,12 @@ For each split UMA exchange EXT-199 to EXT-210, require active approval for that
 | Negative test | Refusal boundary | Passing control where permitted |
 | --- | --- | --- |
 | T-03 | Startup capability gate for an unavailable required profile, or request-time policy, parameter validator and registry for a disallowed realm or client choice. | T-02, T-18 or T-19 with the permitted setting and registered operation. |
-| T-05 | Require the direct strict inbound listener to refuse a classical-only peer before realm selection and the strict originating client to refuse the connection without sending application data of any kind on the affected hop or falling back to plaintext, even for a realm-triggered connection (STARTTLS negotiation dialogue preceding the TLS upgrade is not application data). | T-04 and T-07 for supported hybrid; T-06 for the same approved classical peer on a separate route; T-08 for proof of the enforcing proxy hop |
+| T-05 | Require the direct strict inbound listener to refuse a classical-only peer before realm selection and the strict originating client to refuse the connection without sending application data of any kind on the affected hop or falling back to plaintext, even for a realm-triggered connection (required STARTTLS negotiation and policy-permitted proxy tunnel setup are control traffic, not application data). | T-04 and T-07 for supported hybrid; T-06 for the same approved classical peer on a separate route; T-08 for proof of the enforcing proxy hop |
 | T-11 | The applicable trust manager, certificate validator, cluster peer trust, revocation verifier or trusted proxy certificate lookup rejects invalid evidence; on outbound mutual TLS, require refusal for invalid server identity and, independently, missing or invalid required client identity. | T-10 for inbound and outbound controls below; T-12 for the cluster control |
 | T-15 | Client, realm, partner, credential, event or DPoP verifier rejects unauthorized or invalid signatures, separately from parser fit. | T-13, T-14, T-21, T-22 or T-52 for a permitted verified exchange. |
 | T-24 | At EXT-02 the browser refuses creation on an empty or unsupported strict offer without implicit ES256; at EXT-22 Keycloak enforces the same effective enrollment policy and refuses registration in that case or for a retired, disabled or unoffered credential algorithm without storing a credential; independently, at EXT-58 the verifier rejects an invalid assertion without starting a session. | T-23: supported ML-DSA-65 enrollment and sign-in, explicitly permitted classical enrollment on a separately approved compatibility path, and separate sign-in with an existing authorized classical credential |
 | T-27 | In each applicable strict and non-strict FIPS configuration, assert that startup refuses hybrid TLS at the current capability gate, the OAuth guard refuses requested ML-DSA activation, and WebAuthn permits only the exact approved operation and provider or refuses it without substitution. | Supported FIPS password and keystore operations with the exact provider recorded; separate non-FIPS positive controls and future qualified FIPS activation |
-| T-28 | Require the register and affected enforcement point to reject a wrong approver, pending approval, a scope mismatch or expiry and require a review decision for each relevant change to profile, provider or peer before relying on the exception under changed conditions. | T-06 with active scoped approval or an approved fixture on its permitted path; expiry and formal renewal tested separately from change-triggered review |
+| T-28 | At the register and affected boundary, refuse reliance for a wrong approver, pending approval, scope mismatch or expiry and require a review decision before reuse after peer, profile or provider changes; on the actual scraper for the generated HTTPS ServiceMonitor (EXT-36, EXC-29), record a fresh verified scrape or refusal without bypass at expiry or, if expiry cannot be enforced, after recorded withdrawal before expiry. | T-06 or an approved fixture within scope, with expiry and formal renewal tested separately from change-triggered review; the active scoped scraper control earns no readiness or interoperability credit (T-10 for verified chain and hostname, T-11 for separate refusals). |
 | T-57 | Refuse an unapproved legacy opt-in or legacy selection from the normal fixture before MD5 is enabled; in the approved isolated instance, require the test client policy to reject the MD5 challenge without fallback or creation of a JDBC session [data/4-tests.csv:T-57]. | T-56: Approved password authentication and a successful authorized JDBC query on the normal fixture [data/4-tests.csv:T-56]. |
 
 In T-10, compare direct inbound required and requested client certificates, X.509 sign-in with an accepted chain and user mapping, and the separate trusted forwarded-chain route.

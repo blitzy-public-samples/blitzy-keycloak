@@ -49,6 +49,7 @@ flowchart TB
         iam["Keycloak server clients"]
         ldap["LDAP<br/>directory"]
         kdc["Kerberos<br/>server"]
+        bridge["IPA-Tuura<br/>bridge"]
         sssd["Host identity<br/>service"]
         origin["Application or<br/>identity provider"]
         forward["Forward<br/>proxy"]
@@ -56,6 +57,7 @@ flowchart TB
         mail["Mail relay"]
         iam -->|"TR15 LDAP<br/>Plain or TLS"| ldap
         iam -->|"TR16 Kerberos"| kdc
+        iam -->|"TR35 SPNEGO<br/>over HTTPS"| bridge
         iam -->|"TR17 Local<br/>D-Bus"| sssd
         iam -->|"TR18 Local<br/>PAM"| sssd
         iam -->|"TR19 HTTP<br/>or HTTPS"| origin
