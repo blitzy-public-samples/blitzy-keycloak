@@ -32,14 +32,15 @@ flowchart TD
     P42 --> P43
     P43 --> P44
     P44 -->|3 pairs| P5
-    P5 --> P6
+    P5 -->|2 pairs| P6
     P6 --> Review
     P1 -. 1 pair .-> P5
+    P2 -. 2 pairs .-> P6
     P41 -. 1 pair .-> P43
     P41 -. 38 pairs .-> P5
-    P42 -. 9 pairs .-> P5
+    P42 -. 11 pairs .-> P5
     P42 -. 1 pair .-> P6
-    P43 -. 13 pairs .-> P5
+    P43 -. 15 pairs .-> P5
 
     classDef phase fill:#eff6ff,stroke:#315980,color:#162e47
     classDef gate fill:#fff5df,stroke:#946a22,color:#482f0a

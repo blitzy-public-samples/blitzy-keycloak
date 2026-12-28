@@ -40,9 +40,9 @@ flowchart TB
         gates["Check FIPS approval and<br/>peer readiness separately<br/>from provider availability"]:::design
         startup["E5: JSSE groups at startup<br/>Reads one process-wide list<br/>Operator list overrides feature list"]:::evidence
         proxy["E8: Terminating proxy,<br/>if used<br/>Controls client-facing TLS"]:::evidence
-        clusterCerts["DE-06: Cluster certificates<br/>Qualify the TLS profile"]:::design
-        certs["DE-05: TLS certificate<br/>profile per applicable hop<br/>Qualify issuer and<br/>peer support"]:::design
-        groups["DE-04: Hybrid groups<br/>Proposed per listener<br/>and outbound client"]:::design
+        clusterCerts["DE-06: Cluster transport certificates<br/>Qualify the TLS profile"]:::design
+        certs["DE-05: TLS certificate profile<br/>Per applicable hop<br/>Qualify issuer and peer support"]:::design
+        groups["DE-04: Hybrid TLS key exchange<br/>Proposed per listener<br/>and outbound client"]:::design
         cluster["Cluster TLS<br/>Node-to-node"]:::evidence
         outbound["Outbound connector TLS<br/>Check connector settings"]:::evidence
         main["E6: Main listener TLS<br/>Includes /admin"]:::evidence
@@ -60,10 +60,10 @@ flowchart TB
         direction TB
         registry["E3: Session factory registry"]:::evidence
         discovery["E4: Current OIDC discovery<br/>Read-only advertisement"]:::evidence
-        filter["DE-02: Proposed filter<br/>Registered IDs that match<br/>permitted realm and protocol capabilities"]:::design
+        filter["DE-02: Algorithm registry and discovery<br/>Filter registered IDs by permitted<br/>realm and protocol capabilities"]:::design
         publicOffer["Proposed OIDC discovery<br/>Public, non-enforcing"]:::design
-        policy["DE-03: Enforce realm<br/>and client policy<br/>DE-14: Weak algorithm<br/>retirement and exceptions"]:::design
-        crypto["DE-07: ML-DSA token signing and verification<br/>DE-08: Token encryption<br/>DE-09: SAML crypto profile<br/>DE-10: Passkey and verifiable<br/>credential signatures"]:::design
+        policy["DE-03: Algorithm policy: permitted, default<br/>and retired algorithms per realm and client<br/>DE-14: Weak algorithm retirement<br/>and exception register"]:::design
+        crypto["DE-07: ML-DSA token signing and verification<br/>DE-08: Token encryption<br/>DE-09: SAML cryptographic profile<br/>DE-10: Passkey and verifiable<br/>credential signatures"]:::design
         controls["DE-11: Key lifecycle and custody:<br/>rotation, coexistence, vault and keystores<br/>DE-13: Symmetric, hash and<br/>password parameters"]:::design
         policy --> controls
         policy -->|Request-time lookup| registry

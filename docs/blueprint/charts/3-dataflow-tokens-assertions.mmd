@@ -23,13 +23,13 @@ config:
 ---
 flowchart TB
     accTitle: Current flows for identity claims, security events and audit events
-    accDescr: Follow the keyed arrows from sender to consumer. Browser legs with Keycloak use the main listener, directly or through a terminating proxy. The browser opens the application callback or logout iframe itself, and fragments stay in the browser. Authorization responses carry plain fields or a signed JARM response that is encrypted only when configured. OIDC broker code redemption uses a separate outbound connection. Dashed arrows show conditional routes or operations. The hop table identifies message and transport protection separately; the SSF signature applies to security event tokens, not audit logs.
+    accDescr: Follow the keyed arrows from sender to consumer. The token response carries signed access, refresh and ID tokens when issued, and only the ID token may also be encrypted. The CIBA callback requires a signed bearer from the authentication channel. Browser legs with Keycloak use the main listener, directly or through a terminating proxy. The browser opens the application callback or logout iframe itself, and fragments stay in the browser. Authorization responses carry plain fields or a signed JARM response that is encrypted only when configured. OIDC broker code redemption uses a separate outbound connection. Dashed arrows show conditional routes or operations. The hop table identifies message and transport protection separately; the SSF signature applies to security event tokens, not audit logs.
 
     subgraph Tokens["OIDC tokens and verification"]
         direction LR
         claims["Realm<br/>claims"] -->|TA01| signer["Keycloak<br/>token signer"]
-        signer -->|TA25 JWS| response["Token<br/>response"]
-        signer -.->|"TA02<br/>JWE if set"| response
+        signer -->|TA25 JWS| response["Token response<br/>Signed access, refresh<br/>and ID tokens"]
+        signer -.->|"TA02<br/>ID token JWE if set"| response
         response -->|TA03| app["Application"]
         client["Client<br/>application"] -.->|TA04 Assertion| verify["Keycloak<br/>client verifier"]
         jwks["Realm JWKS"] -->|TA05 Keys| app
@@ -80,6 +80,11 @@ flowchart TB
         browserSaml -->|TA14 Assertion| samlBroker
     end
 
+    subgraph Ciba["CIBA authentication result"]
+        direction TB
+        authChannel["Authentication channel"] -->|"TA38<br/>Callback bearer"| cibaCallback["Keycloak callback<br/>Main listener"]
+    end
+
     subgraph Docker["Docker registry authorization"]
         direction TB
         dockerIssuer["Keycloak<br/>signs registry token"] -->|TA15 Token response| dockerClient["Docker client"]
@@ -103,9 +108,10 @@ flowchart TB
     end
 
     Docker ~~~ Saml
+    Saml ~~~ Ciba
     Tokens ~~~ Frontchannel
     Frontchannel ~~~ BrokerOidc
     BrokerOidc ~~~ Audit & BrokerSaml & Security
 
     classDef outside fill:#fff7e6,stroke:#a16207,color:#37230e
-    class app,client,queryBrowser,fragmentBrowser,formBrowser,logoutBrowser,callback,appBrowser,iframe,browserSp,sp,browserOidc,oidcIdp,browserSaml,samlIdp,dockerClient,registry,push,poll,collector,syslog,db outside
+    class app,client,queryBrowser,fragmentBrowser,formBrowser,logoutBrowser,callback,appBrowser,iframe,browserSp,sp,browserOidc,oidcIdp,browserSaml,samlIdp,authChannel,dockerClient,registry,push,poll,collector,syslog,db outside

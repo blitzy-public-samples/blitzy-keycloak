@@ -237,7 +237,7 @@ Encryption at rest inside the database is not established by a JDBC setting [doc
 | CX19 | CB-TSA-3750 | Test certificate authority key fixture, not custody of deployed credentials; the CBOM records RSA from the file label and leaves the key size unknown. | [testsuite/integration-arquillian/servers/auth-server/common/pki/root/ca/private/ca.key.pem:L1] [data/2-cbom.csv:CB-TSA-3750] |
 | CX20 | CB-GOV-0065 | GPG release signing; key algorithm unknown | [pom.xml:L1889] |
 | CX21 | CB-TSA-3689 | Original JKS keystore used to derive PKCS12 and BCFKS test stores; contents and cryptographic parameters unknown | [testsuite/integration-arquillian/servers/auth-server/common/keystore/keycloak.jks:file] [testsuite/integration-arquillian/servers/auth-server/common/fips/README-keystores-format-conversion.md:L16-L18] |
-| CX22 | CB-CON-0214<br />CB-CON-0215 | Browser passkey creation (EXT-02); see [Current-state business rules](#current-state-business-rules) (BR-C-042) for the empty-list fallback. | [themes/src/main/resources/theme/base/login/resources/js/webauthnRegister.js:L78-L96] [data/3-external-interfaces.csv:EXT-02] |
+| CX22 | CB-CON-0218<br />CB-CON-0219 | Browser passkey creation (EXT-02); see [Current-state business rules](#current-state-business-rules) (BR-C-042) for the empty-list fallback. | [themes/src/main/resources/theme/base/login/resources/js/webauthnRegister.js:L78-L96] [data/3-external-interfaces.csv:EXT-02] |
 
 For CX21, the fixture PKI manifest separately documents PKCS12 client-store creation, not the contents of the original JKS [testsuite/integration-arquillian/servers/auth-server/common/pki/README.md:L9-L13, L42].
 
@@ -274,13 +274,13 @@ Resize classifications use proposed policy, including AES-256 for encryption and
 | Class | PROD | TEST | TOOLING | VENDORED | All scopes |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | CLASSICAL-WEAK | 35 | 71 | 5 | 5 | 116 |
-| Q-VULN-KX | 119 | 186 | 12 | 0 | 317 |
-| Q-VULN-SIG | 126 | 681 | 1 | 4 | 812 |
+| Q-VULN-KX | 110 | 180 | 12 | 0 | 302 |
+| Q-VULN-SIG | 126 | 682 | 1 | 4 | 813 |
 | Q-RESIZE | 81 | 147 | 3 | 0 | 231 |
 | PQC-PRESENT | 31 | 42 | 0 | 0 | 73 |
 | Q-SAFE | 160 | 264 | 1 | 1 | 426 |
-| UNKNOWN | 748 | 906 | 16 | 96 | 1,766 |
-| **Total** | **1,300** | **2,297** | **38** | **106** | **3,741** |
+| UNKNOWN | 758 | 911 | 16 | 96 | 1,781 |
+| **Total** | **1,301** | **2,297** | **38** | **106** | **3,742** |
 
 The measured totals describe source assets, not active keys, deployments or counterparties [data/2-cbom.csv:asset rows].
 A class of `UNKNOWN` can still have a risk score when the operation and exposure anchor are known.
@@ -295,21 +295,21 @@ The chart leaves zero cells blank; a populated `UNKNOWN` cell counts assets whos
 | Identity integration | 16 | 20 | 6 | 0 | 42 |
 | Protocols and identity | 240 | 635 | 143 | 26 | 1,044 |
 | Server platform | 57 | 78 | 8 | 0 | 143 |
-| User interfaces | 13 | 34 | 4 | 4 | 55 |
-| **Total** | **332** | **774** | **164** | **30** | **1,300** |
+| User interfaces | 14 | 34 | 4 | 4 | 56 |
+| **Total** | **333** | **774** | **164** | **30** | **1,301** |
 
-The CBOM measures 186 families across all scopes and 131 with production assets; a family can span components [data/2-cbom.csv:family_id, scope_tag, accountable_component].
+The CBOM measures 187 families across all scopes and 132 with production assets; a family can span components [data/2-cbom.csv:family_id, scope_tag, accountable_component].
 The table shows the risk distribution by accountable component and leading families by measured Band 1 asset count, not deployment risk.
 The [replacement map](data/3-replacement-map.csv) provides the proposed treatment for every family.
 
 | Domain and accountable component | PROD families | Band 1 | Band 2 | Band 3 | UNKNOWN | Leading Band 1 families (assets) |
 | ------------------------- | -----------: | -------: | -------: | -------: | -----------: | -------------------------------- |
 | Cluster operations: Kubernetes Operator (OPR) | 6 | 6 | 7 | 3 | 0 | FAM-02 TLS certificates, including mutual TLS (4) |
-| Identity integration: External identity adapters (IDA) | 19 | 16 | 20 | 6 | 0 | FAM-01 TLS key exchange (4) |
+| Identity integration: External identity adapters (IDA) | 20 | 16 | 20 | 6 | 0 | FAM-01 TLS key exchange (4) |
 | Protocols and identity: Realm IAM services (IAM) | 111 | 240 | 635 | 143 | 26 | FAM-04 Realm token signatures (48), FAM-25 Verification of authority signatures on certificates, CRLs and OCSP responses (32) |
 | Server platform: Quarkus runtime (RUN) | 8 | 54 | 30 | 3 | 0 | FAM-02 TLS certificates, including mutual TLS (23), FAM-01 TLS key exchange (14) |
 | Server platform: Persistence and cluster coordination (PER) | 18 | 3 | 48 | 5 | 0 | FAM-03 Cluster certificates (1), FAM-174 Generate resource tags for database migrations (1), FAM-260 SCRAM-SHA-512 authentication for external Infinispan Hot Rod (1) |
-| User interfaces: Admin and Account Consoles (CON) | 17 | 13 | 34 | 4 | 4 | FAM-01 TLS key exchange (3), FAM-13 WebAuthn signatures (3) |
+| User interfaces: Admin and Account Consoles (CON) | 17 | 14 | 34 | 4 | 4 | FAM-13 WebAuthn signatures (4), FAM-01 TLS key exchange (3) |
 
 ### Post-quantum capabilities and their limits
 
@@ -412,12 +412,12 @@ For authorized POST binding CBC use, require the recipient to verify the respons
 
 During registration, the browser offers algorithms to the authenticator for creation (EXT-02), and the server checks the returned credential before saving it (EXT-22) [themes/src/main/resources/theme/base/login/webauthn-register.ftl:L24-L46] [themes/src/main/resources/theme/base/login/resources/js/webauthnRegister.js:L78-L96] [services/src/main/java/org/keycloak/authentication/requiredactions/WebAuthnRegister.java:L317-L377].
 During sign-in, the browser requests an assertion (EXT-160), and the server matches the stored credential and verifies the returned assertion (EXT-58) [themes/src/main/resources/theme/base/login/resources/js/webauthnAuthenticate.js:L60-L97] [services/src/main/java/org/keycloak/credential/WebAuthnCredentialProvider.java:L214-L285].
-In the User interfaces domain, the inferred risk for the traced choice reflects long-lived credentials and use across the browser boundary [data/2-cbom.csv:CB-CON-0215].
+In the User interfaces domain, the inferred risk for the traced choice reflects long-lived credentials and use across the browser boundary [data/2-cbom.csv:CB-CON-0219].
 Admin and Account Consoles owns the browser calls, while Realm IAM services owns receipt and verification [data/3-external-interfaces.csv:EXT-02, EXT-22, EXT-160, EXT-58].
 Admin and Account Consoles is the representative sample; see [Defined scope of delivery](5-implementation-plan.md#defined-scope-of-delivery) for the selection and the proposed pilot exchange across these interfaces [data/3-external-interfaces.csv:EXT-02, EXT-22, EXT-160, EXT-58].
 [Implementation sequencing](5-implementation-plan.md#implementation-sequencing) gives the pilot closure evidence [data/4-tests.csv:T-23, T-24].
 
-The traced asset, **CB-CON-0215**, is the ES256 browser fallback, classified `Q-VULN-SIG`, Band 1, with an inferred score of 25 [themes/src/main/resources/theme/base/login/resources/js/webauthnRegister.js:L78-L96] [data/2-cbom.csv:CB-CON-0215].
+The traced asset, **CB-CON-0219**, is the ES256 browser fallback, classified `Q-VULN-SIG`, Band 1, with an inferred score of 25 [themes/src/main/resources/theme/base/login/resources/js/webauthnRegister.js:L78-L96] [data/2-cbom.csv:CB-CON-0219].
 See [Current-state business rules](#current-state-business-rules) (BR-C-042) for why the browser fallback is distinct from the server verification defaults, and [Representative component and proposed proof slice](3-target-design.md#representative-component-and-proposed-proof-slice) for the distinction between an empty rendered list and an omitted argument.
 The proposed enrollment policy is in [Future-state business rules](#future-state-business-rules) (BR-F-16) [data/2-business-rules.csv:BR-F-16]; the [proof-slice design](3-target-design.md#representative-component-and-proposed-proof-slice) shows how binding the offer keeps the fallback out of strict enrollment [data/5-backlog.csv:WI-491, WI-110].
 Follow the asset into the [DE-10 design trace](3-target-design.md#representative-component-and-proposed-proof-slice) and its linked replacement, requirement and backlog records [data/3-replacement-map.csv:FAM-13] [data/4-traceability.csv:FR-16] [data/5-backlog.csv:WI-110].

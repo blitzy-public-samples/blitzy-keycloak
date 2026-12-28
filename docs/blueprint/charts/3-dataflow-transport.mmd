@@ -25,7 +25,7 @@ config:
 ---
 flowchart TB
     accTitle: Keycloak listener and transport boundaries
-    accDescr: Follow keyed arrows from source to destination. The main listener receives browser and admin traffic, directly or through a reverse proxy, while the management listener serves enabled health and metrics endpoints when routed there. The same Keycloak session handler appears at the end of main ingress and the start of storage and cluster transport. Other flows distinguish outbound proxy tunnels from proxy termination, security event poll requests from responses, and Kubernetes Secret reads, returns and conditional creates.
+    accDescr: Follow keyed arrows from source to destination. The main listener receives browser and admin traffic, directly or through a reverse proxy. Enabled metrics use management unless legacy observability routes the same scraper to main; either scrape route may use HTTP or HTTPS. Health and kubelet probes have separate routes. The same Keycloak session handler appears at the end of main ingress and the start of storage and cluster transport. Other flows distinguish outbound proxy tunnels from proxy termination, security event poll requests from responses, and Kubernetes Secret reads, returns and conditional creates.
     subgraph exportRoutes["Security events, audit export and cluster operations"]
         direction TB
         sender["Keycloak event endpoints<br/>and log exporters"]
@@ -86,7 +86,7 @@ flowchart TB
         managementKubelet["Kubelet probe<br/>HTTP or HTTPS"]
         management["Keycloak management listener"]
         probe -->|"TR08 Health"| management
-        scraper -->|"TR09 Metrics"| management
+        scraper -->|"TR09 Metrics<br/>HTTP or HTTPS"| management
         managementKubelet -->|"TR10 Kubelet"| management
     end
 
@@ -94,10 +94,11 @@ flowchart TB
         direction TB
         browser["Browser"]
         ingress["Terminating<br/>reverse proxy"]
-        admin["Admin REST client"]
-        operator["Keycloak Operator"]
+        admin["Admin REST<br/>client"]
+        operator["Keycloak<br/>Operator"]
         mainProbe["Health probe"]
         mainKubelet["Kubelet probe<br/>HTTP or HTTPS"]
+        mainScraper["Metrics<br/>scraper"]
         main["Keycloak main listener<br/>Admin Console and Admin REST"]
         sessions["Keycloak node<br/>Session handling"]
         browser -->|"TR01 HTTPS<br/>Direct or<br/>passthrough"| main
@@ -105,10 +106,11 @@ flowchart TB
         ingress -->|"TR04 HTTP<br/>Edge backend"| main
         ingress -.->|"TR05 Forwarded<br/>cert header"| main
         ingress -->|"TR03 TLS<br/>Re-encrypt"| main
-        admin -->|"TR06 HTTPS"| main
-        operator -->|"TR07 HTTPS<br/>Optional<br/>mutual TLS"| main
+        admin --->|"TR06 HTTPS"| main
+        operator --->|"TR07 HTTPS<br/>Optional<br/>mutual TLS"| main
         mainProbe -->|"TR28 Health"| main
         mainKubelet -->|"TR29 Kubelet"| main
+        mainScraper --->|"TR36 Metrics<br/>Legacy<br/>observability<br/>HTTP or HTTPS"| main
         main -->|"TR31 Internal handoff"| sessions
     end
 

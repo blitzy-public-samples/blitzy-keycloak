@@ -6,7 +6,7 @@ lang: en-US
 ## Executive summary
 
 Deliver the migration in gates: qualify one passkey exchange, finish the representative component, then expand by domain before retiring classical defaults.
-The measured baseline includes 245 PROD assets classified as quantum-vulnerable key exchange or signatures and 748 PROD assets whose algorithm or parameters are unknown [data/2-cbom.csv:row_type, scope_tag, class].
+The measured baseline includes 236 PROD assets classified as quantum-vulnerable key exchange or signatures and 758 PROD assets whose algorithm or parameters are unknown [data/2-cbom.csv:row_type, scope_tag, class].
 Give priority to long-lived data on exposed connections, but require qualification at the actual enforcement point before enabling a new algorithm or retiring an old one.
 **Evidence limits.** Repository evidence describes shipped behavior, not deployed peer support, effective deployment policy or production performance [data/3-external-interfaces.csv:evidenced_support] [2-business-rules-and-security.md:Security and vulnerability assessment].
 
@@ -43,13 +43,13 @@ The empty JAR is `quarkus/runtime/src/test/resources/providers/some.jar` [quarku
 | Class | PROD | TEST | VENDORED | TOOLING | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | CLASSICAL-WEAK | 35 | 71 | 5 | 5 | 116 |
-| Q-VULN-KX | 119 | 186 | 0 | 12 | 317 |
-| Q-VULN-SIG | 126 | 681 | 4 | 1 | 812 |
+| Q-VULN-KX | 110 | 180 | 0 | 12 | 302 |
+| Q-VULN-SIG | 126 | 682 | 4 | 1 | 813 |
 | Q-RESIZE | 81 | 147 | 0 | 3 | 231 |
 | PQC-PRESENT | 31 | 42 | 0 | 0 | 73 |
 | Q-SAFE | 160 | 264 | 1 | 1 | 426 |
-| UNKNOWN | 748 | 906 | 96 | 16 | 1,766 |
-| Total | 1,300 | 2,297 | 106 | 38 | 3,741 |
+| UNKNOWN | 758 | 911 | 96 | 16 | 1,781 |
+| Total | 1,301 | 2,297 | 106 | 38 | 3,742 |
 
 Class counts exclude coverage rows; the CycloneDX projection is not a second inventory [data/2-cbom.csv:row_type, class, scope_tag] [data/2-cbom.json:components].
 
@@ -83,10 +83,10 @@ Count reverse routing, health probe clients and Operator-configured kubelet prob
 
 | Component | Counterparty kinds | PROD Q-VULN-KX | PROD Q-VULN-SIG | Combined | PROD UNKNOWN | Known risk sum | Unknown risk scores | Counted interface rows |
 | ------ | -------: | -------: | -------: | ------: | --------: | -------: | --------: | ------------------------------------- |
-| CON | 1 | 11 | 1 | 12 | 23 | 135 | 0 | EXT-02, EXT-160, EXT-172 |
-| PER | 2 | 2 | 8 | 10 | 32 | 116 | 0 | EXT-32 to EXT-33 |
+| CON | 1 | 11 | 1 | 12 | 24 | 135 | 0 | EXT-02, EXT-160, EXT-172 |
+| PER | 2 | 0 | 8 | 8 | 34 | 96 | 0 | EXT-32 to EXT-33 |
 | OPR | 1 | 0 | 0 | 0 | 15 | 0 | 0 | EXT-39, EXT-151 |
-| IAM | 34 | 99 | 114 | 213 | 569 | 2,139 | 0 | EXT-03 to EXT-06, EXT-14 to EXT-16, EXT-19 to EXT-20, EXT-22 to EXT-31, EXT-46, EXT-53 to EXT-55, EXT-58 to EXT-59, EXT-61, EXT-65 to EXT-83, EXT-86, EXT-88, EXT-92 to EXT-94, EXT-96 to EXT-102, EXT-107, EXT-117 to EXT-119, EXT-124 to EXT-126, EXT-133 to EXT-137, EXT-141 to EXT-142, EXT-161 to EXT-171, EXT-173 to EXT-175, EXT-180 to EXT-183, EXT-186 to EXT-210 |
+| IAM | 34 | 92 | 114 | 206 | 576 | 2,087 | 0 | EXT-03 to EXT-06, EXT-14 to EXT-16, EXT-19 to EXT-20, EXT-22 to EXT-31, EXT-46, EXT-53 to EXT-55, EXT-58 to EXT-59, EXT-61, EXT-65 to EXT-83, EXT-86, EXT-88, EXT-92 to EXT-94, EXT-96 to EXT-102, EXT-107, EXT-117 to EXT-119, EXT-124 to EXT-126, EXT-133 to EXT-137, EXT-141 to EXT-142, EXT-161 to EXT-171, EXT-173 to EXT-175, EXT-180 to EXT-183, EXT-186 to EXT-210 |
 | IDA | 15 | 2 | 3 | 5 | 32 | 63 | 0 | EXT-07 to EXT-13, EXT-17 to EXT-18, EXT-21, EXT-47 to EXT-52, EXT-56 to EXT-57, EXT-60, EXT-87, EXT-89 to EXT-91, EXT-95, EXT-103 to EXT-106, EXT-108 to EXT-116, EXT-120 to EXT-121, EXT-123, EXT-127, EXT-129, EXT-131 to EXT-132, EXT-143 to EXT-149, EXT-184 to EXT-185 |
 | RUN | 8 | 5 | 0 | 5 | 77 | 75 | 0 | EXT-01, EXT-34 to EXT-38, EXT-62 to EXT-64, EXT-140, EXT-150, EXT-152 |
 
@@ -104,7 +104,7 @@ If the sample is unresolved or contains no vulnerable PROD family, PH-1 requires
 
 | Family in sample | Lowest band | Known risk sum | All PROD assets | Vulnerable PROD assets | Unknown scores | Eligibility evidence |
 | --------------- | -------: | -------: | -------: | ----------: | ---------: | ---------------------------------------- |
-| FAM-13 WebAuthn signatures | 1 | 75 | 3 | 1 | 0 | Eligible for the non-FIPS pilot based on the primitive and protocol evidence in document 2's [Evidence appendix](2-business-rules-and-security.md#evidence-appendix) and exact resolved library support in [Dependency evidence](2-business-rules-and-security.md#dependency-evidence). |
+| FAM-13 WebAuthn signatures | 1 | 100 | 4 | 1 | 0 | Eligible for the non-FIPS pilot based on the primitive and protocol evidence in document 2's [Evidence appendix](2-business-rules-and-security.md#evidence-appendix) and exact resolved library support in [Dependency evidence](2-business-rules-and-security.md#dependency-evidence). |
 | FAM-12 Verifiable credential signatures | 2 | 10 | 1 | 0 | 0 | Not ranked: no qualifying PROD asset; a complete proof-format and wallet-verifier combination is not established [data/3-replacement-map.csv:FAM-12]. |
 | FAM-04 Realm token signatures | 1 | 15 | 1 | 0 | 0 | Not ranked: no qualifying PROD asset; RFC 9964 covers JOSE, but the realm signature provider is not registered [services/src/main/resources/META-INF/services/org.keycloak.crypto.SignatureProviderFactory:entries]. |
 | FAM-09 SAML key transport | 2 | 130 | 13 | 11 | 0 | Not eligible: requires an adopted XML Encryption method, SAML profile and release implementing them [data/3-replacement-map.csv:FAM-09]. |
@@ -117,21 +117,21 @@ Treat those paths as baseline controls, not permission to widen the strict pilot
 After G1, Realm IAM services implements the server-owned enrollment policy for the approved non-FIPS pilot, using separate strict and compatibility realms as specified in ADR-01 [data/5-backlog.csv:WI-491].
 The console's WI-110 consumes that policy for browser enrollment and the sign-in proof [data/5-backlog.csv:WI-110].
 For M-01, require T-23 to record actual ML-DSA-65 enrollment and a server-verified assertion from that credential on the approved non-FIPS combination with the feature enabled, and separately record the permitted classical control in T-23; require strict refusal in T-24 and collect form capacity, parity and rollback evidence [data/4-tests.csv:T-23, T-24, T-32, T-38, T-47] [docs/guides/server-admin/partials/authentication/webauthn.adoc:L137-L144].
-The separate evidence trace starts with the first qualifying asset in the slice with a work item: **CB-CON-0215** joins FAM-13, DE-10, FR-16 and WI-110 under BR-F-16 [data/2-cbom.csv:CB-CON-0215] [data/3-replacement-map.csv:FAM-13] [3-target-design.md:Representative component and proposed proof slice] [data/4-traceability.csv:FR-16] [data/5-backlog.csv:WI-110] [data/2-business-rules.csv:BR-F-16].
+The separate evidence trace starts with the first qualifying asset in the slice with a work item: **CB-CON-0219** joins FAM-13, DE-10, FR-16 and WI-110 under BR-F-16 [data/2-cbom.csv:CB-CON-0219] [data/3-replacement-map.csv:FAM-13] [3-target-design.md:Representative component and proposed proof slice] [data/4-traceability.csv:FR-16] [data/5-backlog.csv:WI-110] [data/2-business-rules.csv:BR-F-16].
 
 ## Engineering backlog
 
-The proposed backlog contains 484 work items and 317 exception rows [data/5-backlog.csv:row_type, id].
-Of those exceptions, 226 cover more than one asset; together the 317 rows cover 3,282 distinct assets [data/5-backlog.csv:row_type, asset_ids].
+The proposed backlog contains 489 work items and 320 exception rows [data/5-backlog.csv:row_type, id].
+Of those exceptions, 227 cover more than one asset; together the 320 rows cover 3,283 distinct assets [data/5-backlog.csv:row_type, asset_ids].
 A work item belongs to one accountable component, carries that component's size and joins the assets it treats; use a work package to coordinate related items across components [data/5-backlog.csv:component, size_class, asset_ids, work_package].
 Census-area evidence follows its accountable component without increasing that component's PROD count [data/2-cbom.csv:component, accountable_component, scope_tag].
 Rank by lowest asset band (Band 1: 15 to 25; Band 2: 8 to 14; Band 3: 1 to 7), descending sum of known scores and ascending ID; retain the unknown-score tally and put wholly unknown scores last [data/5-backlog.csv:priority_band, risk_score_sum, unknown_scores].
 
 | Priority band | Work items | Exceptions |
 | --- | ---: | ---: |
-| 1 | 166 | 52 |
-| 2 | 139 | 34 |
-| 3 | 165 | 228 |
+| 1 | 165 | 52 |
+| 2 | 144 | 35 |
+| 3 | 166 | 230 |
 | UNKNOWN | 14 | 3 |
 
 | Work item in rank order (selected) | Accountable component | Size | Band | Known score sum | Unknown scores | Treatment |
@@ -143,14 +143,14 @@ Rank by lowest asset band (Band 1: 15 to 25; Band 2: 8 to 14; Band 3: 1 to 7), d
 | WI-020 | RUN | L | 1 | 507 | 0 | Qualify TLS certificates and validate the inbound HTTPS listener credential references in the generated Keycloak examples. |
 | WI-018 | IAM | XL | 1 | 409 | 0 | Qualify the browser and authenticator with positive registration and sign-in evidence separate from callback coverage. |
 | WI-016 | RUN | L | 1 | 345 | 0 | Qualify the runtime and each TLS hop, incorporating the Operator result from WI-109 and testing the generated fencing example separately from delivered paths. |
-| WI-473 | PER | L | 1 | 60 | 0 | Verify PostgreSQL JDBC server identity in the generated examples independently of listener credentials. |
+| WI-473 | RUN | L | 1 | 60 | 0 | Verify PostgreSQL JDBC server identity in the generated examples independently of listener credentials. |
+| WI-110 | CON | L | 1 | 50 | 0 | Prove actual ML-DSA-65 pilot enrollment and sign-in using the server policy supplied by WI-491. |
 | WI-491 | IAM | XL | 1 | 50 | 0 | After WI-075 and WI-112 close G1 readiness, enforce the server-owned enrollment policy for the approved non-FIPS pilot. |
 | WI-408 | PER | L | 1 | 49 | 0 | Validate the generated Infinispan cross-site TLS examples separately from deployed trust chains. |
 | WI-082 | IAM | XL | 1 | 40 | 1 | Record exact vendor validation and prepare the IAM changes for the isolated FIPS candidate. |
 | WI-432 | RUN | L | 1 | 40 | 0 | Pin and test the isolated candidate with both guards in place; promote that same candidate only for modes and operations that pass. |
-| WI-489 | RUN | L | 1 | 40 | 0 | Verify exact build resolution and promote only the Santuario release jointly qualified in WI-434. |
-| WI-110 | CON | L | 1 | 25 | 0 | Prove actual ML-DSA-65 pilot enrollment and sign-in using the server policy supplied by WI-491. |
 | WI-434 | IAM | XL | 2 | 20 | 0 | Hand off the exact Santuario release with passing signature and key-transport evidence, without changing the managed pin. |
+| WI-489 | RUN | L | 2 | 20 | 0 | Verify exact build resolution and promote only the Santuario release jointly qualified in WI-434; rank on the SAML signature and key-transport assets [data/2-cbom.csv:CB-IAM-4348, CB-IAM-4366]. |
 | WI-433 | IAM | XL | 2 | 10 | 0 | Record the exact signature-qualified Santuario candidate from WI-024 without changing the managed pin. |
 
 The full ranking and supporting reasons are in [data/5-backlog.csv:id, reason, depends_on].
@@ -183,17 +183,18 @@ The proposed footprint counts each affected source or configuration path once, n
 | Component | PROD assets | External counterparty kinds | Affected files | Size class | Deciding count |
 | ------------------------------- | ----------: | -------------: | -----------: | --------- | ----------------------- |
 | Quarkus runtime | 87 | 8 | 21 | L | PROD assets; counterparties |
-| Realm IAM services | 1,044 | 34 | 147 | XL | PROD assets; counterparties |
+| Realm IAM services | 1,044 | 34 | 148 | XL | PROD assets; counterparties |
 | Persistence and cluster coordination | 56 | 2 | 8 | L | PROD assets |
-| External identity adapters | 42 | 15 | 13 | L | counterparties |
-| Admin and Account Consoles | 55 | 1 | 9 | L | PROD assets |
+| External identity adapters | 42 | 15 | 15 | L | counterparties |
+| Admin and Account Consoles | 56 | 1 | 9 | L | PROD assets |
 | Kubernetes Operator | 16 | 1 | 3 | M | PROD assets |
 
 The allocation charges a path to the earliest phase that changes it and to the highest-ranked work item in that phase; later touches remain visible without another charge [data/5-footprint-allocation.csv:path, phase, work_item_id, charged, reason] [data/5-backlog.csv:priority_band, risk_score_sum, id].
 Each exception-only path has a single uncharged allocation and reason.
-The 360 allocation rows cover 201 charged paths and 159 additional uncharged touches, with no exception-only allocation rows [data/5-footprint-allocation.csv:path, work_item_id, charged] [data/5-sizing.csv:affected_files].
+The 364 allocation rows cover 204 charged paths and 160 additional uncharged touches, with no exception-only allocation rows [data/5-footprint-allocation.csv:path, work_item_id, charged] [data/5-sizing.csv:affected_files].
 Charge `WebAuthnRegister.java` to WI-491 in PH-1, not again to WI-017 in PH-5 [data/5-footprint-allocation.csv:WI-491, WI-017].
-The outbound OAuth client-assertion verification in WI-444 plans no source edit, and the FAM-263 exception does not establish peer capacity [data/5-backlog.csv:WI-444, EXC-238] [data/3-change-footprint.csv:services/src/main/java/org/keycloak/broker/oidc/AbstractOAuth2IdentityProvider.java] [data/3-limit-checks.csv:LC-308].
+The outbound OAuth client-assertion verification in WI-444 resolves parameters and the peer allowance without a source edit; WI-492 changes the two broker files that select the signer for each grant, and the FAM-263 exception does not establish peer capacity [data/5-backlog.csv:WI-444, WI-492, EXC-238] [data/5-footprint-allocation.csv:WI-492] [data/3-change-footprint.csv:services/src/main/java/org/keycloak/broker/oidc/AbstractOAuth2IdentityProvider.java, services/src/main/java/org/keycloak/broker/oidc/OAuth2IdentityProviderConfig.java] [data/3-limit-checks.csv:LC-308].
+IDA owns the FAM-263 cutover in WI-492 (PH-5, WP-05), after WI-444 resolves current parameters and the peer's allowance and WI-004 qualifies the registered signer [data/5-backlog.csv:WI-004, WI-444, WI-492] [data/3-replacement-map.csv:FAM-263].
 In particular, `pom.xml` is charged once to WI-264 in PH-4.2, not again for the WI-432 FIPS candidate and WI-489 Santuario pin in PH-5 [data/5-footprint-allocation.csv:pom.xml].
 For the conditional FIPS startup guard, WI-432 records an uncharged touch because WI-015 already charges `HybridKeyExchange.java` in PH-5 [data/5-footprint-allocation.csv:WI-015, WI-432].
 
@@ -204,9 +205,9 @@ The table shows work item counts by package and component; IDs in parentheses id
 | Domain | Component | Work packages and work items | WP-10 exceptions |
 | ----------------- | ------------------- | ---------------------------------------------------- | -----------: |
 | Protocols and identity | IAM | WP-01: 2 (WI-075, WI-491); WP-02: 80; WP-03: 53 (WI-024, WI-156); WP-04: 16 (WI-082); WP-05: 19; WP-06: 8 (WI-023, WI-155, WI-433, WI-434); WP-07: 6; WP-08: 36; WP-09: 20; WP-10: 1 (WI-001). | 150 |
-| Server platform | RUN | WP-02: 11 (WI-469); WP-03: 15 (WI-020); WP-04: 7 (WI-432); WP-06: 1 (WI-489); WP-08: 3; WP-09: 14 (WI-264, WI-481); WP-10: 1 (WI-002). | 56 |
-| Server platform | PER | WP-02: 14 (WI-458, WI-459); WP-03: 14 (WI-473); WP-04: 3; WP-05: 2; WP-06: 2; WP-08: 8; WP-09: 4; WP-10: 1 (WI-150). | 27 |
-| Identity integration | IDA | WP-02: 15; WP-03: 22; WP-04: 3; WP-05: 6; WP-06: 6; WP-07: 2; WP-08: 1; WP-09: 11; WP-10: 1 (WI-021). | 47 |
+| Server platform | RUN | WP-02: 11 (WI-469); WP-03: 16 (WI-020, WI-473); WP-04: 7 (WI-432); WP-06: 1 (WI-489); WP-08: 3; WP-09: 14 (WI-264, WI-481); WP-10: 1 (WI-002). | 57 |
+| Server platform | PER | WP-02: 15 (WI-458, WI-459, WI-496); WP-03: 13; WP-04: 3; WP-05: 2; WP-06: 2; WP-08: 8; WP-09: 4; WP-10: 1 (WI-150). | 26 |
+| Identity integration | IDA | WP-02: 16 (WI-493); WP-03: 23 (WI-494); WP-04: 3; WP-05: 7 (WI-492); WP-06: 6; WP-07: 3 (WI-495); WP-08: 1; WP-09: 11; WP-10: 1 (WI-021). | 50 |
 | User interfaces | CON | WP-01: 2 (WI-112, WI-110); WP-02: 9; WP-03: 14; WP-04: 2; WP-05: 3; WP-06: 5; WP-07: 3; WP-08: 3; WP-09: 4; WP-10: 1 (WI-014). | 19 |
 | Cluster operations | OPR | WP-02: 6; WP-03: 9 (WI-109); WP-04: 3; WP-08: 4; WP-09: 7; WP-10: 1 (WI-036). | 18 |
 
@@ -227,7 +228,7 @@ A link orders only the items it connects, not the entire packages; exception row
 | WP-07 Credentials and wallets | WP-01, WP-02, WP-03 | Use the pilot browser offer and resolved credential parameters, qualify the format and its wallet or authenticator before enablement, and reuse WI-491's policy in WI-017 for broader rollout and separately qualified FIPS profiles. | M-02, M-03, M-04, M-08 |
 | WP-08 Keys, parameters and shared policy | WP-02, WP-03 | Stage passive public keys after signer qualification, verify reader refresh or import, and retain authorized key reads during rotation. | M-02, M-03, M-04, M-05, M-07, M-08 |
 | WP-09 Fixtures and release | WP-03, WP-08 | Keep positive fixtures on the supported profile until the verifier is registered and qualified; preserve compatibility, refusal and applicable release consumer evidence. | M-03, M-04, M-05, M-06, M-07, M-08 |
-| WP-10 Retirement and closing evidence | WP-02 | WI-002 uses the runtime record-protection inventory from WI-469 to reconcile final evidence. | M-09 |
+| WP-10 Retirement and closing evidence | WP-02, WP-05, WP-07 | WI-002 uses the runtime record-protection inventory from WI-469 to reconcile final evidence; WI-021 waits for the per-grant assertion cutover in WI-492 and the OID4VP request-signing rollout in WI-495. | M-09 |
 
 For FIPS in WP-04, WI-082 uses WI-425's provider inventory to record the exact module releases, JDK vendor and full build, provider, operating environment and validated operations by FIPS mode before preparing the IAM candidate changes [data/5-backlog.csv:WI-425, WI-082].
 WI-432 uses that vendor evidence and the TLS parameters from WI-022 to pin an isolated build with the proposed OAuth and hybrid startup guards in place before qualifying it [data/5-backlog.csv:WI-022, WI-082, WI-432].
@@ -277,6 +278,13 @@ Keep publication and verification in WP-08 so that WP-05 consumes verified key e
 For each affected reader, record the published key ID and use, the refresh or import, and successful verification of synthetic samples from both authorized generations; after activation, record the issuing algorithm and key ID, the independent reader result and the complete-message fit [data/4-tests.csv:T-13, T-25, T-34].
 Keep an unqualified reader on its approved current profile; registration, discovery and a fetched key are not verification passes.
 
+**M-08 handoff for outbound private-key client assertions.**
+Before WI-492 enables the FAM-263 target for either grant, confirm the JOSE profile adopted by that upstream peer, the exact registered signing provider and eligible key on the rollout build, and the peer's verification of the resulting assertion in a staged exchange [data/5-backlog.csv:WI-004, WI-444, WI-492] [data/3-replacement-map.csv:FAM-263].
+Stage EXT-48 and EXT-123 through the separate signer overrides that WI-492 adds for authorization code and refresh, and hold cutover if either grant still resolves to the provider-wide signing setting [data/5-backlog.csv:WI-492] [services/src/main/java/org/keycloak/broker/oidc/AbstractOAuth2IdentityProvider.java:L438-L442, L801-L825, L860-L873, L989-L1034].
+Before enabling each grant, require T-55 to record separate passing results for peer signature verification, complete assertion fit, full encoded form fit and successful redemption under document 3's [Encoded-message limits](3-target-design.md#encoded-message-limits).
+Retain those results and the separate T-32 rollback rehearsals by upstream issuer and grant at M-08 [data/4-tests.csv:T-32, T-55].
+Keep unverified support and fit unknown and leave the affected cutover blocked; retain or restore classical signing only under active EXC-238 approval for that issuer and grant [data/5-backlog.csv:EXC-238].
+
 The lifecycle gates in [Implementation sequencing](#implementation-sequencing) still govern phase order and sign-off; PH-6 follows M-08 and reviews every exception before retirement, even where there is no direct item dependency.
 
 ## Implementation sequencing
@@ -293,7 +301,7 @@ The wave order uses the descending sum of known risk scores over all PROD assets
 | Server platform | 1,878 | 0 | PH-4.2 |
 | Identity integration | 536 | 0 | PH-4.3 |
 | Cluster operations | 194 | 0 | PH-4.4 |
-| User interfaces | 638 | 4 | PH-1 to PH-3 sample; not ranked as an outside wave. |
+| User interfaces | 663 | 4 | PH-1 to PH-3 sample; not ranked as an outside wave. |
 
 ![Proposed phase sequence: solid arrows show program order, dotted arrows show direct work dependencies that skip phases, and labels count direct work-item pairs.](charts/5-phase-sequence.svg)
 
@@ -333,13 +341,15 @@ The links carry work evidence across phases without changing their sequential or
 | PH-1 | PH-2 | WI-112 to WI-071 and WI-074. |
 | PH-1 | PH-5 | WI-491 to WI-017. |
 | PH-2 | PH-3 | WI-137 to WI-285; WI-453 to WI-157 and WI-159; WI-454 to WI-116 and WI-118. |
+| PH-2 | PH-6 | WI-071 to WI-014; WI-111 to WI-014. |
 | PH-4.1 | PH-4.2 | WI-253 to WI-413; WI-459 to WI-203. |
 | PH-4.1 | PH-4.3 | WI-486 to WI-488. |
 | PH-4.1 | PH-5 | WI-034 to WI-009 and WI-010; WI-035 to WI-003 and WI-004; WI-038 to WI-012 and WI-013; WI-043 to WI-005 and WI-006; WI-044 to WI-039 and WI-040; WI-089 to WI-032 and WI-033; WI-113 to WI-041 and WI-042; WI-114 to WI-079 and WI-081; WI-133 to WI-055 and WI-056; WI-163 to WI-023 and WI-024; WI-184 to WI-155 and WI-156; WI-185 to WI-160; WI-237 to WI-151 and WI-152; WI-238 to WI-180 and WI-181; WI-253 to WI-006; WI-255 to WI-006; WI-261 to WI-151 and WI-152; WI-355 to WI-287; WI-412 to WI-006; WI-425 to WI-082; WI-455 to WI-017 and WI-018; WI-460 to WI-461; WI-486 to WI-023. |
-| PH-4.2 | PH-5 | WI-031 to WI-015 and WI-016; WI-098 to WI-016; WI-179 to WI-172 and WI-173; WI-275 to WI-236; WI-299 to WI-260; WI-446 to WI-016; WI-469 to WI-470. |
+| PH-4.2 | PH-5 | WI-031 to WI-015 and WI-016; WI-098 to WI-016; WI-179 to WI-172 and WI-173; WI-275 to WI-236; WI-299 to WI-260; WI-446 to WI-016; WI-469 to WI-470; WI-496 to WI-201 and WI-206. |
 | PH-4.2 | PH-6 | WI-469 to WI-002. |
-| PH-4.3 | PH-5 | WI-054 to WI-048 and WI-049; WI-090 to WI-069, WI-070 and WI-457; WI-134 to WI-095 and WI-097; WI-135 to WI-059; WI-241 to WI-063 and WI-064; WI-250 to WI-175; WI-290 to WI-490; WI-488 to WI-063. |
+| PH-4.3 | PH-5 | WI-054 to WI-048 and WI-049; WI-090 to WI-069, WI-070 and WI-457; WI-134 to WI-095 and WI-097; WI-135 to WI-059; WI-241 to WI-063 and WI-064; WI-250 to WI-175; WI-290 to WI-490; WI-444 to WI-492; WI-488 to WI-063; WI-493 to WI-494. |
 | PH-4.4 | PH-5 | WI-115 to WI-107 and WI-109; WI-326 to WI-286. |
+| PH-5 | PH-6 | WI-492 to WI-021; WI-495 to WI-021. |
 
 M-05 records approved normal EDB test authentication and isolated rejection evidence for WI-482 through T-56 and T-57.
 M-09 uses that evidence to close or explicitly renew EXC-289; the isolated fixture does not qualify as a positive migration case [data/5-backlog.csv:WI-482, EXC-289] [data/4-tests.csv:T-56, T-57].
@@ -356,7 +366,7 @@ A file charged once is the unit of extrapolation, not a productivity benchmark.
 | Codebase and data estate | See [Defined scope of delivery](#defined-scope-of-delivery) for the measured estate and the delivery boundaries. |
 | Benchmark | Use a separate authorized record for each approach with comparable cryptography replacement, languages and file unit; apply only the parallelism shown by the record [data/5-schedule-basis.csv:SB-001 to SB-010]. |
 | Target technical stack | The server compiles for Java 21 [pom.xml:L33-L41]; the server and Operator image recipes select OpenJDK 25 headless without pinning a patch or establishing what a deployment runs [quarkus/container/Dockerfile:L19-L28] [operator/Dockerfile:L1-L9]; the Admin and Account Consoles use TypeScript/TSX and the pnpm workspace build [js/package.json:L5-L17] [js/apps/admin-ui/src/main.tsx:file] [js/apps/account-ui/src/main.tsx:file]; proposed changes cover Java and Quarkus provider, registry and policy layers, console browser scripts, and protocol and custody boundaries [3-target-design.md:Target-state architecture]. |
-| Codebase scope boundary | P1: 2, P2: 8, P3: 42, P4: 149; total: 201 proposed charged files shared by both approaches [data/5-schedule-basis.csv:SB-011 to SB-015]. |
+| Codebase scope boundary | P1: 2, P2: 8, P3: 43, P4: 151; total: 204 proposed charged files shared by both approaches [data/5-schedule-basis.csv:SB-011 to SB-015]. |
 | Throughput and velocity basis | For both approaches, person-hours per affected file: to be verified; one-stream elapsed time per affected file: to be verified; demonstrated parallel streams: to be verified; productive hours per person per elapsed hour: to be verified; effort split by role: to be verified [data/5-schedule-basis.csv:SB-001 to SB-010]. |
 
 For the target technical stack, the Keycloak guide recommends OpenJDK 21 for FIPS 140-2 compliance, including custom container images [docs/guides/server/fips.adoc:L12-L15].
@@ -450,11 +460,27 @@ Dashed sequence spans denote phases that are conditional on a gate, not missing 
 | M-08 | 8 | Cross-cutting | to be verified | to be verified | Record profile, provider, certificate, custody, capacity and per-peer outcomes without passing open gates; qualify each FIPS WebAuthn rollout profile separately from the non-FIPS pilot. |
 | M-09 | 9 | Completion | to be verified | to be verified | PH-6/G7: Use T-48 to reconcile the pinned release census, search coverage, class evidence and baseline and new asset dispositions to the closing CBOM and exception register, with no unexplained omissions; review agility and retirement evidence and close or renew exceptions, keeping only active approved scopes; withhold release if any criterion is unmet, including a missing AC-04 counterparty pass or a failed or unknown AC-05 limit, neither of which an exception can satisfy. |
 
+:::
+
+::: {style="break-before: page; break-inside: avoid;"}
+
 ### Milestone finish comparison
 
-The two finish columns of the milestone catalog are the data for this chart [data/5-schedule-basis.csv:Milestone finish comparison].
+The chart and table show the cumulative elapsed time through each milestone [data/5-schedule-basis.csv:Milestone finish comparison].
 
 ![Milestone finish comparison with and without Blitzy, with unknown finishes labeled to be verified and no bars](charts/5-milestone-finish.svg)
+
+| Milestone | Without Blitzy | With Blitzy |
+| --- | --- | --- |
+| M-01 | to be verified | to be verified |
+| M-02 | to be verified | to be verified |
+| M-03 | to be verified | to be verified |
+| M-04 | to be verified | to be verified |
+| M-05 | to be verified | to be verified |
+| M-06 | to be verified | to be verified |
+| M-07 | to be verified | to be verified |
+| M-08 | to be verified | to be verified |
+| M-09 | to be verified | to be verified |
 
 :::
 
@@ -474,12 +500,12 @@ The symbol `*` marks a conditional row in the chart and tables.
 | M-01\* / Protocols and identity | 1 | to be verified | to be verified |
 | M-02\* / User interfaces | 7 | to be verified | to be verified |
 | M-03\* / User interfaces | 1 | to be verified | to be verified |
-| M-04\* / Protocols and identity | 34 | to be verified | to be verified |
+| M-04\* / Protocols and identity | 35 | to be verified | to be verified |
 | M-05\* / Server platform | 5 | to be verified | to be verified |
 | M-06\* / Identity integration | 3 | to be verified | to be verified |
 | M-07\* / Cluster operations | 0 | to be verified | to be verified |
 | M-08\* / Cluster operations | 3 | to be verified | to be verified |
-| M-08\* / Identity integration | 10 | to be verified | to be verified |
+| M-08\* / Identity integration | 12 | to be verified | to be verified |
 | M-08\* / Protocols and identity | 112 | to be verified | to be verified |
 | M-08\* / Server platform | 24 | to be verified | to be verified |
 | M-09 / Cluster operations | 0 | to be verified | to be verified |
@@ -612,7 +638,7 @@ Verify the effective trust path independently for any other outbound stack.
 | Outbound HTTP, LDAP, JDBC, SMTP, cache, telemetry, logs and Kubernetes API | Select client protocol and trust independently of inbound listeners; retain classical access only on approved scoped routes [data/3-external-interfaces.csv:EXT-09, EXT-13, EXT-27, EXT-32, EXT-33, EXT-37, EXT-38, EXT-39, EXT-123, EXT-151]. | Notify service owners; verify each outbound client, including Operator Secret reads and creation separately, and restore the affected route or client configuration. |
 | Forward proxy | Qualify host routing and configured proxy authentication for Apache and Vert.x without changing ownership of the origin exchange [data/3-external-interfaces.csv:EXT-65, EXT-150]. | Notify the proxy owner; verify any Apache HTTPS proxy hop apart from the tunneled origin, claim no TLS for the Vert.x HTTP proxy hop, and restore the approved mapping [docs/guides/server/outgoinghttp.adoc:L116-L150] [quarkus/runtime/src/main/java/org/keycloak/quarkus/runtime/httpclient/VertxHttpClientProvider.java:L285-L305]. |
 | OIDC, OAuth, broker signatures and encrypted tokens | Publish old and new eligible public keys together during rotation, advertise the realm-wide offer per discovery field and enforce client and peer eligibility separately at request time; do not substitute a bare ML-KEM primitive for a JOSE key-management profile [data/3-replacement-map.csv:FAM-04, FAM-05, FAM-06, FAM-14, FAM-15] [data/4-traceability.csv:FR-02]. | Notify relying parties and brokers of key IDs, encoding and claims compatibility. |
-| SAML, security event receivers and wallet roles | Stage each binding, direction and proof format behind its applicable gate; qualify issuance wallets separately from presentation wallets [data/3-replacement-map.csv:FAM-08, FAM-09, FAM-11, FAM-12] [data/3-external-interfaces.csv:EXT-20, EXT-21, EXT-57]. | Confirm signed or encrypted messages reach the actual consumer, including SD-JWT and mdoc cases. |
+| SAML, security event receivers and wallet roles | Stage SAML by binding and direction (FAM-08, FAM-09) and security events by delivery mode (FAM-11); qualify EXT-20 issued credential signatures (FAM-12), EXT-21 wallet presentation (FAM-06 for encrypted-response key management), and EXT-57 verifier request-object signing (FAM-277) separately [data/3-replacement-map.csv:FAM-06, FAM-08, FAM-09, FAM-11, FAM-12, FAM-277] [data/3-external-interfaces.csv:EXT-20, EXT-21, EXT-57] | Use the per-exchange checks below to confirm delivery and complete-message fit at each actual recipient and rehearse each rollback separately; wallet support and fit are unknown until verified. |
 | Passkeys, OTP and password credentials | Stage new enrollment against document 2's [Future-state business rules](2-business-rules-and-security.md#future-state-business-rules) and preserve existing authorized credentials during coexistence. | Notify browser, authenticator and user-support owners and test compatible enrollment and refusal independently. |
 | Cluster, Operator-to-server and custody | Stage trust, rollout and rotation across peers, verifying authenticated membership and separate Keycloak hops; back up key and secret stores before changing format [data/3-external-interfaces.csv:EXT-40, EXT-41] [data/3-replacement-map.csv:FAM-03, FAM-21]. | Notify node, Operator and backup owners; verify old and new reads and rehearse paired recovery; do not remove the last authorized key or trust anchor. |
 
@@ -693,11 +719,10 @@ Qualify hybrid and approved classical routes per TLS hop; record proxy-owned or 
 | EXT-77, EXT-78 | Registration and browser authorization: preserve the applicable registration credential or signed authorization request and qualify each endpoint's policy separately [data/3-external-interfaces.csv:EXT-77, EXT-78]. | T-14, T-32, T-55 and applicable T-34 and T-36: verify the complete carrier and each endpoint's bounds. | Restore the prior authorized client metadata and request policy. |
 | EXT-79 | PAR: retain configured client authentication or identification; stage permitted inline request objects and any required DPoP proof separately [services/src/main/java/org/keycloak/protocol/oidc/par/endpoints/ParEndpoint.java:L100-L127, L188-L223, L279-L290]. | T-14, T-34 to T-36, T-42, T-52, T-55: verify form and stored-object fit, reject input `request_uri`, and verify the returned reference at authorization [data/3-limit-checks.csv:LC-286, LC-287]. | Restore the approved PAR client and object policy without relaxing proof requirements. |
 | EXT-80 | Preserve approved CIBA client authentication and stage the applicable initiation carrier separately from later direct-JWE consumers in document 3's [Encoded-message limits](3-target-design.md#encoded-message-limits) and document 4's [Complete-message checks](4-requirements-and-acceptance.md#complete-message-checks). | T-14, T-34, T-35, T-36, T-55: check ordinary fields where allowed, signed form or reference fit and the `auth_req_id` initiation response independently of redemption [data/3-limit-checks.csv:LC-184, LC-188, LC-216]. | Restore approved CIBA client and signed-request settings without changing redemption. |
-| EXT-04, EXT-24, EXT-86 | Outbound logout and CIBA requests or notifications: stage permitted signed artifacts where used and preserve each callback credential and outcome. | T-13, T-32, T-55: verify receipt, credential checks and the intended result. | Restore the prior signing or callback policy and approved destination. |
-| EXT-25 | No format change: preserve the authenticated CIBA result callback and its correlation state. | T-04, T-55: verify protected listener behavior and the expected callback result. | Restore the approved callback policy and route. |
+| EXT-04, EXT-24, EXT-86 | Outbound logout and CIBA requests or notifications: stage permitted signed artifacts where used and preserve each callback credential and outcome; the shipped HTTP authentication channel request on EXT-24 always carries a realm-signed `Authorization: Bearer` credential [services/src/main/java/org/keycloak/protocol/oidc/grants/ciba/channel/HttpAuthenticationChannelProvider.java:L82-L85, L99-L111] [server-spi-private/src/main/java/org/keycloak/http/simple/SimpleHttpRequest.java:L150-L153] | T-13, T-32, T-55: verify receipt, credential checks and the intended result; before EXT-24 cutover, require T-34/AC-05 fit for the complete encoded FAM-04 bearer header under the deployed HTTP scheme, version and framing, with bytes, effective limits and observed fit at the channel listener and each applicable intermediary | Restore the prior signing or callback policy and approved destination. |
+| EXT-25 | CIBA return leg: Keycloak verifies the realm-signed `Authorization: Bearer` credential through CB-IAM-5382 (FAM-04) before correlating the callback to the pending request and client [services/src/main/java/org/keycloak/protocol/oidc/grants/ciba/endpoints/BackchannelAuthenticationCallbackEndpoint.java:L74-L78, L110-L128, L135-L155, L214-L216] [services/src/main/java/org/keycloak/jose/jws/DefaultTokenManager.java:L91-L114]; stage the new verification key alongside the old before switching issuance to the approved FAM-04 signing algorithm | T-04 for the applicable main-listener TLS policy; T-13 for the accepted callback; T-15 for refusal of missing or invalid credentials; T-25 for acceptance with both authorized key generations during overlap and refusal after the old key is disabled; T-55 for the callback record, including correlation, cancellation and denial outcomes independently of EXT-24; before switching, require separate T-34/AC-05 fit for the complete encoded callback header at the main listener under the deployed HTTP framing and at each applicable HTTP-inspecting proxy [data/3-limit-checks.csv:LC-001, LC-002, LC-004] | Rehearse in T-32: restore the prior approved signer and callback route for the affected CIBA rollout only; retain verification support and the old and new authorized keys; preserve pending request correlation until in-flight callbacks settle. |
 | EXT-07 | No format change: qualify the inbound broker authorization callback; preserve state and the code or OAuth error, with ID token verification handled after redemption [services/src/main/java/org/keycloak/broker/oidc/AbstractOAuth2IdentityProvider.java:L901-L950] [services/src/main/java/org/keycloak/broker/oidc/OIDCIdentityProvider.java:L272-L282]. | T-33, T-47, T-55: verify the Keycloak TLS hop and callback session correlation, code and error handling. | Restore the approved callback URI and route without relaxing state checks. |
 | EXT-47, EXT-90 | No format change: preserve the authorization redirect to the provider and the separate logout return state [data/3-external-interfaces.csv:EXT-47, EXT-90]. | T-55: verify state and result by direction; qualify only the inbound callback's applicable Keycloak TLS hop. | Restore the approved broker redirects and callback route. |
-| EXT-48, EXT-49, EXT-89 | Preserve approved OIDC token, UserInfo and logout outcomes and keep the current FAM-263 profile on authorized redemption routes under their applicable EXC-238 disposition pending qualification under document 3's [Encoded-message limits](3-target-design.md#encoded-message-limits). | T-07, T-14 and FR-61/T-55: record the protected route, target signature verification, complete assertion fit (LC-308) and the grant outcome for EXT-48 and EXT-123 independently of the `client_secret_jwt` results (LC-309 and LC-310). | Restore the approved upstream endpoint and outbound signer for the affected grant and retain authorized reader and key support until validity, cache refresh and in-flight settlement are confirmed. |
 | EXT-05, EXT-17, EXT-18, EXT-19, EXT-50 | Peer key and metadata retrieval: preserve issuer, trust domain or client identity and verify overlapping peer keys by type and use. | T-07, T-14, T-55: verify trusted fetch and use of the correct key by the applicable consumer. | Restore the approved source and previous verification keys. |
 | EXT-69, EXT-70 | Signed OAuth and CIBA request objects: stage permitted signer keys and accepted encodings from approved endpoints. | T-14, T-15, T-55: verify signatures, refusal and applicable complete-message limits. | Restore prior authorized keys and request-object settings. |
 | EXT-74, EXT-88 | Realm JWKS and discovery: publish both eligible key generations and verify the registered algorithm metadata independently. | T-25, T-47: verify working keys and metadata without treating advertisement as client approval. | Restore the signer separately; keep both authorized key generations published through the applicable reader refresh and settlement checks. |
@@ -707,8 +732,8 @@ Qualify hybrid and approved classical routes per TLS hop; record proxy-owned or 
 | EXT-52, EXT-53 | SAML metadata: stage peer verification and encryption keys for their designated use. | T-19, T-32, T-55: verify metadata refresh and authorized reads across rotation. | Restore the approved metadata source only with continued key access for authorized reads from both generations. |
 | EXT-54, EXT-55, EXT-56 | SOAP artifact resolution: retain the specified artifact identifier format and stage signing by role and binding. | T-19, T-37, T-44: verify each SOAP direction and identifier contract. | Restore the approved binding and verifier keys without rewriting issued identifiers. |
 | EXT-15, EXT-16, EXT-82 | Keep the existing signer for compatibility only under an active, scoped EXC-17 approval, using document 2's [Current-state business rules](2-business-rules-and-security.md#current-state-business-rules) and [Future-state business rules](2-business-rules-and-security.md#future-state-business-rules) and document 3's [Replacement map and gates](3-target-design.md#replacement-map-and-gates) to decide when to promote WI-056. | T-21, T-34, T-55: verify the signed event, delivery outcome and receiver bound separately for push and poll. | Restore the previous approved stream configuration and signer. |
-| EXT-20, EXT-21, EXT-57 | Wallet issuance, presentation and request retrieval: stage the approved profile separately by format and direction. | T-22, T-40 and T-41 where applicable: verify actual consumer support and full SD-JWT or mdoc fit. | Restore prior approved issuer or verifier policy and preserve authorized credential reads. |
-| EXT-26, EXT-83 | Docker registry tokens: preserve the client relay and stage a signing change only after the registry accepts the token profile. | T-13, T-34, T-49: verify issuance and registry-side verification independently of transport. | Restore the approved signer and retained verification key. |
+| EXT-20, EXT-21, EXT-57 | EXT-20: gate FAM-12 issued credential signatures on the proof format and support from the issuer, issuance wallet and independent verifier; EXT-21: qualify wallet presentation by format and mode with the wallet and Keycloak verifier and require a registered JOSE profile for FAM-06 changes to encrypted-response key management; EXT-57: gate FAM-277 verifier request-object signing on the signed request profile and wallet acceptance of the certificate-bound verifier identity | EXT-20: use T-22 for independent issuer-proof verification and T-40 or T-41 for full SD-JWT or mdoc issuance fit; EXT-21: use T-22 for the presentation outcome, T-40 for plain and encrypted SD-JWT form fit, and T-41 for mdoc only after its presentation profile and verifier qualify; prove target decryption with T-17 where applicable; EXT-57: use T-22 for retrieval, require the presentation wallet to verify the request signature, and use T-34 for fit of the full signed response, including its certificate; record complete encoded size, effective limit and fit at each actual recipient and applicable intermediary for AC-05; keep the rollout gated while support or fit is unverified [data/4-tests.csv:T-17, T-22, T-34, T-40, T-41] | Rehearse separately in T-32: restore the EXT-20 issuer profile and preserve authorized credential reads; restore EXT-21 presentation settings and retain decryption for authorized in-flight responses without allowing plaintext where encryption was required; restore the EXT-57 signer and retain wallet trust in both authorized signing certificates while still-valid requests need them. |
+| EXT-26, EXT-83 | Docker registry tokens: preserve the client relay and stage a signing change only after the registry accepts the token profile [data/3-external-interfaces.csv:EXT-26, EXT-83] | T-13 and T-49: verify issuance and registry-side verification independently of transport; before cutover, require separate passing T-34/AC-05 FAM-04 checks for the complete JSON token response, including metadata, received by the Docker client (EXT-83) and the complete relayed `Authorization: Bearer` header received by the registry (EXT-26); for each exchange, record the deployed HTTP scheme, version and framing, encoded bytes, effective limits and observed fit at the recipient and each applicable intermediary | Restore the approved signer and retained verification key. |
 
 For EXT-36, RUN records scrape evidence separately from health and Admin REST.
 Any interim bypass needs active, expiring EXC-29 approval and does not qualify as a pass.
@@ -731,7 +756,7 @@ Apply the same per-exchange notice and TLS rules to the additional Realm IAM exc
 | EXT-117 | Stage realm access-token signing per resource-server client and any DPoP proof behind its separate gate; retain the HMAC-protected permission ticket [data/3-external-interfaces.csv:EXT-117] [data/3-replacement-map.csv:FAM-04, FAM-30, FAM-247]. | T-34, T-42, T-55: check access-token and applicable proof headers; verify signed ticket issuance separately from stored-ticket creation. | Restore access-token and proof policy with approved old keys; retain authorized ticket reads. |
 | EXT-118, EXT-203 to EXT-206 | Stage realm access tokens and applicable DPoP proofs; preserve stored-ticket JSON, caller checks and the distinct list and count contracts [data/3-external-interfaces.csv:EXT-118, EXT-203 to EXT-206]. | T-34, T-42, T-55: check complete headers, authorized create, update, delete, list and count, and refusal outside the caller's permissions. | Restore approved token and proof policy without resurrecting deleted tickets or undoing committed grants. |
 | EXT-119, EXT-207 to EXT-210 | Stage realm access tokens and applicable DPoP proofs; preserve owner-managed policy and the caller's policy scope [data/3-external-interfaces.csv:EXT-119, EXT-207 to EXT-210]. | T-34, T-42, T-55: check complete headers and create, read, list, update and delete under the registered owner rules. | Restore approved token and proof policy without broadening owner access. |
-| EXT-124 to EXT-126 | Retain the legacy signed text actions; stage the realm signing profile only after each adapter verifies the new key, with old and new public keys available [core/src/main/java/org/keycloak/representations/adapters/action/AdminAction.java:L93-L94] [services/src/main/java/org/keycloak/jose/jws/DefaultTokenManager.java:L205-L240]. | T-07, T-47, T-55: qualify the outbound HTTPS hop and confirm logout, not-before policy and per-node availability separately. | Restore the approved Admin URL, realm signer and retained verification keys. |
+| EXT-124 to EXT-126 | Retain the legacy signed `text/plain` POST actions and stage the realm signing profile only after each adapter verifies the new key, with old and new public keys available [data/3-external-interfaces.csv:EXT-124, EXT-125, EXT-126] [services/src/main/java/org/keycloak/jose/jws/DefaultTokenManager.java:L205-L240] | T-07, T-47, T-55: qualify HTTPS where used and confirm logout (EXT-124), not-before policy (EXT-125) and per-node availability (EXT-126) separately; before cutover, require separate passing T-34/AC-05 FAM-04 checks for the complete encoded POST body of each action under its deployed HTTP scheme, version and framing; record bytes, effective limits and observed fit at each receiving adapter endpoint and applicable intermediary | Restore the approved Admin URL, realm signer and retained verification keys. |
 | EXT-133 | Preserve the adapter's dynamic metadata fetch and stage overlapping external IdP signing certificates; qualify the packaged client's HTTPS trust independently of server settings and trust-container migration [data/3-external-interfaces.csv:EXT-133] [data/3-replacement-map.csv:FAM-08, FAM-21]. | T-07, T-55: verify descriptor parsing, signing-key refresh and HTTPS negotiation on the adapter's route. | Restore the approved descriptor URL, trust settings and verification certificates. |
 | EXT-134 to EXT-136, EXT-195 to EXT-197 | No format change: preserve the packaged client's SCIM methods and configured authorization; qualify the client-to-SCIM HTTPS route separately from token acquisition [data/3-external-interfaces.csv:EXT-134 to EXT-137, EXT-195 to EXT-197]. | T-07, T-55: exercise resource GET, create and search POST, replacement PUT, PATCH and DELETE with the selected credential. | Restore the approved SCIM endpoint, client trust and authorization settings without reverting resource operations. |
 | EXT-137 | No format change: preserve the packaged client's external issuer grant and qualify its HTTPS hop separately from the SCIM hop [data/3-external-interfaces.csv:EXT-137]. | T-07, T-55: verify client credentials and authorized use of the returned token at the SCIM server. | Restore the approved issuer configuration and client trust. |
@@ -764,8 +789,11 @@ Apply the same notice, verification and rollback steps to the broker, directory,
 | EXT-115 | No format change: qualify bridge HTTPS for the service credential form POST; retain CSRF, cookie and Referer handling [federation/ipatuura/src/main/java/org/keycloak/ipatuura_user_spi/Ipatuura.java:L75-L103]. | T-07, T-33, T-55: verify the TLS hop and session establishment without recording credentials or cookies. | Restore approved client transport and trust; retain service credential and session checks. |
 | EXT-116 | No format change: qualify bridge HTTPS for delegated user password validation under the bridge session [federation/ipatuura/src/main/java/org/keycloak/ipatuura_user_spi/Ipatuura.java:L106-L122]. | T-07, T-33, T-55: verify the TLS hop and accepted and refused outcomes without recording passwords. | Restore the approved protected bridge route without bypassing validation. |
 | EXT-121 | Browser relay for upstream RP-initiated logout, with no Keycloak signing or verification change: forward the upstream-issued `id_token_hint` unchanged when enabled and available [services/src/main/java/org/keycloak/broker/oidc/OIDCIdentityProvider.java:L185-L217, L762-L769]; keep FAM-05 at actual token redemption and signature verification [data/3-external-interfaces.csv:EXT-48] [data/3-replacement-map.csv:FAM-05] | T-47, T-55: verify the complete redirect to the configured logout URL, including `state`, the broker return URI in `post_logout_redirect_uri`, `client_id` as configured, and hint pass-through or omission [services/src/main/java/org/keycloak/broker/oidc/OIDCIdentityProvider.java:L185-L207]; verify return state under EXT-90 [services/src/main/java/org/keycloak/broker/oidc/OIDCIdentityProvider.java:L239-L265]; qualify upstream acceptance of old and new upstream-issued hints only if the upstream hint profile changes; exclude the browser-to-upstream hop from Keycloak TLS evidence | Restore the approved logout route and hint settings. |
-| EXT-122 | Follow the internal Keycloak broker rollout for the signed legacy `k_logout` callback, separate from the realm OIDC backchannel endpoint [services/src/main/java/org/keycloak/broker/oidc/KeycloakOIDCIdentityProvider.java:L51-L105] [data/3-external-interfaces.csv:EXT-122]. | T-33, T-47: verify applicable Keycloak TLS, action and authorized session outcome under the configured signature policy; exclude from T-55. | Restore the matched internal route, signer and verifier settings without relaxing action or signature checks. |
-| EXT-123 | Preserve the approved refresh grant and configured client authentication; gate any private-key JWT cutover on the result for this grant under document 3's [Encoded-message limits](3-target-design.md#encoded-message-limits). | T-07, T-33, T-47, T-55: verify protected transport, independent FAM-263 signature and fit where applicable (LC-308), and refresh-token retention or replacement, with separate symmetric assertion results. | Restore the approved upstream endpoint, client authentication and trust while retaining authorized reads for both generations as applicable. |
+| EXT-122 | Follow the internal Keycloak broker rollout for the signed legacy `k_logout` callback, separate from the realm OIDC backchannel endpoint [services/src/main/java/org/keycloak/broker/oidc/KeycloakOIDCIdentityProvider.java:L51-L105] [data/3-external-interfaces.csv:EXT-122] | T-33, T-47: verify applicable Keycloak TLS, action and authorized session outcome under the configured signature policy; before cutover, require T-34/AC-05 FAM-04 fit for the complete encoded `text/plain` POST body under the deployed HTTP scheme, version and framing; record bytes, effective limits and observed fit at the receiving Keycloak broker callback and each applicable intermediary; exclude this internal exchange from the counted T-55 rollup, not from capacity acceptance | Restore the matched internal route, signer and verifier settings without relaxing action or signature checks. |
+| EXT-48 | WI-492 stages FAM-263 private-key JWT for upstream authorization-code redemption only after the profile, signer and peer gates for that issuer and grant pass | T-07, T-14 and FR-61/T-55: verify protected transport, peer signature verification and authorized code redemption; require LC-308 assertion fit and the separate FAM-263 full encoded private-key form fit for EXT-48 at the upstream endpoint and each applicable inspecting intermediary | Restore the approved code-grant signer, upstream route and trust without changing refresh; retain authorized peer verification keys until in-flight assertions settle. |
+| EXT-123 | WI-492 stages FAM-263 private-key JWT for upstream refresh-token redemption only after the profile, signer and peer gates for that issuer and grant pass | T-07, T-33, T-47 and FR-61/T-55: verify protected transport, peer signature verification, successful refresh and retention or replacement of the refresh token; require LC-308 assertion fit and the separate FAM-263 full encoded private-key form fit for EXT-123 at the upstream endpoint and each applicable inspecting intermediary | Restore the approved refresh-grant signer, upstream route and trust without changing code redemption or discarding a valid replacement refresh token; retain authorized peer verification keys until in-flight assertions settle. |
+| EXT-49 | Preserve the upstream UserInfo request and claims policy independently of WI-492 [data/3-external-interfaces.csv:EXT-49] | T-07, T-14 and T-55: verify protected transport, accepted bearer credentials and authorized claims, including signature verification when configured | Restore the approved UserInfo route and verification settings without changing token-grant signing. |
+| EXT-89 | Preserve direct upstream OIDC backchannel logout and configured ID token hint handling independently of WI-492 [data/3-external-interfaces.csv:EXT-89] | T-07, T-47 and T-55: verify the configured request, upstream response and applicable transport on the direct logout route | Restore the approved logout endpoint and hint settings without changing token-grant signing. |
 | EXT-127, EXT-129 | No format change: stage protected outbound email GETs with the authorized user access token [data/3-external-interfaces.csv:EXT-127, EXT-129]. | T-07, T-33, T-55: verify Bitbucket lookup without making email failure block sign-in; verify GitHub primary email lookup only when the profile lacks email [services/src/main/java/org/keycloak/social/bitbucket/BitbucketIdentityProvider.java:L64-L81] [services/src/main/java/org/keycloak/social/github/GitHubIdentityProvider.java:L151-L172, L189-L215]. | Restore the approved email routes and trust without changing scopes or profile behavior. |
 | EXT-131 | No format change: qualify LinkedIn HTTPS discovery independently of the token and UserInfo calls [services/src/main/java/org/keycloak/social/linkedin/LinkedInOIDCIdentityProviderFactory.java:L53-L57, L69-L108]. | T-07, T-33, T-55: verify the issuer, endpoint and JWKS metadata consumed by the broker and the protected hop. | Restore the approved discovery source and client trust. |
 | EXT-132 | No format change: qualify the configured OpenShift OAuth metadata GET over HTTPS where used [services/src/main/java/org/keycloak/social/openshift/OpenshiftV4IdentityProvider.java:L30-L59]. | T-07, T-33, T-55: verify the returned authorization and token endpoints; claim no TLS result for HTTP. | Restore the approved cluster metadata URL and client trust. |
@@ -981,7 +1009,7 @@ Use the sign-off populations and thresholds below [4-requirements-and-acceptance
 | AC-02 | Zero TEST, TOOLING or VENDORED Q-VULN-KX or Q-VULN-SIG assets without an approved, active exception; apply the same T-48 census, search coverage and omission checks to baseline and newly introduced fixture, build, release and vendor assets. |
 | AC-03 | Require zero PROD CLASSICAL-WEAK or UNKNOWN assets without an approved, active exception and reconcile baseline and newly discovered assets against T-48's release census and search coverage. |
 | AC-04 | Require one T-55 pass per distinct counted counterparty key covering applicable exchanges in document 3's [External interfaces](3-target-design.md#external-interfaces), excluding the uncounted rows from the rollup. |
-| AC-05 | Require all baseline and added capacity checks to fit with zero failures or unknowns, using document 3's [Encoded-message limits](3-target-design.md#encoded-message-limits) and document 4's [Complete-message checks](4-requirements-and-acceptance.md#complete-message-checks) to record the complete encoded size, effective limit and actual consumer result per check ID. |
+| AC-05 | Require all baseline and added capacity checks to fit with zero failures or unknowns; record the complete encoded size, effective limit and actual consumer result per check ID; reconcile the FAM-04 T-34 evidence by exchange and consumer: EXT-24 authentication-channel header, EXT-25 CIBA return header at the Keycloak main listener, EXT-83 Docker client JSON response, EXT-26 registry header, EXT-122 broker callback body, and EXT-124, EXT-125 and EXT-126 adapter POST bodies. |
 | AC-06 | Require T-48 to show that every targeted component reaches its target in document 3's [Agility by component and area](3-target-design.md#agility-by-component-and-area), reconciling the final CBOM against the asset unit in document 2's [Inventory and risk](2-business-rules-and-security.md#inventory-and-risk). |
 | AC-07 | Across all PROD selection points, require zero at agility level 1 without an approved, active recorded exception, including single-choice operations such as internal-token signing, which currently uses fixed `HS512` [services/src/main/java/org/keycloak/jose/jws/DefaultTokenManager.java:L205-L223] [server-spi-private/src/main/java/org/keycloak/models/Constants.java:L73-L74]; reconcile with T-48 [data/4-tests.csv:T-48]. |
 | AC-08 | Derive eligible component and family pairs from final CBOM selection points and applicable policy permitting at least two authorized alternatives [data/2-business-rules.csv:BR-F-07]. |
@@ -990,8 +1018,12 @@ Use the sign-off populations and thresholds below [4-requirements-and-acceptance
 
 For AC-03, join every PROD UNKNOWN asset to its resolution work item, evidence and final disposition even if it is excepted or belongs to a mode-none family.
 Report missing AC-03 items separately from unexplained census omissions, since an exception does not waive the work item.
-For AC-05, use T-33 through T-42 and any other tests applicable to the check ID to record capacity at the actual consumer.
-For AC-05, use T-55 to record the upstream private-key JWT assertion result (LC-308), the shared-secret assertion value (LC-309) and the complete form body (LC-310) separately for EXT-48 and EXT-123 at the configured consumer and each applicable HTTP-inspecting intermediary.
+For AC-05, use T-33 through T-42 and any other tests applicable to the check ID to record capacity at the actual consumer, following document 3's [Encoded-message limits](3-target-design.md#encoded-message-limits) and document 4's [Complete-message checks](4-requirements-and-acceptance.md#complete-message-checks).
+For each FAM-04 carrier listed above, record separate synthetic T-34 evidence of the deployed HTTP scheme, version and framing, complete encoded bytes, effective bounds and observed fit at each recipient and applicable HTTP-inspecting intermediary.
+For bearer carriage, measure the complete authorization field and the aggregate headers where bounded, using HTTP/1.1 header lines or the HTTP/2 uncompressed header list as applicable.
+Leave unverified sizes, limits and fit unknown; do not substitute a TLS result, a sender's limit or another consumer's result.
+For AC-05, use T-55 to record the encoded size, effective limit and fit of both the complete private-key JWT assertion (LC-308) and the separate full URL-encoded private-key form (FAM-263 by exchange in [data/3-limit-checks.csv](data/3-limit-checks.csv)) for EXT-48 and EXT-123 at the configured upstream endpoint and each applicable HTTP-inspecting intermediary.
+Record the shared-secret JWT assertion value (LC-309) and full shared-secret form (LC-310) separately for both grants under AC-05; neither result gates WI-492 [data/3-limit-checks.csv:LC-309, LC-310].
 For AC-06, list the asset and active approved exception ID for every excluded selection point beside its component score and record negotiation and rotation evidence separately for each applicable hybrid point.
 For AC-08, reconcile each eligible pair to a passed T-02 setting change and joined operation test on the same artifacts, with only the setting changed, or to an evidenced inapplicability decision [data/4-tests.csv:T-02].
 Credit shared AC-08 evidence explicitly by pair, including RUN/FAM-33 alongside RUN/FAM-01 when both qualify, without counting pending or exception-only outcomes.
@@ -1045,7 +1077,7 @@ Use [Technical Specification:2.1, 5.1.1, 5.1.2, 5.1.4, 6.3.3, 6.4.3, 6.6, 8.5] f
 | [RFC 9881](https://www.rfc-editor.org/info/rfc9881), [RFC 9909](https://www.rfc-editor.org/info/rfc9909), [RFC 9935](https://www.rfc-editor.org/info/rfc9935) and [TLS ML-DSA](https://datatracker.ietf.org/doc/draft-ietf-tls-mldsa/) | The X.509 RFCs are published Proposed Standards and the TLS authentication profile is not yet a published standard; use document 2's [Evidence appendix](2-business-rules-and-security.md#evidence-appendix) for scope and hold TLS certificate rollout until that profile and its peers qualify. |
 | [XML security identifiers](https://datatracker.ietf.org/doc/draft-eastlake-rfc9231bis-xmlsec-uris/); `org.apache.santuario:xmlsec` 3.0.6 [data/2-dependency-crypto.csv:DEP-391] | The proposed identifiers are not yet a published standard; use document 2's [Evidence appendix](2-business-rules-and-security.md#evidence-appendix) and [Dependency evidence](2-business-rules-and-security.md#dependency-evidence), and promote only a compatible release verified with a published SAML profile and actual partners. |
 | [Bouncy Castle Java FIPS](https://www.bouncycastle.org/download/bouncy-castle-java-fips/) | Use the managed and deployer-supplied version evidence in document 3's [Version and dependency gates](3-target-design.md#version-and-dependency-gates) to record exact artifact capability and validation in WI-082 separately from product qualification in WI-432. |
-| [OpenID CAEP Interoperability Profile 1.0](https://openid.net/specs/openid-caep-interoperability-profile-1_0.html#section-2.6) | The profile is not yet a published standard; for the FAM-11 gate below, use document 2's [Evidence appendix](2-business-rules-and-security.md#evidence-appendix) for profile scope and [Current-state business rules](2-business-rules-and-security.md#current-state-business-rules) for stream signing. |
+| [OpenID CAEP Interoperability Profile 1.0](https://openid.net/specs/openid-caep-interoperability-profile-1_0.html#section-2.6) | See document 2's [Evidence appendix](2-business-rules-and-security.md#evidence-appendix) for publication status and profile scope and its [Current-state business rules](2-business-rules-and-security.md#current-state-business-rules) for stream signing. |
 | [NIST IR 8547](https://csrc.nist.gov/pubs/ir/8547/final) | Final transition guidance, October 2026; deployment applicability is addressed in RSK-03. |
 
 For FAM-11, keep WI-056 open until the receiver adopts a CAEP profile that permits ML-DSA-65 and interoperability evidence shows, independently for each applicable push or poll mode, that the transmitter signs and the receiver verifies ML-DSA-65 Security Event Tokens [data/3-replacement-map.csv:FAM-11] [data/5-backlog.csv:WI-056].
