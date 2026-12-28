@@ -236,7 +236,7 @@ RFC 10024 gives X25519MLKEM768 a 1,216-byte client share and a 1,120-byte server
 These sizes establish neither full-envelope fit nor protocol or peer support.
 For updated X.509 subject and authority key identifiers, verify the full DER certificate or chain at its consumer; the changed encoding and effective allowance remain unknown [data/3-limit-checks.csv:LC-311].
 A family fits only when every applicable row fits; any failed comparison takes precedence over unknown, and a family with no applicable check is `not applicable` with its reason [data/3-replacement-map.csv:fit].
-There are 307 checks: 88 `fits`, 3 `does not fit` and 216 `unknown`; the family results are 6 `fits`, 2 `does not fit`, 56 `unknown` and 123 `not applicable` [data/3-limit-checks.csv:fit] [data/3-replacement-map.csv:fit].
+There are 316 checks: 88 `fits`, 3 `does not fit` and 225 `unknown`; the family results are 6 `fits`, 2 `does not fit`, 56 `unknown` and 123 `not applicable` [data/3-limit-checks.csv:fit] [data/3-replacement-map.csv:fit].
 
 | Checks and consumer | Boundary and implication |
 | ------------------------------ | ---------------------------------------------------------------------- |
@@ -245,7 +245,8 @@ There are 307 checks: 88 `fits`, 3 `does not fit` and 216 `unknown`; the family 
 | LC-029 to LC-031, LC-282 and LC-283: `client_assertion` | Both modeled ML-DSA-65 assertions fit the form attribute but exceed the stock decoded limit [data/3-limit-checks.csv:LC-029 to LC-031, LC-282, LC-283]. |
 | LC-035 to LC-054: SAML Redirect and POST | Modeled signed or encrypted POST attributes fit; FAM-09 Redirect fit is unknown [data/3-limit-checks.csv:LC-037, LC-040, LC-042, LC-047, LC-052]. |
 | LC-094, LC-235 and LC-236: SAML ArtifactResolve requests | Check the incoming request at Keycloak and the outgoing requests at their respective peers; SourceID format is a separate constraint. |
-| LC-362 to LC-370: SAML ArtifactResponse on EXT-56 | Check response capacity separately at the HTTP reader, SOAP parser and each HTTP-inspecting intermediary. |
+| LC-392 to LC-400: Encrypted SAML ArtifactResponse on EXT-55 | Check the complete assertion-encrypted SOAP reply from Keycloak at the service provider's HTTP reader and SOAP parser and at each HTTP-inspecting intermediary [data/3-limit-checks.csv:LC-392 to LC-400]. |
+| LC-362 to LC-370: Encrypted SAML ArtifactResponse on EXT-56 | Check the reply from the upstream identity provider separately at Keycloak's HTTP client reader and SOAP parser and at each HTTP-inspecting intermediary [data/3-limit-checks.csv:LC-362 to LC-370]. |
 | FAM-08: Signed SAML artifact SOAP on EXT-54, EXT-55 and EXT-56 | Check each complete `ArtifactResolve` request and `ArtifactResponse` reply at the receiving HTTP and SOAP boundaries and at each HTTP-inspecting intermediary on both legs; fit is unknown [data/3-limit-checks.csv:family_id, interface_ids, consumer]. |
 | LC-055 to LC-060: WebAuthn, security events and wallet messages | The FAM-13 and FAM-35 examples fit the Keycloak registration and authentication form fields; these checks do not establish authenticator, browser, intermediary, event receiver or wallet support [data/3-limit-checks.csv:LC-055 to LC-060]. |
 | LC-061 to LC-073, LC-089 to LC-093, LC-196 to LC-199: TLS and certificate objects | Separate checks for hellos, chains and authentication proofs on each hop; peer fit and negotiation unknown |
@@ -285,6 +286,20 @@ Keycloak's default resolver hashes the UTF-8 entity ID with SHA-1 [services/src/
 The proposed full 32-byte SHA-256 SourceID needs an agreed format and compatible resolvers, regardless of the Keycloak SOAP cap [data/3-limit-checks.csv:LC-094].
 For outgoing requests, check the service provider's SOAP request allowance on EXT-54 (LC-235) and the upstream identity provider's on EXT-56 (LC-236) [data/3-limit-checks.csv:LC-235, LC-236].
 
+**Encrypted SAML ArtifactResponse on EXT-55 (LC-392 to LC-400).**
+When the service provider's client configuration requires encryption, Keycloak replaces the `Assertion` with an `EncryptedAssertion` after any assertion signature and before any document signature, then returns the complete SOAP `ArtifactResponse` [services/src/main/java/org/keycloak/protocol/saml/SamlService.java:L1432-L1479] [saml-core/src/main/java/org/keycloak/saml/BaseSAML2BindingBuilder.java:L196-L205, L310-L325].
+Measure the complete reply, including SOAP framing, status and correlation, the embedded `Response`, encryption markup and encoded ciphertext, and any signatures, `KeyInfo` and certificates as serialized.
+Use the body representation each HTTP reader or intermediary counts and the XML bytes supplied to the service provider's SOAP parser.
+Keycloak's incoming request cap and the EXT-56 `SimpleHttp` read cap do not establish any of these bounds [services/src/main/java/org/keycloak/protocol/saml/SamlService.java:L1208-L1218, L1458-L1479] [services/src/main/java/org/keycloak/broker/saml/SAMLIdentityProvider.java:L574-L584] [data/3-limit-checks.csv:LC-392 to LC-400].
+
+| Family | Service provider HTTP body reader | Service provider SOAP parser | Each HTTP-inspecting intermediary |
+| --- | --- | --- | --- |
+| FAM-09 | LC-392 | LC-393 | LC-394 |
+| FAM-10 | LC-395 | LC-396 | LC-397 |
+| FAM-29 | LC-398 | LC-399 | LC-400 |
+
+The deployed limits, complete encoded sizes and fit remain unknown; record each boundary result in T-37 for AC-05 separately from the EXT-56 response and its separate NameID encryption cases [data/3-limit-checks.csv:LC-362 to LC-370, LC-392 to LC-400] [data/4-tests.csv:T-37] [4-requirements-and-acceptance.md:AC-05].
+
 **SAML ArtifactResponse on EXT-56 (LC-362 to LC-370).**
 The upstream identity provider returns the `ArtifactResponse` to the broker in reply to its SOAP request [services/src/main/java/org/keycloak/broker/saml/SAMLIdentityProvider.java:L574-L584].
 `SimpleHttp` reads the response before the SAAJ message factory parses the envelope [services/src/main/java/org/keycloak/protocol/saml/profile/util/Soap.java:L298-L313].
@@ -306,7 +321,7 @@ All nine fits are unknown; record the complete size and effective limit per chec
 **FAM-08: Signed SAML artifact SOAP.**
 Use the complete signed `ArtifactResolve` and `ArtifactResponse` SOAP envelopes for each applicable signing configuration on EXT-54, EXT-55 and EXT-56 [data/3-external-interfaces.csv:EXT-54, EXT-55, EXT-56].
 Select the checks in the [limit register](data/3-limit-checks.csv) by `family_id` (`FAM-08`), exchange in `interface_ids`, and the enforcing `consumer` for the relevant leg [data/3-limit-checks.csv:family_id, interface_ids, consumer].
-These signature checks are separate from the FAM-27 SourceID checks, the FAM-09, FAM-10 and FAM-29 response encryption checks on EXT-56, and direct SOAP logout on EXT-101 (LC-306 and LC-307) [data/3-limit-checks.csv:LC-094, LC-235, LC-236, LC-362 to LC-370, LC-306, LC-307].
+These signature checks are separate from the FAM-27 SourceID checks, the FAM-09, FAM-10 and FAM-29 response encryption checks on EXT-55 and EXT-56, and direct SOAP logout on EXT-101 (LC-306 and LC-307) [data/3-limit-checks.csv:LC-094, LC-235, LC-236, LC-306, LC-307, LC-362 to LC-370, LC-392 to LC-400].
 
 | Exchange | ArtifactResolve request consumers | ArtifactResponse reply consumers |
 | --- | --- | --- |
@@ -444,7 +459,7 @@ Route transition failures to the responsible owner rather than retrying with an 
 ### External interfaces
 
 The [external interface register](data/3-external-interfaces.csv) owns one exchange per direction, including its owner, counterparty role, required capability, evidence and risk link.
-It contains 199 records, including 186 counted exchanges across 54 distinct counterparty keys, and 916 exchange-family pairs [data/3-external-interfaces.csv:counted, counterparty_key, family_ids].
+It contains 199 records, including 186 counted exchanges across 54 distinct counterparty keys, and 919 exchange-family pairs [data/3-external-interfaces.csv:counted, counterparty_key, family_ids].
 Count a counterparty key once per owner across its counted exchanges, sharing the key only when the peer acts in the same role [data/3-external-interfaces.csv:counted, counterparty_key, owner_components].
 The owner counts describe kinds of counterparties, not the unknown number of deployed partners.
 The register catalogs unknown support per exchange and links each unknown to RSK-02 in the [risk register](5-implementation-plan.md#risk-register) [data/3-external-interfaces.csv:evidenced_support, risk_id].
