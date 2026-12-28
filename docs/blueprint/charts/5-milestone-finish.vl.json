@@ -2,11 +2,12 @@
   "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
   "title": {
     "text": "Milestone finish comparison",
-    "subtitle": "Without Blitzy: traditional GSI delivery",
+    "subtitle": "Traditional GSI baseline",
     "anchor": "start"
   },
-  "width": 250,
-  "height": {"step": 20},
+  "padding": 8,
+  "width": 352,
+  "height": {"step": 35},
   "data": {
     "url": "../data/5-schedule-basis.csv",
     "format": {"type": "csv", "parse": {"value": "string"}}
@@ -24,15 +25,33 @@
     ]},
     {"calculate": "datum.approach === 'without' ? 'Without Blitzy' : 'With Blitzy'", "as": "approach_label"},
     {"calculate": "datum.milestone_id + (datum.sequence_step === datum.first_project_step ? ' (first project)' : '') + (datum.sequence_step === datum.last_step ? ' (full codebase)' : '')", "as": "milestone_label"},
-    {"calculate": "datum.milestone_label + ' | ' + datum.approach_label", "as": "finish_row"},
-    {"calculate": "2 * datum.sequence_step + (datum.approach === 'with' ? 1 : 0)", "as": "row_order"}
+    {"calculate": "datum.approach === 'without' ? 90 : 222", "as": "column_start"},
+    {"calculate": "datum.column_start + 124", "as": "column_end"}
   ],
   "encoding": {
+    "x": {
+      "field": "column_start",
+      "type": "quantitative",
+      "scale": {"domain": [0, 352], "nice": false},
+      "axis": {
+        "orient": "top",
+        "title": null,
+        "ticks": false,
+        "domainColor": "#D4DCE6",
+        "values": [0, 214, 346],
+        "labelExpr": "datum.value === 0 ? 'Milestone' : datum.value === 214 ? 'Without Blitzy' : 'With Blitzy'",
+        "labelAlign": {"condition": {"test": "datum.value === 0", "value": "left"}, "value": "right"},
+        "labelFontWeight": "bold",
+        "labelOverlap": false,
+        "labelPadding": 6,
+        "grid": false
+      }
+    },
     "y": {
-      "field": "finish_row",
-      "type": "nominal",
-      "sort": {"field": "row_order", "op": "min", "order": "ascending"},
-      "axis": {"title": null, "domain": false, "ticks": false, "labelPadding": 12, "labelLimit": 0}
+      "field": "sequence_step",
+      "type": "ordinal",
+      "sort": "ascending",
+      "axis": null
     },
     "color": {
       "field": "approach",
@@ -43,10 +62,22 @@
   },
   "layer": [
     {
-      "transform": [{"filter": {"field": "value", "equal": "to be verified"}}],
-      "mark": {"type": "text", "align": "left", "baseline": "middle", "dx": 6},
+      "transform": [
+        {"aggregate": [], "groupby": ["milestone_label", "sequence_step"]},
+        {"calculate": "replace(datum.milestone_label, ' (', '\\n(')", "as": "milestone_display"}
+      ],
+      "mark": {"type": "text", "align": "left", "baseline": "middle", "lineBreak": "\n"},
       "encoding": {
         "x": {"value": 0},
+        "color": {"value": "#172335"},
+        "text": {"field": "milestone_display", "type": "nominal"}
+      }
+    },
+    {
+      "transform": [{"filter": {"field": "value", "equal": "to be verified"}}],
+      "mark": {"type": "text", "align": "right", "baseline": "middle"},
+      "encoding": {
+        "x": {"field": "column_end"},
         "text": {"field": "value", "type": "nominal"},
         "tooltip": [
           {"field": "milestone_label", "type": "nominal", "title": "Milestone"},
@@ -64,11 +95,14 @@
         {"filter": "isNumber(datum.finish_hours) && isFinite(datum.finish_hours) && datum.finish_hours >= 0"},
         {"joinaggregate": [{"op": "max", "field": "finish_hours", "as": "max_finish_hours"}]},
         {"calculate": "datum.max_finish_hours > 0 ? datum.finish_hours / datum.max_finish_hours : 0", "as": "span_fraction"},
+        {"calculate": "datum.column_start + 107 * datum.span_fraction", "as": "column_finish"},
         {"calculate": "datum.value + ' ' + datum.unit", "as": "finish_label"},
+        {"calculate": "replace(datum.value, regexp('(.{18})(?=.)', 'g'), '$1\\n') + '\\n' + datum.unit", "as": "finish_display"},
+        {"calculate": "12 * (length(split(datum.finish_display, '\\n')) - 2)", "as": "wrap_height"},
+        {"calculate": "sequence(1, ceil(datum.wrap_height / 35) + 1)", "as": "continuation_slots"},
         {"calculate": "datum.approach + (datum.conditional === 'yes' ? '-conditional' : '')", "as": "span_style"}
       ],
       "encoding": {
-        "x": {"field": "span_fraction", "type": "quantitative", "scale": {"domain": [0, 1], "nice": false}, "axis": null},
         "tooltip": [
           {"field": "milestone_label", "type": "nominal", "title": "Milestone"},
           {"field": "approach_label", "type": "nominal", "title": "Approach"},
@@ -79,9 +113,20 @@
       },
       "layer": [
         {
-          "mark": {"type": "rule", "strokeWidth": 4},
+          "transform": [
+            {"flatten": ["continuation_slots"], "as": ["slot"]},
+            {"calculate": "datum.sequence_step + 1 - 1 / (datum.slot + 1)", "as": "continuation_step"}
+          ],
+          "mark": {"type": "point", "opacity": 0, "aria": false},
           "encoding": {
-            "x2": {"datum": 0},
+            "y": {"field": "continuation_step", "type": "ordinal", "sort": "ascending", "axis": null},
+            "tooltip": null
+          }
+        },
+        {
+          "mark": {"type": "rule", "strokeWidth": 4, "yOffset": {"expr": "11 + datum.wrap_height"}},
+          "encoding": {
+            "x2": {"field": "column_finish"},
             "strokeDash": {
               "field": "span_style",
               "type": "nominal",
@@ -94,8 +139,11 @@
           }
         },
         {
-          "mark": {"type": "text", "align": "left", "baseline": "middle", "dx": 6},
-          "encoding": {"text": {"field": "finish_label", "type": "nominal"}}
+          "mark": {"type": "text", "align": "right", "baseline": "middle", "yOffset": -12, "lineBreak": "\n", "lineHeight": 12},
+          "encoding": {
+            "x": {"field": "column_end"},
+            "text": {"field": "finish_display", "type": "nominal"}
+          }
         }
       ]
     }

@@ -40,7 +40,7 @@ flowchart TB
         frontMain["Keycloak<br/>Main listener"]
         frontMain -.->|TA26 Query| queryBrowser["Browser<br/>Query redirect"]
         queryBrowser -.->|TA27 Query callback| callback["Application<br/>callback"]
-        frontMain -.->|TA31 Form page| formBrowser["Browser<br/>Form submission"]
+        frontMain -.->|"TA31<br/>Form page"| formBrowser["Browser<br/>Form submission"]
         formBrowser -.->|TA32 Form POST| callback
         frontMain -.->|TA28 Fragment| fragmentBrowser["Browser<br/>Fragment redirect"]
         fragmentBrowser -.->|"TA29 Callback<br/>without fragment"| callback

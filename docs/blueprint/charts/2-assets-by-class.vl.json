@@ -1,6 +1,10 @@
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "title": "Cryptographic assets by class and scope",
+  "title": {
+    "text": ["Cryptographic assets", "by class and scope"],
+    "anchor": "start",
+    "frame": "bounds"
+  },
   "description": "Measured counts of CBOM assets by class and scope tag.",
   "data": {
     "url": "../data/2-cbom.csv",
@@ -13,7 +17,7 @@
       "groupby": ["class", "scope_tag"]
     }
   ],
-  "width": 440,
+  "width": 234,
   "height": { "step": 28 },
   "mark": "bar",
   "encoding": {
@@ -22,7 +26,7 @@
       "type": "quantitative",
       "title": "Measured asset count",
       "stack": "zero",
-      "axis": { "tickMinStep": 1, "format": ",d" }
+      "axis": { "tickCount": 4, "tickMinStep": 1, "format": ",d" }
     },
     "y": {
       "field": "class",
@@ -49,7 +53,7 @@
         "domain": ["PROD", "TEST", "TOOLING", "VENDORED"],
         "range": ["#174d82", "#b6631b", "#7457b4", "#317e66"]
       },
-      "legend": { "orient": "bottom", "columns": 4 }
+      "legend": { "orient": "bottom", "columns": 2 }
     },
     "tooltip": [
       { "field": "class", "type": "nominal", "title": "Class" },

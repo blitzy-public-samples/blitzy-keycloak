@@ -1,6 +1,7 @@
 Unresolved schedule values
 ==========================
 Benchmark inputs for traditional GSI and assisted delivery are `to be verified`.
+157 of the 191 schedule basis rows read `to be verified`: 71 without Blitzy, 81 with Blitzy and 5 for net compression. Each has the evidence term `unknown` and states its formula, and no chart draws a bar for it. No figure was estimated.
 
 - For both approaches, elapsed time, person-hours and staffing are `to be verified` for P1 Proof slice, P2 Representative component, P3 Domain waves, P4 Cross-cutting and completion, and the total, including peak staffing.
 - Milestone finishes are `to be verified` for both approaches at M-01 through M-10. M-03 closes the first project (P1 and P2); M-10 closes the full codebase. The sequence steps are known and are not duration estimates.
@@ -21,6 +22,13 @@ Nine unresolved versions identify three separately installed database driver edg
 
 Material tool limits, check results and validation blockers
 ===========================================================
+Current validation blockers
+
+- Package content: none. Every check of AAP section 0.9.3 passes on this tree; the measured results are under Current package checks.
+- Delivery history: the files were not delivered in the five commits that AAP section 0.3.1 orders. Commits gives the measured counts.
+- Schedule values: they stay unresolved until the inputs listed above are supplied.
+- Known coverage gap, not detected by those checks: Keycloak encrypts the assertion in the SOAP artifact response when the client requires it [services/src/main/java/org/keycloak/protocol/saml/SamlService.java:L1458-L1469], but EXT-55 does not list FAM-09, FAM-10 or FAM-29, and no limit check covers that encrypted response. LC-362 to LC-370 cover the same case on EXT-56.
+
 Exception identifier format: In EXC-nn, nn is the minimum suffix width, as in FAM-nn and EXT-nn. All 320 existing exception IDs and their references are retained; no new namespace is needed.
 
 Footprint and gap checkpoint (historical; before family, capacity and interface remediation)
@@ -143,12 +151,46 @@ Current source reconciliation
 
 Current package checks
 
-- Whole-package gate: All 38 check groups covering AAP section 0.9.3 pass on the 54 files: ID joins in both directions, the family and exchange pairs of the limit checks, inventory and coverage arithmetic, the CycloneDX 1.6 schema and the round trip of 3,742 assets and 3,930 dependency records, class matrices, backlog and requirement coverage, acceptance criteria, allocation, sizing and schedule reconciliation, text and credential rules, all 13 chart renders, all four PDF renders and the complete trace. One planted fault per group, in private copies of the package, confirmed that each group rejects a defect of its kind. The citation check confirms that each path and line range exists at the analyzed commit, not that the text supports the claim.
-- Limit-check joins: The limit checks name 725 distinct family and exchange pairs, and the interface register holds all of them. An earlier check compared only individual IDs and missed 42 absent pairs. Of those, 22 were evidenced and gained inventory and register joins; the other 20 named an exchange the check does not apply to and were removed from it.
-- Signed artifact capacity: LC-371 to LC-391 add 21 FAM-08 checks for the signed SOAP artifact request and response on EXT-54, EXT-55 and EXT-56, seven per exchange. Fit is unknown for all 21, because the complete message sizes and deployed limits are not known. T-37 selects them, and T-55 now defines separate EXT-05 cases for request-object verification, client signature verification and encryption.
-- PDF checks: Pandoc 3.1.11 and WeasyPrint 62.3 with pydyf 0.10.0 built all four documents without warnings. Documents 2 through 5 have 27, 53, 25 and 53 A4 pages, respectively. Every page of Documents 3 through 5 was reviewed at reduced scale after its last change. Document 2 matches, in text, links and pixels, the pages reviewed the same way at the previous checkpoint. No clipped table or figure was found, and a separate measurement found no text outside the page margins. This was a layout review, not a proofread.
-- Figure checks: The 13 SVGs match a fresh render of their sources byte for byte. The phase sequence figure was laid out again with narrower labels so that its text prints at 6.9 points; no node, dependency, count or label text changed. Its labels, and those of the token and transport figures, were read at three times print size.
-- Schedule check: 191 basis rows reconcile with the four schedule sections. Of those, 157 read `to be verified`: 10 benchmark inputs, 15 traditional GSI schedule values, 122 assisted-roadmap and comparison values, and 10 first-project pod values.
+Each check of AAP section 0.9.3 ran on the final 54 files. All passed, with these measured results:
+
+- Asset rows: 3,742 assets have unique IDs in canonical order, one class each, and a path, locator, scope and basis. Scores, bands and agility levels follow their rules.
+- Coverage rows: every component and area has assets, so the inventory has no coverage row. The 117 cells of `data/2-coverage.csv` credit all 3,742 assets.
+- CSV and JSON: `data/2-cbom.json` validates against the CycloneDX 1.6 schema. All 3,742 assets and 3,930 dependency records read back equal to the two CSV files, column by column.
+- Class counts: the class tables in Documents 2 to 5 equal the inventory.
+- Joins: every ID in every join field exists in its owning file. The two-sided joins are equal in both directions: 441 asset and dependency pairs, 916 exchange and family pairs, and 307 requirement and test pairs. The limit checks name 725 distinct family and exchange pairs, and the interface register holds all of them.
+- Backlog coverage: all 227 PROD assets in Q-VULN-KX, Q-VULN-SIG or CLASSICAL-WEAK, and all 1,020 quantum-vulnerable assets in any scope, have a work item or an exception. All 802 PROD UNKNOWN assets have a work item.
+- Acceptance criteria: AC-01 to AC-10 each state a population, a threshold and closing evidence.
+- Allocation: each of the 204 counted paths is charged once, and the totals equal `data/5-sizing.csv`.
+- Text rules: no violation of AAP section 0.9.2 was found in the documents, data files, diagrams or charts. The check matches patterns; it does not judge prose.
+- Schedule format: 191 basis rows reconcile with the four schedule sections. Of those, 157 read `to be verified`: 10 benchmark inputs, 15 traditional GSI schedule values, 122 assisted-roadmap and comparison values, and 10 first-project pod values.
+- Rendering: Mermaid CLI 11.4.2 and Vega-Lite 5.21.0 with Vega 5.33.0 rendered all 13 SVGs, and Pandoc 3.1.11 with WeasyPrint 62.3 and pydyf 0.10.0 built the four PDFs, without warnings. The SVGs match byte for byte and the PDFs match in text, links and pixels. Documents 2 through 5 have 28, 53, 25 and 54 A4 pages, respectively, in one page style. Every page that differs from the previously reviewed package was reviewed by eye for layout. No clipped table or figure was found. This was not a proofread.
+- End-to-end trace: complete in all four PDFs; see Validation sample.
+
+One planted fault for each group of checks, in private copies of the package, confirmed that the group rejects a defect of its kind. The citation check found all 25,710 cited locations at the analyzed commit; it does not show that the text there supports the claim.
+
+Printed label size of each figure, measured in the PDFs:
+
+- 2-crypto-context on Document 2 page 15: 5.98 points
+- 2-assets-by-class on Document 2 page 18: 7.5 to 9.75 points
+- 2-prod-risk-by-domain on Document 2 page 19: 8.25 to 12 points
+- 3-target-architecture on Document 3 page 2: 6 points
+- 3-certificate-signing-chain on Document 3 page 11: 6.58 points
+- 3-agility-scores on Document 3 page 29: 7.53 to 8.21 points
+- 3-dataflow-tokens-assertions on Document 3 page 32: 6.18 points
+- 3-dataflow-credentials-keys on Document 3 page 39: 6.77 points
+- 3-dataflow-transport on Document 3 page 44: 5.93 points
+- 5-phase-sequence on Document 5 page 12: 6.78 points
+- 5-milestone-sequence on Document 5 page 17: 8.25 to 12 points
+- 5-milestone-finish on Document 5 page 20: 9 to 9.75 points
+- 5-person-hours on Document 5 page 21: 8.25 to 12 points
+
+Further results:
+
+- Narrow screens: the context diagram, both inventory charts and the three schedule charts fit a viewport 375 CSS px wide without horizontal scrolling, overlap or smaller text. Their widths are 355 to 375 px.
+- Connectors: in all seven diagrams, no caption covers a connector it does not belong to, and every labeled arrow shows its line and arrowhead outside its label.
+- PDF links: a link to a sibling document opens the named section of its PDF through a relative path. The Markdown keeps its own links. All 61 distinct sibling links resolve to a page with the named heading. Three of them were also clicked in Chrome: the DE-06 design trace, from a web server and from the local disk, the WebAuthn enrollment policy and the requirements traceability matrix.
+- WebAuthn enrollment: the policy has its own section in Document 3, and the enrollment links in Documents 2, 4 and 5 open it. Only cluster certificate text links to the proof slice section.
+- Signed artifact capacity: LC-371 to LC-391 add 21 FAM-08 checks for the signed SOAP artifact request and response on EXT-54, EXT-55 and EXT-56, seven per exchange. Fit is unknown for all 21, because the complete message sizes and deployed limits are not known. T-37 selects them, and T-55 defines separate EXT-05 cases for request-object verification, client signature verification and encryption.
 - Rollout text: In Document 5, the EXT-05 row restores the approved encryption-key selection and requires decryption of content already issued. The EXT-54 to EXT-56 row requires fit for signed and encrypted artifact messages before cutover. The EXT-57 row requires T-58 for the wallet's verification of the request object and T-34 for its fit.
 - These checks verify the planning artifacts, not a running Keycloak instance, a deployed peer or any proposed protocol, benchmark or migration result.
 
@@ -351,6 +393,8 @@ The trace verifies the documentation, not proof-slice implementation or executio
 
 Commits
 ========
+AAP section 0.3.1 orders five commits: one each for Documents 2 to 5 with their companions, then `data/5-schedule-basis.csv` alone. This history departs from it. The 54 files were first added across 24 commits, not five, and later commits corrected them, which makes 47 signed-off commits in all, this one included. Published history was not rewritten to regroup them.
+
 The 29 signed-off commits below already touched the blueprint before the full 54-file gate could pass. They do not follow the required five-commit delivery order. In particular, the CAEP correction touched Documents 2 and 5 and was not one of the five delivery commits. No pushed history was rewritten. Paths below are relative to docs/blueprint/ and reflect the branch history at the time of writing.
 
 No `Closes` line is included in the summary commit because no issue number was supplied. This report does not certify that grouped delivery commits were executed.

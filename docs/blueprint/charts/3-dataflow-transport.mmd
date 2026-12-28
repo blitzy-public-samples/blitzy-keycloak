@@ -56,7 +56,8 @@ flowchart TB
         tokenIssuer["Mail token<br/>issuer"]
         mail["Mail relay"]
         iam -->|"TR15 LDAP<br/>Plain or TLS"| ldap
-        iam -->|"TR16 Kerberos"| kdc
+        iam L_iam_kdc_0@-->|"TR16 Kerberos"| kdc
+        L_iam_kdc_0@{ curve: catmullRom }
         iam -->|"TR35 SPNEGO<br/>over HTTPS"| bridge
         iam -->|"TR17 Local<br/>D-Bus"| sssd
         iam -->|"TR18 Local<br/>PAM"| sssd
@@ -101,7 +102,8 @@ flowchart TB
         mainScraper["Metrics<br/>scraper"]
         main["Keycloak main listener<br/>Admin Console and Admin REST"]
         sessions["Keycloak node<br/>Session handling"]
-        browser -->|"TR01 HTTPS<br/>Direct or<br/>passthrough"| main
+        browser L_browser_main_0@-->|"TR01 HTTPS<br/>Direct or<br/>passthrough"| main
+        L_browser_main_0@{ curve: stepBefore }
         browser -->|"TR02 TLS ends here"| ingress
         ingress -->|"TR04 HTTP<br/>Edge backend"| main
         ingress -.->|"TR05 Forwarded<br/>cert header"| main

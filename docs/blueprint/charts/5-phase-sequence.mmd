@@ -44,7 +44,8 @@ flowchart TD
     P42 -. 1 pair .-> P6
     P43 -. 15 pairs .-> P5
     P43 -. 1 pair .-> P6
-    P44 -. 15 pairs .-> P5
+    P44 L_P44_P5_0@-. 15 pairs .-> P5
+    L_P44_P5_0@{ curve: catmullRom }
 
     classDef phase fill:#eff6ff,stroke:#315980,color:#162e47
     classDef gate fill:#fff5df,stroke:#946a22,color:#482f0a

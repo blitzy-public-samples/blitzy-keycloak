@@ -1,8 +1,8 @@
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
   "title": {
-    "text": "Program milestones by sequence step",
-    "subtitle": "Proposed order · Dashed spans depend on a gate · Diamonds mark milestones",
+    "text": ["Program milestones", "by sequence step"],
+    "subtitle": ["Proposed order · Dashed spans depend", "on a gate · Diamonds mark milestones"],
     "anchor": "start",
     "offset": 16
   },
@@ -16,6 +16,7 @@
       "filter": "datum.section === 'Blitzy transformation roadmap' && datum.item === 'Milestone sequence' && datum.measure === 'step' && datum.approach === 'both'"
     },
     {"calculate": "datum.rollup_row + '  ' + split(datum.assumption, '. ')[0]", "as": "phase"},
+    {"calculate": "length(datum.phase) > 29 ? replace(datum.phase, /^(\\S+\\s+\\S+)\\s+(.+)$/, '$1\\n$2') : datum.phase", "as": "phase_lines"},
     {"calculate": "datum.rollup_row === 'P2' ? datum.step_end : null", "as": "sample_step"},
     {"joinaggregate": [{"op": "max", "field": "sample_step", "as": "first_project_step"}]},
     {
@@ -23,33 +24,26 @@
       "as": "annotation"
     },
     {
-      "calculate": "length(datum.annotation) > 48 ? replace(datum.annotation, /^(.{1,48})\\s+(.+)$/, '$1\\n$2') : datum.annotation",
+      "calculate": "length(datum.annotation) > 28 ? replace(datum.annotation, /^(.{1,28})\\s+(.+)$/, '$1\\n$2') : datum.annotation",
       "as": "annotation_lines"
     }
   ],
-  "width": 408,
-  "height": {"step": 32},
-  "encoding": {
-    "y": {
-      "field": "phase",
-      "type": "ordinal",
-      "sort": {"field": "step_start", "op": "min", "order": "ascending"},
-      "axis": {"title": null, "domain": false, "ticks": false, "labelLimit": 0, "labelPadding": 10}
-    }
-  },
+  "width": 297,
+  "height": {"step": 44},
+  "encoding": {"x": {"value": 12}},
   "layer": [
     {
       "mark": {"type": "rule", "color": "#1d4ed8", "strokeWidth": 2.5},
       "encoding": {
-        "x": {
+        "y": {
           "field": "step_start",
           "type": "ordinal",
           "sort": "ascending",
           "scale": {"type": "band", "padding": 0},
-          "bandPosition": 0.12,
-          "axis": {"title": "Sequence step", "labelAngle": 0, "grid": true, "gridColor": "#e2e8f0"}
+          "bandPosition": 0.06,
+          "axis": {"title": "Sequence step", "domain": false, "ticks": false}
         },
-        "x2": {"field": "step_end", "bandPosition": 0.68},
+        "y2": {"field": "step_end"},
         "strokeDash": {"condition": {"test": "datum.conditional === 'yes'", "value": [4, 3]}, "value": {"expr": "null"}},
         "tooltip": [
           {"field": "phase", "type": "nominal", "title": "Phase"},
@@ -63,7 +57,7 @@
     },
     {
       "encoding": {
-        "x": {"field": "step_end", "type": "ordinal", "sort": "ascending", "bandPosition": 0.68}
+        "y": {"field": "step_end", "type": "ordinal", "sort": "ascending"}
       },
       "layer": [
         {
@@ -71,12 +65,16 @@
           "encoding": {"tooltip": [{"field": "milestone_id", "type": "nominal", "title": "Milestone"}]}
         },
         {
-          "mark": {"type": "text", "align": "left", "baseline": "middle", "dx": 7, "fontWeight": "bold", "color": "#172554"},
+          "mark": {"type": "text", "align": "left", "baseline": "middle", "dx": 10, "fontWeight": "bold", "color": "#172554"},
           "encoding": {"text": {"field": "milestone_id", "type": "nominal"}}
         },
         {
+          "mark": {"type": "text", "align": "left", "baseline": "middle", "dx": 54, "lineBreak": "\n", "lineHeight": 12, "color": "#172554"},
+          "encoding": {"text": {"field": "phase_lines", "type": "nominal"}}
+        },
+        {
           "transform": [{"filter": "datum.annotation !== ''"}],
-          "mark": {"type": "text", "align": "left", "baseline": "middle", "dx": 49, "lineBreak": "\n", "lineHeight": 12, "color": "#334155"},
+          "mark": {"type": "text", "align": "left", "baseline": "top", "dx": 54, "dy": 6, "lineBreak": "\n", "lineHeight": 12, "color": "#334155"},
           "encoding": {"text": {"field": "annotation_lines", "type": "nominal"}}
         }
       ]

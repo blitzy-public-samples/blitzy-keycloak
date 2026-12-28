@@ -2,15 +2,15 @@
   "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
   "description": "Person-hours for sized file work by phase and domain, with separate detail for smaller phases and technical governance.",
   "title": {
-    "text": "Person-hours for sized codebase work",
+    "text": "Sized codebase person-hours",
     "subtitle": [
-      "Without Blitzy on the left. With Blitzy on the right.",
-      "Phases use closing milestones. * marks conditional work.",
-      "Bars share a scale across panels. Smaller phases repeat totals.",
-      "Technical governance is separate from sized effort."
+      "Without Blitzy left; With Blitzy right.",
+      "Milestones close phases. * marks a gate.",
+      "Same scale; smaller phases repeat totals.",
+      "Governance is separate from sized work."
     ],
     "anchor": "start",
-    "offset": 12
+    "offset": 8
   },
   "data": {"url": "../data/5-schedule-basis.csv", "format": {"type": "csv", "parse": {"value": "string"}}},
   "transform": [
@@ -22,7 +22,7 @@
     },
     {"calculate": "datum.approach === 'without' ? 'Without Blitzy' : 'With Blitzy'", "as": "approach_label"},
     {
-      "calculate": "datum.conditional !== 'yes' ? datum.approach_label : datum.approach === 'without' ? 'Without (conditional)' : 'With (conditional)'",
+      "calculate": "datum.approach_label + (datum.conditional === 'yes' ? '*' : '')",
       "as": "span_style"
     },
     {
@@ -31,7 +31,7 @@
     },
     {"calculate": "toNumber(datum.step_end)", "as": "phase_step"},
     {"calculate": "datum.phase_step * 1000 + toNumber(slice(datum.basis_id, 3))", "as": "basis_order"},
-    {"calculate": "datum.approach === 'without' ? 0 : 148", "as": "column_start"},
+    {"calculate": "datum.approach === 'without' ? 160 : 263", "as": "column_start"},
     {
       "calculate": "datum.value === 'to be verified' || !isValid(datum.value) || trim(datum.value) === '' ? null : toNumber(datum.value)",
       "as": "person_hours"
@@ -40,9 +40,29 @@
       "calculate": "isFinite(datum.person_hours) && datum.person_hours >= 0 ? datum.person_hours : null",
       "as": "plottable_hours"
     },
-    {"joinaggregate": [{"op": "max", "field": "plottable_hours", "as": "scale_max"}]}
+    {"joinaggregate": [{"op": "max", "field": "plottable_hours", "as": "scale_max"}]},
+    {
+      "calculate": "datum.column_start + (datum.scale_max > 0 ? 91 * (datum.plottable_hours / datum.scale_max) : 0)",
+      "as": "bar_end"
+    },
+    {
+      "calculate": "isValid(datum.plottable_hours) ? replace(datum.value, regexp('(.{14})(?=.)', 'g'), '$1\\n') : datum.value",
+      "as": "display_value"
+    },
+    {"calculate": "isValid(datum.plottable_hours) ? length(split(datum.display_value, '\\n')) : 0", "as": "value_lines"},
+    {
+      "joinaggregate": [
+        {"op": "max", "field": "value_lines", "as": "row_value_lines"},
+        {"op": "min", "field": "basis_order", "as": "row_order"}
+      ],
+      "groupby": ["item", "row_label"]
+    },
+    {"calculate": "datum.value_lines > 0 ? sequence(0, datum.row_value_lines + 1) : [0]", "as": "row_slots"},
+    {"flatten": ["row_slots"], "as": ["row_slot"]},
+    {"calculate": "datum.row_label + '\\n' + datum.row_slot", "as": "slot_label"},
+    {"calculate": "datum.row_order + datum.row_slot / (datum.row_value_lines + 1)", "as": "slot_order"}
   ],
-  "spacing": 12,
+  "spacing": 7,
   "config": {
     "font": "Noto Sans",
     "view": {"stroke": null},
@@ -55,15 +75,16 @@
     {
       "title": {"text": "Person-hours by phase and domain", "anchor": "start", "fontSize": 12},
       "transform": [{"filter": "datum.item === 'Person-hours by phase and domain'"}],
-      "width": 290,
-      "height": {"step": 15},
+      "width": 365,
+      "height": {"step": 16},
       "encoding": {
         "y": {
-          "field": "row_label",
+          "field": "slot_label",
           "type": "nominal",
-          "sort": {"field": "basis_order", "op": "min", "order": "ascending"},
-          "axis": {"title": null, "ticks": false, "domain": false, "labelPadding": 8}
+          "sort": {"field": "slot_order", "op": "min", "order": "ascending"},
+          "axis": {"title": null, "ticks": false, "domain": false, "labelAlign": "left", "labelPadding": 0, "labelExpr": "split(datum.label, '\\n')[1] === '0' ? split(datum.label, '\\n')[0] : ''"}
         },
+        "x": {"value": {"expr": "datum.column_start"}},
         "tooltip": [
           {"field": "basis_id", "title": "Schedule basis row"},
           {"field": "phase_step", "type": "ordinal", "title": "Phase step"},
@@ -75,9 +96,8 @@
       "layer": [
         {
           "transform": [{"filter": "datum.value === 'to be verified'"}],
-          "mark": {"type": "text", "align": "left", "baseline": "middle"},
+          "mark": {"type": "text", "align": "left", "baseline": "middle", "clip": true},
           "encoding": {
-            "x": {"value": {"expr": "datum.column_start"}},
             "text": {"field": "value", "type": "nominal"},
             "color": {
               "field": "approach_label",
@@ -88,56 +108,44 @@
           }
         },
         {
-          "transform": [
-            {"filter": "isValid(datum.plottable_hours)"},
-            {
-              "calculate": "datum.column_start + (datum.scale_max > 0 ? 91 * datum.plottable_hours / datum.scale_max : 0)",
-              "as": "bar_end"
-            }
-          ],
-          "encoding": {"x": {"value": {"expr": "datum.bar_end"}}},
+          "transform": [{"filter": "datum.value_lines > 0"}],
           "layer": [
             {
-              "mark": {"type": "rule", "strokeWidth": 5, "strokeCap": "butt"},
+              "transform": [{"filter": "datum.row_slot > 0 && datum.row_slot < datum.row_value_lines"}],
+              "mark": {"type": "point", "opacity": 0, "aria": false},
+              "encoding": {"tooltip": null}
+            },
+            {
+              "transform": [{"filter": "datum.row_slot === datum.row_value_lines"}],
+              "mark": {"type": "rule", "strokeWidth": 3, "strokeCap": "butt"},
               "encoding": {
-                "x2": {"value": {"expr": "datum.column_start"}},
+                "x2": {"value": {"expr": "datum.bar_end"}},
                 "stroke": {
                   "field": "span_style",
                   "type": "nominal",
                   "title": "Bar style",
                   "scale": {
-                    "domain": ["Without Blitzy", "Without (conditional)", "With Blitzy", "With (conditional)"],
-                    "range": ["#8a4b08", "#8a4b08", "#175b9e", "#175b9e"]
+                    "domain": ["Without Blitzy", "With Blitzy", "Without Blitzy*", "With Blitzy*"],
+                    "range": ["#8a4b08", "#175b9e", "#8a4b08", "#175b9e"]
                   },
-                  "legend": {
-                    "orient": "bottom",
-                    "columns": 2,
-                    "symbolType": "stroke",
-                    "symbolSize": 600,
-                    "labelLimit": 220
-                  }
+                  "legend": {"title": null, "orient": "bottom", "offset": 10, "columns": 2, "symbolType": "stroke", "symbolSize": 600}
                 },
                 "strokeDash": {
                   "field": "span_style",
                   "type": "nominal",
                   "title": "Bar style",
                   "scale": {
-                    "domain": ["Without Blitzy", "Without (conditional)", "With Blitzy", "With (conditional)"],
-                    "range": [[8, 4], [3, 2], [1, 0], [6, 3]]
+                    "domain": ["Without Blitzy", "With Blitzy", "Without Blitzy*", "With Blitzy*"],
+                    "range": [[8, 4], [1, 0], [3, 2], [6, 3]]
                   },
-                  "legend": {
-                    "orient": "bottom",
-                    "columns": 2,
-                    "symbolType": "stroke",
-                    "symbolSize": 600,
-                    "labelLimit": 220
-                  }
+                  "legend": {"title": null, "orient": "bottom", "offset": 10, "columns": 2, "symbolType": "stroke", "symbolSize": 600}
                 }
               }
             },
             {
-              "mark": {"type": "text", "align": "left", "baseline": "middle", "dx": 5, "color": "#202e3d"},
-              "encoding": {"text": {"field": "value", "type": "nominal"}}
+              "transform": [{"filter": "datum.row_slot === 0"}],
+              "mark": {"type": "text", "align": "left", "baseline": "alphabetic", "dy": 3, "lineBreak": "\n", "lineHeight": 16, "color": "#202e3d", "clip": true},
+              "encoding": {"text": {"field": "display_value", "type": "nominal"}}
             }
           ]
         }
@@ -146,15 +154,16 @@
     {
       "title": {"text": "Smaller phases", "anchor": "start", "fontSize": 12},
       "transform": [{"filter": "datum.item === 'Smaller phases'"}],
-      "width": 290,
-      "height": {"step": 15},
+      "width": 365,
+      "height": {"step": 16},
       "encoding": {
         "y": {
-          "field": "row_label",
+          "field": "slot_label",
           "type": "nominal",
-          "sort": {"field": "basis_order", "op": "min", "order": "ascending"},
-          "axis": {"title": null, "ticks": false, "domain": false, "labelPadding": 8}
+          "sort": {"field": "slot_order", "op": "min", "order": "ascending"},
+          "axis": {"title": null, "ticks": false, "domain": false, "labelAlign": "left", "labelPadding": 0, "labelExpr": "split(datum.label, '\\n')[1] === '0' ? split(datum.label, '\\n')[0] : ''"}
         },
+        "x": {"value": {"expr": "datum.column_start"}},
         "tooltip": [
           {"field": "basis_id", "title": "Schedule basis row"},
           {"field": "phase_step", "type": "ordinal", "title": "Phase step"},
@@ -166,9 +175,8 @@
       "layer": [
         {
           "transform": [{"filter": "datum.value === 'to be verified'"}],
-          "mark": {"type": "text", "align": "left", "baseline": "middle"},
+          "mark": {"type": "text", "align": "left", "baseline": "middle", "clip": true},
           "encoding": {
-            "x": {"value": {"expr": "datum.column_start"}},
             "text": {"field": "value", "type": "nominal"},
             "color": {
               "field": "approach_label",
@@ -179,56 +187,44 @@
           }
         },
         {
-          "transform": [
-            {"filter": "isValid(datum.plottable_hours)"},
-            {
-              "calculate": "datum.column_start + (datum.scale_max > 0 ? 91 * datum.plottable_hours / datum.scale_max : 0)",
-              "as": "bar_end"
-            }
-          ],
-          "encoding": {"x": {"value": {"expr": "datum.bar_end"}}},
+          "transform": [{"filter": "datum.value_lines > 0"}],
           "layer": [
             {
-              "mark": {"type": "rule", "strokeWidth": 5, "strokeCap": "butt"},
+              "transform": [{"filter": "datum.row_slot > 0 && datum.row_slot < datum.row_value_lines"}],
+              "mark": {"type": "point", "opacity": 0, "aria": false},
+              "encoding": {"tooltip": null}
+            },
+            {
+              "transform": [{"filter": "datum.row_slot === datum.row_value_lines"}],
+              "mark": {"type": "rule", "strokeWidth": 3, "strokeCap": "butt"},
               "encoding": {
-                "x2": {"value": {"expr": "datum.column_start"}},
+                "x2": {"value": {"expr": "datum.bar_end"}},
                 "stroke": {
                   "field": "span_style",
                   "type": "nominal",
                   "title": "Bar style",
                   "scale": {
-                    "domain": ["Without Blitzy", "Without (conditional)", "With Blitzy", "With (conditional)"],
-                    "range": ["#8a4b08", "#8a4b08", "#175b9e", "#175b9e"]
+                    "domain": ["Without Blitzy", "With Blitzy", "Without Blitzy*", "With Blitzy*"],
+                    "range": ["#8a4b08", "#175b9e", "#8a4b08", "#175b9e"]
                   },
-                  "legend": {
-                    "orient": "bottom",
-                    "columns": 2,
-                    "symbolType": "stroke",
-                    "symbolSize": 600,
-                    "labelLimit": 220
-                  }
+                  "legend": {"title": null, "orient": "bottom", "offset": 10, "columns": 2, "symbolType": "stroke", "symbolSize": 600}
                 },
                 "strokeDash": {
                   "field": "span_style",
                   "type": "nominal",
                   "title": "Bar style",
                   "scale": {
-                    "domain": ["Without Blitzy", "Without (conditional)", "With Blitzy", "With (conditional)"],
-                    "range": [[8, 4], [3, 2], [1, 0], [6, 3]]
+                    "domain": ["Without Blitzy", "With Blitzy", "Without Blitzy*", "With Blitzy*"],
+                    "range": [[8, 4], [1, 0], [3, 2], [6, 3]]
                   },
-                  "legend": {
-                    "orient": "bottom",
-                    "columns": 2,
-                    "symbolType": "stroke",
-                    "symbolSize": 600,
-                    "labelLimit": 220
-                  }
+                  "legend": {"title": null, "orient": "bottom", "offset": 10, "columns": 2, "symbolType": "stroke", "symbolSize": 600}
                 }
               }
             },
             {
-              "mark": {"type": "text", "align": "left", "baseline": "middle", "dx": 5, "color": "#202e3d"},
-              "encoding": {"text": {"field": "value", "type": "nominal"}}
+              "transform": [{"filter": "datum.row_slot === 0"}],
+              "mark": {"type": "text", "align": "left", "baseline": "alphabetic", "dy": 3, "lineBreak": "\n", "lineHeight": 16, "color": "#202e3d", "clip": true},
+              "encoding": {"text": {"field": "display_value", "type": "nominal"}}
             }
           ]
         }
@@ -237,15 +233,16 @@
     {
       "title": {"text": "Technical governance", "anchor": "start", "fontSize": 12},
       "transform": [{"filter": "datum.item === 'Technical governance'"}],
-      "width": 290,
-      "height": {"step": 15},
+      "width": 365,
+      "height": {"step": 16},
       "encoding": {
         "y": {
-          "field": "row_label",
+          "field": "slot_label",
           "type": "nominal",
-          "sort": {"field": "basis_order", "op": "min", "order": "ascending"},
-          "axis": {"title": null, "ticks": false, "domain": false, "labelPadding": 8}
+          "sort": {"field": "slot_order", "op": "min", "order": "ascending"},
+          "axis": {"title": null, "ticks": false, "domain": false, "labelAlign": "left", "labelPadding": 0, "labelExpr": "split(datum.label, '\\n')[1] === '0' ? split(datum.label, '\\n')[0] : ''"}
         },
+        "x": {"value": {"expr": "datum.column_start"}},
         "tooltip": [
           {"field": "basis_id", "title": "Schedule basis row"},
           {"field": "phase_step", "type": "ordinal", "title": "Phase step"},
@@ -257,9 +254,8 @@
       "layer": [
         {
           "transform": [{"filter": "datum.value === 'to be verified'"}],
-          "mark": {"type": "text", "align": "left", "baseline": "middle"},
+          "mark": {"type": "text", "align": "left", "baseline": "middle", "clip": true},
           "encoding": {
-            "x": {"value": {"expr": "datum.column_start"}},
             "text": {"field": "value", "type": "nominal"},
             "color": {
               "field": "approach_label",
@@ -270,56 +266,44 @@
           }
         },
         {
-          "transform": [
-            {"filter": "isValid(datum.plottable_hours)"},
-            {
-              "calculate": "datum.column_start + (datum.scale_max > 0 ? 91 * datum.plottable_hours / datum.scale_max : 0)",
-              "as": "bar_end"
-            }
-          ],
-          "encoding": {"x": {"value": {"expr": "datum.bar_end"}}},
+          "transform": [{"filter": "datum.value_lines > 0"}],
           "layer": [
             {
-              "mark": {"type": "rule", "strokeWidth": 5, "strokeCap": "butt"},
+              "transform": [{"filter": "datum.row_slot > 0 && datum.row_slot < datum.row_value_lines"}],
+              "mark": {"type": "point", "opacity": 0, "aria": false},
+              "encoding": {"tooltip": null}
+            },
+            {
+              "transform": [{"filter": "datum.row_slot === datum.row_value_lines"}],
+              "mark": {"type": "rule", "strokeWidth": 3, "strokeCap": "butt"},
               "encoding": {
-                "x2": {"value": {"expr": "datum.column_start"}},
+                "x2": {"value": {"expr": "datum.bar_end"}},
                 "stroke": {
                   "field": "span_style",
                   "type": "nominal",
                   "title": "Bar style",
                   "scale": {
-                    "domain": ["Without Blitzy", "Without (conditional)", "With Blitzy", "With (conditional)"],
-                    "range": ["#8a4b08", "#8a4b08", "#175b9e", "#175b9e"]
+                    "domain": ["Without Blitzy", "With Blitzy", "Without Blitzy*", "With Blitzy*"],
+                    "range": ["#8a4b08", "#175b9e", "#8a4b08", "#175b9e"]
                   },
-                  "legend": {
-                    "orient": "bottom",
-                    "columns": 2,
-                    "symbolType": "stroke",
-                    "symbolSize": 600,
-                    "labelLimit": 220
-                  }
+                  "legend": {"title": null, "orient": "bottom", "offset": 10, "columns": 2, "symbolType": "stroke", "symbolSize": 600}
                 },
                 "strokeDash": {
                   "field": "span_style",
                   "type": "nominal",
                   "title": "Bar style",
                   "scale": {
-                    "domain": ["Without Blitzy", "Without (conditional)", "With Blitzy", "With (conditional)"],
-                    "range": [[8, 4], [3, 2], [1, 0], [6, 3]]
+                    "domain": ["Without Blitzy", "With Blitzy", "Without Blitzy*", "With Blitzy*"],
+                    "range": [[8, 4], [1, 0], [3, 2], [6, 3]]
                   },
-                  "legend": {
-                    "orient": "bottom",
-                    "columns": 2,
-                    "symbolType": "stroke",
-                    "symbolSize": 600,
-                    "labelLimit": 220
-                  }
+                  "legend": {"title": null, "orient": "bottom", "offset": 10, "columns": 2, "symbolType": "stroke", "symbolSize": 600}
                 }
               }
             },
             {
-              "mark": {"type": "text", "align": "left", "baseline": "middle", "dx": 5, "color": "#202e3d"},
-              "encoding": {"text": {"field": "value", "type": "nominal"}}
+              "transform": [{"filter": "datum.row_slot === 0"}],
+              "mark": {"type": "text", "align": "left", "baseline": "alphabetic", "dy": 3, "lineBreak": "\n", "lineHeight": 16, "color": "#202e3d", "clip": true},
+              "encoding": {"text": {"field": "display_value", "type": "nominal"}}
             }
           ]
         }
