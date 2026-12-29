@@ -1,4 +1,10 @@
-"""Reconcile coverage sentinels and the owner/search-group matrix with the inventory."""
+"""Reconcile coverage sentinels, disposition counts, owner totals, and named credits.
+
+The original event-to-group decisions were not retained. The separate attribution
+in the run summary uses its own precedence and disagrees with the coverage CSV.
+Beyond the named credits, search-group attribution is not verified; a recorded
+attribution review is required.
+"""
 
 import re
 from collections import Counter
@@ -7,7 +13,7 @@ from pathlib import Path
 
 from checks._inventory import CBOM, OWNERS, csv_rows
 
-TITLE = "Coverage rows"
+TITLE = "Coverage rows (search-group attribution is not verified; a recorded attribution review is required)"
 COVERAGE = "data/2-coverage.csv"
 GROUPS = (
     "Java crypto calls", "Keycloak wrappers", "Provider registration", "Policy and overrides",
@@ -17,7 +23,16 @@ GROUPS = (
 EMPTY_FIELDS = ("class", "scope_tag", "scope_basis", "data_longevity", "exposure", "score_basis",
                 "risk_score", "risk_band")
 DISPOSITIONS = ("Canonical credit events", "Evidence for a canonical asset", "Reference only")
-SUPPLEMENT = re.compile(r"(?:^|; )Canonical asset evidence: (CB-[A-Z]{3}-[0-9]{4,}) \[([^\[\]]+)\]")
+SUPPLEMENTAL = "Canonical asset evidence"
+DELEGATED = "Delegated request credited beyond those selectors"
+# These three group assignments were recorded separately from the aggregate dispositions.
+NAMED_CREDITS = {
+    "CB-IAM-5151": ("IAM", "Java crypto calls", SUPPLEMENTAL),
+    "CB-IDA-0134": ("IDA", "Keycloak wrappers", SUPPLEMENTAL),
+    "CB-CON-0216": ("CON", "Browser and Node", DELEGATED),
+}
+CREDIT_NOTE = re.compile(rf"(?:^|;)\s*({SUPPLEMENTAL}|{DELEGATED}):\s*([^;]*)")
+CREDIT_ADDRESS = re.compile(r"(CB-[A-Z]{3}-[0-9]{4,}) \[([^\[\]]+)\](?:\s.*)?")
 
 
 def run(root: Path) -> list[str]:
@@ -25,7 +40,8 @@ def run(root: Path) -> list[str]:
     assets = {}
     inventory = Counter()
     sentinels = {}
-    for line, row in csv_rows(root, CBOM, "row_type", "asset_id", "component", "path", "basis", *EMPTY_FIELDS):
+    for line, row in csv_rows(root, CBOM, "row_type", "asset_id", "component", "path", "locator_type",
+                              "locator", "basis", *EMPTY_FIELDS):
         owner = row["component"]
         if row["row_type"] == "asset":
             assets[row["asset_id"]] = row
@@ -48,7 +64,7 @@ def run(root: Path) -> list[str]:
     expected_cells = set(product(OWNERS, GROUPS))
     seen_cells = set()
     credits_by_owner = Counter()
-    supplements_seen = set()
+    named_credits_seen = set()
     for line, row in csv_rows(root, COVERAGE, "unit", "search_group", "hits_reviewed", "assets_recorded",
                               "hits_set_aside", "reason"):
         owner, group = cell = row["unit"], row["search_group"]
@@ -78,16 +94,32 @@ def run(root: Path) -> list[str]:
             match = re.search(rf"(?:^|; ){re.escape(disposition)}: ([0-9]+)\b", reason)
             totals.append(int(match[1]) if match else 0)
         credit_events, supporting_events, references = totals
-        supplements = SUPPLEMENT.findall(reason)
-        for asset_id, location in supplements:
+        supplemental_events = 0
+        for kind, evidence in CREDIT_NOTE.findall(reason):
+            match = CREDIT_ADDRESS.fullmatch(evidence.strip())
+            if match is None:
+                failures.append(f"{label}: {kind} must name a canonical asset ID and locator")
+                continue
+            asset_id, location = match.groups()
+            expected = NAMED_CREDITS.get(asset_id)
+            if expected is None:
+                failures.append(f"{label}: no recorded search-group assignment for named credit {asset_id}")
+            elif (*cell, kind) != expected:
+                expected_owner, expected_group, expected_kind = expected
+                failures.append(f"{label}: named credit {asset_id} belongs in {expected_owner} / {expected_group} "
+                                f"as {expected_kind!r}")
             asset = assets.get(asset_id)
-            if (asset is None or asset["component"] != owner
-                    or not location.startswith(asset["path"] + ":")):
-                failures.append(f"{label}: supplemental credit {asset_id} does not resolve to an asset at {location}")
-            if asset_id in supplements_seen:
-                failures.append(f"{label}: duplicate supplemental credit for {asset_id}")
-            supplements_seen.add(asset_id)
-        credit_events += len(supplements)
+            if (asset is None or asset["component"] != owner or asset["locator_type"] != "line"
+                    or location != f"{asset['path']}:L{asset['locator']}"):
+                failures.append(f"{label}: named credit {asset_id} does not match its canonical locator: {location}")
+            if asset_id in named_credits_seen:
+                failures.append(f"{label}: duplicate named credit for {asset_id}")
+            named_credits_seen.add(asset_id)
+            if kind == SUPPLEMENTAL:
+                supplemental_events += 1
+            elif not credit_events:
+                failures.append(f"{label}: delegated credit {asset_id} must be included in canonical credit events")
+        credit_events += supplemental_events
         # A reviewed event can credit several canonical tuples, so asset credits are not event counts.
         if reviewed != credit_events + supporting_events + references or aside != supporting_events + references:
             failures.append(f"{label}: hit counts do not reconcile to the recorded dispositions")
@@ -96,6 +128,9 @@ def run(root: Path) -> list[str]:
         credits_by_owner[owner] += recorded
     for owner, group in sorted(expected_cells - seen_cells):
         failures.append(f"{COVERAGE}:1: missing coverage cell for {owner} / {group}")
+    for asset_id, (owner, group, _) in NAMED_CREDITS.items():
+        if asset_id not in named_credits_seen:
+            failures.append(f"{COVERAGE}:1 ({owner} / {group}): missing named credit for {asset_id}")
     for owner in sorted(OWNERS):
         if credits_by_owner[owner] != inventory[owner]:
             failures.append(f"{COVERAGE}:1 ({owner}): credits sum to {credits_by_owner[owner]}, "

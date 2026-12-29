@@ -3,14 +3,14 @@
   "title": {
     "text": "Milestone finish comparison",
     "subtitle": [
-      "Cumulative elapsed hours (d = days)",
+      "Cumulative elapsed hours",
       "ESTIMATED: thin lines show low to high.",
       "* marks a gate. Both share one scale."
     ],
     "anchor": "start"
   },
   "padding": 8,
-  "width": 352,
+  "width": 426,
   "height": {"step": 35},
   "data": {
     "url": "../data/5-schedule-basis.csv",
@@ -30,22 +30,20 @@
     {"calculate": "datum.approach === 'without' ? 'Without Blitzy' : 'With Blitzy'", "as": "approach_label"},
     {"calculate": "(datum.sequence_step === datum.first_project_step ? ' (first project)' : '') + (datum.sequence_step === datum.last_step ? ' (full codebase)' : '')", "as": "milestone_suffix"},
     {"calculate": "datum.milestone_id + datum.milestone_suffix", "as": "milestone_label"},
-    {"calculate": "datum.approach === 'without' ? 78 : 216", "as": "column_start"},
+    {"calculate": "datum.approach === 'without' ? 78 : 252", "as": "column_start"},
     {"calculate": "datum.evidence_term === 'ESTIMATED' && datum.value !== 'to be verified' ? datum.expected : datum.value", "as": "display_value"},
     {"calculate": "datum.value !== 'to be verified' && isString(datum.display_value) && trim(datum.display_value) !== '' ? toNumber(datum.display_value) : null", "as": "finish"},
-    {"calculate": "indexof(['elapsed hour', 'elapsed hours'], datum.unit) >= 0 ? 1 : indexof(['elapsed day', 'elapsed days'], datum.unit) >= 0 ? 24 : null", "as": "hours_per_unit"},
-    {"calculate": "indexof(['measured', 'inferred', 'proposed', 'ESTIMATED'], datum.evidence_term) >= 0 && isValid(datum.hours_per_unit) && isNumber(datum.finish) && isFinite(datum.finish) && datum.finish >= 0", "as": "has_finish"},
+    {"calculate": "indexof(['measured', 'inferred', 'proposed', 'ESTIMATED'], datum.evidence_term) >= 0 && indexof(['elapsed hour', 'elapsed hours'], datum.unit) >= 0 && isNumber(datum.finish) && isFinite(datum.finish) && datum.finish >= 0", "as": "has_finish"},
     {"calculate": "datum.evidence_term === 'ESTIMATED' && isString(datum.low) && trim(datum.low) !== '' ? toNumber(datum.low) : null", "as": "range_low"},
     {"calculate": "datum.evidence_term === 'ESTIMATED' && isString(datum.high) && trim(datum.high) !== '' ? toNumber(datum.high) : null", "as": "range_high"},
     {"calculate": "datum.has_finish && isValid(datum.range_low) && isFinite(datum.range_high) && datum.range_low >= 0 && datum.range_low <= datum.finish && datum.finish <= datum.range_high", "as": "has_range"},
-    {"calculate": "datum.has_finish ? (datum.has_range ? datum.range_high : datum.finish) * datum.hours_per_unit : null", "as": "extent_hours"},
+    {"calculate": "datum.has_finish ? (datum.has_range ? datum.range_high : datum.finish) : null", "as": "extent_hours"},
     {"joinaggregate": [{"op": "max", "field": "extent_hours", "as": "max_finish_hours"}]},
-    {"calculate": "datum.max_finish_hours > 0 ? 130 * datum.hours_per_unit / datum.max_finish_hours : 0", "as": "span_scale"},
+    {"calculate": "datum.max_finish_hours > 0 ? 130 / datum.max_finish_hours : 0", "as": "span_scale"},
     {"calculate": "datum.column_start + datum.finish * datum.span_scale", "as": "column_finish"},
     {"calculate": "datum.column_start + datum.range_low * datum.span_scale", "as": "column_low"},
     {"calculate": "datum.column_start + datum.range_high * datum.span_scale", "as": "column_high"},
     {"calculate": "datum.has_range ? datum.display_value + ' (' + datum.low + ' to ' + datum.high + ')' : datum.display_value", "as": "number_label"},
-    {"calculate": "datum.has_finish && datum.hours_per_unit === 24 ? datum.number_label + ' d' : datum.number_label", "as": "finish_label"},
     {"calculate": "datum.evidence_term === 'ESTIMATED' ? 'planning estimate' : 'other evidence'", "as": "bar_style"},
     {"calculate": "datum.approach + (datum.conditional === 'yes' ? '-conditional' : '')", "as": "span_style"},
     {"calculate": "datum.basis_id + ', ' + datum.milestone_label + ', ' + datum.approach_label + ': ' + datum.number_label + ', ' + datum.evidence_term", "as": "mark_description"}
@@ -54,13 +52,13 @@
     "x": {
       "field": "column_start",
       "type": "quantitative",
-      "scale": {"domain": [0, 352], "nice": false},
+      "scale": {"domain": [0, 426], "nice": false},
       "axis": {
         "orient": "top",
         "title": null,
         "ticks": false,
         "domainColor": "#D4DCE6",
-        "values": [0, 78, 216],
+        "values": [0, 78, 252],
         "labelExpr": "datum.value === 0 ? 'Milestone' : datum.value === 78 ? 'Without Blitzy' : 'With Blitzy'",
         "labelAlign": "left",
         "labelFontWeight": "bold",
@@ -147,7 +145,7 @@
         {
           "transform": [{"filter": "datum.has_finish || datum.value === 'to be verified'"}],
           "mark": {"type": "text", "align": "left", "baseline": "middle", "fontSize": 11, "dy": -8, "clip": true},
-          "encoding": {"text": {"field": "finish_label", "type": "nominal"}}
+          "encoding": {"text": {"field": "number_label", "type": "nominal"}}
         }
       ]
     }

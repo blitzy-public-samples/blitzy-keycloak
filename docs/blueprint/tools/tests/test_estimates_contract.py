@@ -1,0 +1,87 @@
+"""Regressions for validation against the packaged schedule contract."""
+
+import csv
+import importlib.util
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+TOOLS = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location("estimates", TOOLS / "checks/estimates.py")
+estimates = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(estimates)
+
+
+class EstimatesContractTest(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (self.root / "data").mkdir()
+        self.basis = self.root / estimates.BASIS
+        for name in (estimates.BASIS, estimates.ASSUMPTIONS, "data/5-backlog.csv", "data/5-footprint-allocation.csv"):
+            shutil.copyfile(TOOLS.parent / name, self.root / name)
+        with self.basis.open(encoding="utf-8", newline="") as stream:
+            reader = csv.DictReader(stream)
+            self.rows = list(reader)
+            self.fields = reader.fieldnames
+
+    def check(self, rows):
+        with self.basis.open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=self.fields, lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(rows)
+        errors = []
+        with patch.object(estimates.subprocess, "run", side_effect=AssertionError("data check must not run Git")):
+            estimates.check_data(self.root, errors)
+        return errors
+
+    def test_accepts_canonical_schedule_without_subprocesses(self):
+        self.assertEqual(self.check(self.rows), [])
+
+    def test_reports_frozen_field_drift(self):
+        cases = (
+            ("SB-001", "unit", "hours", "unit must be 'person-hours per affected file'"),
+            ("SB-047", "domain", "Identity integration", "domain must be 'Server platform'"),
+            ("SB-047", "milestone_id", "M-02", "milestone_id must be 'M-01'"),
+            ("SB-011", "value", "7", "fixed row value must be '6'"),
+            ("SB-011", "evidence_term", "inferred", "fixed row evidence_term must be 'proposed'"),
+            ("SB-193", "source", "data/5-schedule-assumptions.csv;data/5-backlog.csv:WI-155",
+             "governance source must name 'data/5-backlog.csv:WI-154;data/5-footprint-allocation.csv'"),
+            *(("SB-011", field, value, f"fixed row {field} must be ''") for field, value in (
+                ("low", "6"), ("expected", "6"), ("high", "6"), ("assumption_ids", "SA-01"),
+            )),
+        )
+        for sid, field, changed, expected in cases:
+            with self.subTest(sid=sid, field=field):
+                idx = next(i for i, row in enumerate(self.rows) if row["basis_id"] == sid)
+                rows = self.rows.copy()
+                rows[idx] = rows[idx] | {field: changed}
+                found = changed.removeprefix(f"{estimates.ASSUMPTIONS};") if field == "source" else changed
+                self.assertIn(f"{estimates.BASIS}:{idx + 2}: {sid}: {expected}, found {found!r}", self.check(rows))
+
+    def test_reports_swap_at_both_positions(self):
+        first, second, *rest = self.rows
+        errors = self.check([second, first, *rest])
+        self.assertIn(f"{estimates.BASIS}:2: SB-002: basis_id must be 'SB-001', found 'SB-002'", errors)
+        self.assertIn(f"{estimates.BASIS}:3: SB-001: basis_id must be 'SB-002', found 'SB-001'", errors)
+
+    def test_reports_deleted_row_even_at_end_of_file(self):
+        for idx in (10, len(self.rows) - 1):
+            with self.subTest(row=idx):
+                sid = self.rows[idx]["basis_id"]
+                errors = self.check(self.rows[:idx] + self.rows[idx + 1:])
+                self.assertIn(f"{estimates.BASIS}:1: expected 191 canonical rows, found 190", errors)
+                self.assertIn(f"{estimates.BASIS}:1: missing canonical row; expected basis_id {sid!r}, "
+                              "found no row with that ID", errors)
+
+    def test_pdf_value_joined_to_the_preceding_cell_is_recognized(self):
+        source = [(1, "| M-03* | ESTIMATED 36.12 (19.14 to 62.22) person-hours | to be verified (Unavailable input.) |"),
+                  (2, "| M-05* | ESTIMATED 72.24 (38.28 to 124.44) person-hours | to be verified (Unavailable input.) |")]
+        shown = ("M-03* ESTIMATED 36.12 (19.14 to 62.22) person-hoursto be verified (Unavailable input.)\n"
+                 "M-05* ESTIMATED 72.24 (38.28 to 124.44) person-hoursto be verified (Unavailable input.)\n")
+        for text, accepted in ((shown, True), (shown.replace("hoursto be verified", "hours 27.02", 1), False)):
+            with self.subTest(accepted=accepted):
+                errors = []
+                estimates.check_pdf_section(text, 0, len(text), "Smaller phases", source, errors)
+                self.assertEqual(not errors, accepted, errors)

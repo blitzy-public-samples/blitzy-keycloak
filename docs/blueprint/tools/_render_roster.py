@@ -1,0 +1,108 @@
+"""Authoritative blueprint inputs, render outputs, and PDF chart ownership."""
+
+import os
+from pathlib import Path
+
+_DOCUMENT_CHARTS = {
+    "2-business-rules-and-security": {
+        "2-assets-by-class": ".vl.json",
+        "2-crypto-context": ".mmd",
+        "2-prod-risk-by-domain": ".vl.json",
+    },
+    "3-target-design": {
+        "3-agility-scores": ".vl.json",
+        "3-certificate-signing-chain": ".mmd",
+        "3-dataflow-credentials-keys": ".mmd",
+        "3-dataflow-tokens-assertions": ".mmd",
+        "3-dataflow-transport": ".mmd",
+        "3-target-architecture": ".mmd",
+    },
+    "4-requirements-and-acceptance": {},
+    "5-implementation-plan": {
+        "5-milestone-finish": ".vl.json",
+        "5-milestone-sequence": ".vl.json",
+        "5-person-hours": ".vl.json",
+        "5-phase-sequence": ".mmd",
+    },
+}
+_CHART_SOURCES = {
+    stem: stem + suffix
+    for charts in _DOCUMENT_CHARTS.values()
+    for stem, suffix in charts.items()
+}
+_CHART_SOURCE_SUFFIXES = (".mmd", ".vl.json")
+_DIRECTORY_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+
+
+def _entry_failures(directory: int, prefix: str, expected: set[str], suffixes: tuple[str, ...]) -> list[str]:
+    found = {}
+    stems = {}
+    with os.scandir(directory) as entries:
+        for entry in entries:
+            suffix = next((suffix for suffix in suffixes if entry.name.lower().endswith(suffix)), None)
+            if suffix is not None:
+                found[entry.name] = entry.is_file(follow_symlinks=False)
+                stems.setdefault(entry.name[:-len(suffix)], []).append(entry.name)
+
+    failures = [f"{prefix}{name}: missing expected file" for name in sorted(expected - found.keys())]
+    failures.extend(f"{prefix}{name}: unexpected file" for name in sorted(found.keys() - expected))
+    failures.extend(
+        f"{prefix}{name}: expected a regular file, not a symlink or special file"
+        for name in sorted(expected & found.keys()) if not found[name]
+    )
+    failures.extend(
+        f"{prefix}{stem}: duplicate output stem ({', '.join(sorted(names))})"
+        for stem, names in sorted(stems.items()) if len(names) > 1
+    )
+    return failures
+
+
+def _roster_failures(root: Path, *, outputs: bool) -> list[str]:
+    document_suffix = ".pdf" if outputs else ".md"
+    documents = {stem + document_suffix for stem in _DOCUMENT_CHARTS}
+    chart_suffixes = (".svg",) if outputs else _CHART_SOURCE_SUFFIXES
+    charts = {stem + ".svg" for stem in _CHART_SOURCES} if outputs else set(_CHART_SOURCES.values())
+    try:
+        root_fd = os.open(root, _DIRECTORY_FLAGS)
+    except OSError as exc:
+        return [f"{root}: cannot open blueprint directory without following symlinks: {exc.strerror}"]
+    try:
+        failures = _entry_failures(root_fd, "", documents, (document_suffix,))
+        try:
+            charts_fd = os.open("charts", _DIRECTORY_FLAGS, dir_fd=root_fd)
+        except OSError as exc:
+            failures.append(f"charts: cannot open directory without following symlinks: {exc.strerror}")
+        else:
+            try:
+                failures.extend(_entry_failures(charts_fd, "charts/", charts, chart_suffixes))
+            finally:
+                os.close(charts_fd)
+        return failures
+    finally:
+        os.close(root_fd)
+
+
+def inventory(root: Path) -> tuple[dict[str, Path], dict[str, Path]]:
+    """Return (chart sources, Markdown sources), by stem; reject an invalid source roster."""
+    if failures := _roster_failures(root, outputs=False):
+        raise ValueError("\n".join(failures))
+    return (
+        {stem: root / "charts" / name for stem, name in _CHART_SOURCES.items()},
+        {stem: root / f"{stem}.md" for stem in _DOCUMENT_CHARTS},
+    )
+
+
+def chart_dependencies(document: Path) -> set[str]:
+    """Return chart stems to render as charts/<stem>.svg for a known Markdown document.
+
+    This ownership map avoids interpreting Markdown a second time. A PDF render
+    must reject requests outside its staged chart set rather than fetch other files.
+    """
+    if document.suffix != ".md" or document.stem not in _DOCUMENT_CHARTS:
+        raise ValueError(f"{document}: not a blueprint Markdown document")
+    return set(_DOCUMENT_CHARTS[document.stem])
+
+
+def artifact_failures(root: Path) -> list[str]:
+    """Check one delivered or fresh output tree against the exact PDF and SVG roster."""
+    return _roster_failures(root, outputs=True)

@@ -30,7 +30,7 @@
     },
     {"calculate": "toNumber(datum.step_end)", "as": "phase_step"},
     {"calculate": "datum.phase_step * 1000 + toNumber(slice(datum.basis_id, 3))", "as": "basis_order"},
-    {"calculate": "datum.approach === 'without' ? 160 : 261", "as": "column_start"},
+    {"calculate": "datum.approach === 'without' ? 160 : 332", "as": "column_start"},
     {"calculate": "datum.evidence_term === 'ESTIMATED' && datum.value !== 'to be verified' ? datum.expected : datum.value", "as": "label_value"},
     {"calculate": "datum.value !== 'to be verified' && isString(datum.label_value) && trim(datum.label_value) !== '' ? toNumber(datum.label_value) : null", "as": "person_hours"},
     {"calculate": "isNumber(datum.person_hours) && isFinite(datum.person_hours) && datum.person_hours >= 0 ? datum.person_hours : null", "as": "plottable_hours"},
@@ -39,7 +39,7 @@
     {"calculate": "isValid(datum.plottable_hours) && isValid(datum.range_low) && isFinite(datum.range_high) && datum.range_low >= 0 && datum.range_low <= datum.plottable_hours && datum.plottable_hours <= datum.range_high", "as": "has_range"},
     {"calculate": "datum.has_range ? datum.range_high : datum.plottable_hours", "as": "extent_hours"},
     {"joinaggregate": [{"op": "max", "field": "extent_hours", "as": "scale_max"}], "groupby": ["item"]},
-    {"calculate": "datum.scale_max > 0 ? 97 / datum.scale_max : 0", "as": "span_scale"},
+    {"calculate": "datum.scale_max > 0 ? 166 / datum.scale_max : 0", "as": "span_scale"},
     {"calculate": "datum.column_start + datum.plottable_hours * datum.span_scale", "as": "bar_end"},
     {"calculate": "datum.column_start + datum.range_low * datum.span_scale", "as": "range_start"},
     {"calculate": "datum.column_start + datum.range_high * datum.span_scale", "as": "range_end"},
@@ -73,7 +73,7 @@
   },
   "spec": {
     "name": "effort_panel",
-    "width": 365,
+    "width": 504,
     "height": {"step": 18},
     "layer": [
       {

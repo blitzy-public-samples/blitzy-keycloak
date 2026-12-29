@@ -1,41 +1,64 @@
 # Blueprint tools
 
-Run the commands from the repository root in a checkout with full Git history, not a shallow clone or a source archive, because the citation check reads commit `ce60841c614732531770409d53d214b48e085335`.
-On Linux x86-64, install Bash, Git, Python 3.13 with `venv`, Node.js `^18.19` or `>=20.0` with npm, and the `curl`, `tar`, `sha256sum`, `realpath`, and `fc-match` utilities.
-Install Pango and HarfBuzz for WeasyPrint and Noto Sans for rendering.
-Setup needs network access to download the pinned tools and schemas.
-Keep Chromium's sandbox enabled and use a host that permits unprivileged user namespaces.
-Keep the toolchain outside the repository and export its absolute path so both validation and rendering can find it.
+Run the commands from the repository root in a checkout with full Git history, not a shallow clone or a source archive.
+The checks read one pinned commit, `ce60841c614732531770409d53d214b48e085335`.
 
-Run as an unprivileged user whenever possible.
-Choose a fresh directory for a new toolchain installation, and create its parent first:
+## Rendering prerequisites
+
+Byte-identical output requires Pango 1.57.0, HarfBuzz 12.3.2, and these exact font revisions:
+
+- Noto Sans revision `131334`: Regular, Bold, Italic, Bold Italic.
+- Liberation Sans revision `137625`: Regular, Bold, Italic, Bold Italic.
+- DejaVu Sans Mono revision `155320`: Book, Bold, Oblique, Bold Oblique.
+
+The render command below reports a native rendering profile mismatch with the expected and detected versions.
+All rendering tools run in a networkless bubblewrap sandbox, and Chromium keeps its own sandbox.
+Use Linux x86-64 with pidfd support and PID, mount, network, IPC, UTS, and cgroup namespaces, plus user namespaces when running unprivileged.
+Provide `bwrap`, `prlimit`, and, for root, `setpriv` on `/usr/bin:/bin`.
+The renderer uses `/usr/bin/python3` and `/usr/bin/node`, with Node.js 18.19 or newer within 18.x, or 20 or newer.
+
+## Install the toolchain
+
+Setup needs Bash, CPython 3.13 with `venv`, `node` at the supported version, `npm`, `curl`, `tar`, `sha256sum`, `realpath`, `fc-match`, and `flock`.
+It needs network access to install from the locks in `tools/toolchain/` and download Pandoc, the schemas, and a Chrome archive whose SHA-256 it verifies before extraction.
+Choose a dedicated path outside the repository and create its parent first so the installer can create the toolchain directory itself.
+The installer rejects unrelated destinations, unsafe ancestors, symlinked installation paths, and installations moved from their original paths.
+Rerunning setup reuses an unchanged verified installation.
+
+Run as an unprivileged user whenever possible and export the absolute path for validation and rendering:
 
 ```sh
 export BLUEPRINT_TOOLCHAIN="$HOME/.local/share/keycloak-blueprint-toolchain"
 mkdir -p "$(dirname -- "$BLUEPRINT_TOOLCHAIN")" &&
-  bash docs/blueprint/tools/setup_toolchain.sh "$BLUEPRINT_TOOLCHAIN" &&
-  python3 docs/blueprint/tools/validate.py
+  bash docs/blueprint/tools/setup_toolchain.sh "$BLUEPRINT_TOOLCHAIN"
 ```
 
-Root runs require `runuser` because the renderer starts Chromium as `nobody`.
-Use a dedicated root-owned directory, and make sure `nobody` can traverse every ancestor of the toolchain path and execute Node.js.
-Use a normally traversable location such as `/var/tmp` instead of widening private ancestors or reusing a shared writable toolchain.
-The root example grants search but not listing or write access to the toolchain directory and uses `umask 022` during setup so `nobody` can reach the installed browser and its dependencies.
+For root, choose a dedicated path under an existing parent that `nobody` can traverse, such as `/var/tmp`.
+The installer sets the permissions it needs, and the renderer drops privileges inside the sandbox.
 
 ```sh
-BLUEPRINT_TOOLCHAIN=$(mktemp -d /var/tmp/keycloak-blueprint-toolchain.XXXXXXXX) &&
-  chmod 0711 "$BLUEPRINT_TOOLCHAIN" &&
-  export BLUEPRINT_TOOLCHAIN &&
-  (umask 022 && bash docs/blueprint/tools/setup_toolchain.sh "$BLUEPRINT_TOOLCHAIN") &&
-  python3 docs/blueprint/tools/validate.py
+export BLUEPRINT_TOOLCHAIN=/var/tmp/keycloak-blueprint-toolchain
+bash docs/blueprint/tools/setup_toolchain.sh "$BLUEPRINT_TOOLCHAIN"
 ```
 
-`validate.py` restarts under the toolchain's Python when `BLUEPRINT_TOOLCHAIN` is set, because the PDF and schema checks need its libraries.
+## Validate the package
+
+Run the full gate with `python3 docs/blueprint/tools/validate.py`.
+With a valid `BLUEPRINT_TOOLCHAIN`, `validate.py` restarts under the toolchain's Python to use its PDF and schema libraries.
 List the available checks with `python3 docs/blueprint/tools/validate.py --list`.
 Run one check with `python3 docs/blueprint/tools/validate.py --check asset_rows` or repeat `--check` to select multiple checks.
 To check another blueprint directory, pass `--root` with its path.
 An unfiltered run fails if any of the 16 required check modules is missing.
-A failed check or missing tool returns a nonzero exit status.
+A failed check returns a nonzero exit status.
+
+## Run the unit tests
+
+Use the system Python, not the toolchain's Python, and leave `BLUEPRINT_TOOLCHAIN` exported.
+Without it, seven tests that use the pinned toolchain are skipped.
+
+```sh
+PYTHONPATH=docs/blueprint/tools python3 -B -m unittest discover -s docs/blueprint/tools/tests
+```
 
 ## Regenerate the schedule and rendered artifacts
 
@@ -45,16 +68,19 @@ After editing `docs/blueprint/data/5-schedule-assumptions.csv`, regenerate the s
 python3 docs/blueprint/tools/estimate_schedule.py
 ```
 
+Computed rows have `ESTIMATED` status, assumption IDs, and low, expected, and high values.
+If you remove an assumption row or set its status to `unknown` and clear its three bounds, the estimator names the unavailable input, writes `to be verified` with a reason in each dependent row, and exits with status 0.
 The three Vega-Lite schedule charts read the basis.
-Update the published copies by hand before rendering:
+Update the other published copies by hand before rendering:
 
 - In `5-implementation-plan.md`, update the figures in the four schedule sections and refresh the table of largest swings from `python3 docs/blueprint/tools/estimate_schedule.py --sensitivity`.
 - In `charts/5-phase-sequence.mmd`, update the milestone finishes in the ten phase nodes.
 - In `5-run-summary.txt`, update the current figures, statuses, and any unresolved reasons under "Unresolved schedule values" from the corresponding basis rows.
   Update the ranked assumption IDs from the same sensitivity output used for the plan.
 
-To find discrepancies, run `python3 docs/blueprint/tools/validate.py --check schedule_format --check estimates`.
-Then render the figures and PDFs and validate the package.
+Render the figures and PDFs before checking the schedule against the published artifacts.
+For a targeted run after rendering, use `python3 docs/blueprint/tools/validate.py --check schedule_format --check estimates`.
+To render and run the full gate:
 
 ```sh
 python3 docs/blueprint/tools/render.py all
@@ -63,33 +89,41 @@ python3 docs/blueprint/tools/validate.py
 
 ## What the checks verify
 
-- `asset_rows` verifies canonical IDs, row metadata, classifications that the recorded fields settle, risk arithmetic and agility metadata; it does not repeat the source inventory or infer deployment settings.
-- `coverage_rows` checks every owner/search-group cell and its reported hit dispositions, reconciles credit totals by owner against the CBOM, and verifies zero-asset coverage rows.
-  It does not rerun the searches or show that the credits belong to the right search group.
-  Record an independent attribution review against search-event records or canonical asset evidence.
-- `cbom_json` validates CycloneDX 1.6 using the local schemas and compares asset, coverage and dependency rows and `provides` pairs with the CSV exports; it does not establish that the underlying dependency or asset evidence is correct.
-- `class_counts` compares the four Markdown class tables and their scope totals with the CBOM, excluding coverage rows; it does not validate rendered layout.
-- `joins` resolves references to their owning records and compares inverse pairs across the registers; it does not decide whether a real exchange is compatible or whether a schedule estimate is achievable.
-- `backlog_coverage` verifies that the required asset populations have work items or exceptions as applicable, including work items for every production asset in class `UNKNOWN`; it does not show that any work is complete or that an exception is approved.
-- `acceptance_criteria` checks Document 4 for the required criterion topics, populations, countable thresholds, and closing evidence.
-  It does not establish that a criterion has been met or that the stated evidence is sufficient.
-- `allocation` checks joins to the counted footprint and backlog, verifies that each path with work is charged once to the highest-ranked listed item in its earliest phase, and reconciles affected-file counts with sizing.
-  Review whether all candidate work items for each path are listed; consistent joins do not prove completeness.
-- `citations` recognizes citation patterns and resolves local paths and locators against the pinned commit or the package; it reports external source locations without verifying them.
-  Read the cited evidence to determine whether it supports the claim and its qualifiers.
-- `estimates` reproduces the schedule basis from the assumptions and charged work, checks assumption IDs and ordered ranges, and validates `ESTIMATED` labels in the data, Document 5, and the schedule figures.
-  It compares chart values with the basis and labeled values in the PDF with the plan.
-  It reconciles current summary figures, statuses, and unresolved reasons with their basis rows, and checks the plan's largest-swings table and the summary's ranked assumption IDs against recomputed sensitivity results.
-  Review whether unresolved reasons explain what prevents computation and whether the assumptions and estimates reflect real work.
-- `links` resolves local Markdown targets and headings, matches portable sibling-PDF links and named destinations to the Markdown, and reports distinct links with and without section destinations.
-  It does not check external URL availability or exercise links in a reader's PDF viewer.
-- `rendering` checks SVG labels and compares the delivered SVGs and PDF page images, text, and links with a fresh render.
-  Inspect every PDF page for layout and legibility, including complete, readable tables and figures.
-- `schedule_format` checks the four schedule sections, table columns and row order, milestone sequence, and rollups, and reconciles the published schedule values with the basis and charged-file counts.
-  It does not judge whether the proposed schedule is achievable.
-- `text_rules` uses patterns and structural checks to flag publication-rule violations, such as out-of-scope schedule wording, version or evidence-term formatting, possible copied sensitive values, and missing chart tables.
-  Pattern matches cannot establish that factual qualifiers or evidence wording are fair; review those in context.
-- `trace` follows one qualifying production asset with a work item from the CBOM through its replacement, design element, requirement, and work item, and checks that its ID appears in all four PDFs.
-  The trace verifies the documented example, not whether the migration or its tests have run.
+`rendering` parses PDFs in the sandbox; `links`, `trace`, and `estimates` read PDFs outside that sandbox.
+
+- `asset_rows` checks canonical IDs and order, scope and class, cited defaults for `ASSUMED` values, risk scores and anchors, and agility metadata.
+  `REVIEW` lines flag unchanged inventory rows whose classification the recorded metadata does not substantiate; they are not passes on the underlying evidence or permission to change those rows.
+  Check the source and deployment context to close those evidence gaps.
+- `coverage_rows` reconciles each owner and search group's hit dispositions and named credits with the recorded assignment and canonical asset locators, checks owner totals, and validates zero-asset coverage rows.
+  Record a manual attribution and completeness check against the original search evidence; the module does not rerun the searches.
+- `cbom_json` validates CycloneDX 1.6 against local schemas and checks an exact CSV round trip for assets, coverage, and dependencies, including `provides` edges and CSV-backed native fields.
+  It does not independently verify the source inventory or resolved dependencies.
+- `class_counts` matches class-by-scope tables in all four Markdown documents, designated prose totals, and Document 5's component and proof-slice counts to the CBOM without coverage rows.
+  It does not establish that the underlying classifications are correct.
+- `joins` resolves references and inverse pairs, requires coverage for applicable families and future rules, and checks work dependencies for cycles, later-phase prerequisites, and agreement with the work-package matrix.
+  Consistent joins do not establish that the work or exchanges are feasible.
+- `backlog_coverage` requires a migration item or complete exception for quantum-vulnerable assets in any scope and weak production assets, and a resolution item for every production `UNKNOWN` asset.
+  Credit requires the applicable action, accountable component, and family, not merely a mention of the asset.
+  It does not show that the work is complete or the exceptions are approved.
+- `acceptance_criteria` checks `AC-01` through `AC-10` by ID against their population, countable threshold, closing evidence, and sign-off responsibilities, including cited tests and the rollback roster.
+  Sign-off still requires someone to assess the actual evidence and confirm that the criteria are met.
+- `allocation` checks every counted path against the footprint and backlog, requires one charge at its earliest phase and highest-ranked listed item or a justified exception-only row, and reconciles counts with sizing.
+  Check the source evidence to confirm all applicable file-changing work is listed.
+- `citations` resolves local paths and locators against the pinned commit or the package and requires citations in designated claim blocks and table rows.
+  It lists external sources without checking them; read the cited evidence to confirm it supports the claim.
+- `estimates` needs no Git commit beyond `ce60841c` and reproduces the basis from the assumptions and charged work to check provenance, ordered ranges, and reasons for unavailable values.
+  It checks values and `ESTIMATED` labels in Document 5, the schedule figures, and its PDF, and reconciles the run summary and sensitivity rankings.
+  Check whether the assumptions represent the actual work.
+- `links` checks local Markdown targets and every local PDF link annotation, compares sibling links with the exact frozen set and the Markdown, and checks the run summary's counts.
+  It does not check external URLs or open links in a PDF viewer.
+- `rendering` requires byte equality with fresh SVGs and PDFs, checks every chart mark against its source or data, and checks PDF page images, text, layout bounds, and links.
+  Inspect every PDF page for complete, legible tables and figures.
+- `schedule_format` checks schedule layout, milestones, charged-file counts, and rollups, and reconciles published values with the basis.
+  It accepts `to be verified` with a reason when a required assumption is unavailable; it does not judge whether the schedule is achievable.
+- `text_rules` checks evidence-limit sentences, proposed proof-slice wording, and adjacent chart tables.
+  It flags misplaced schedule figures or values, publication wording and version or evidence-term violations, and potentially copied sensitive values.
+  Read the prose for factual context and assess any flagged text.
+- `trace` checks that the selected qualifying production asset joins its replacement family, design element, requirement, and work item within each document's worked example, in Markdown and PDF.
+  If no qualifying asset exists, the examples must say the slice is unavailable; neither result shows that migration or tests have run.
 - `write_set` checks the package manifest and repository write boundary, freezes the delivered allocation and sizing files and inventory classes, and preserves asset, work item, exception, and requirement counts and IDs.
   It does not establish that those baseline records are complete or correct.

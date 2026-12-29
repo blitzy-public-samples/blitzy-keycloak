@@ -1,15 +1,42 @@
-"""Check that each counted file contributes exactly one sizing unit."""
+"""Check reported allocation touches, charges and sizing against their owners.
+
+Footprint and backlog ownership establish compatible touches, not every actual
+edit. The frozen allocation check in checks/write_set.py guards completeness.
+"""
 
 import csv
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from checks._inventory import members
+
 TITLE = "Footprint allocation"
 FOOTPRINT = "data/3-change-footprint.csv"
 BACKLOG = "data/5-backlog.csv"
 ALLOCATION = "data/5-footprint-allocation.csv"
 SIZING = "data/5-sizing.csv"
+EXCEPTION_ID = re.compile(r"(?<![\w-])EXC-[0-9]{2,}(?![\w-])")
+EXCEPTION_REASON = re.compile(
+    r"(?:^|[.;] )(?:(?:proposed|no edit): )?(?:exception[- ]only|"
+    r"(?:(?:(?:(?:this|the) )?path(?: is)?|(?:(?:its|the|all) )?(?:footprint )?families(?: are)?) )?"
+    r"(?:only )?(?:kept|retained|covered) (?:only )?(?:under|by) "
+    r"(?:(?:an?|the) )?(?:(?:recorded|documented) )?(?:exceptions?|EXC-[0-9]{2,}))\b",
+    re.IGNORECASE,
+)
+EDIT_DIRECTIVE = re.compile(
+    r"proposed edit\b|"
+    r"(?:add|change|create|delete|edit|implement|modify|patch|pin|remove|replace|rewrite|update)\s+"
+    r"(?!(?:(?:an?|the|only)\s+)*(?:no|nothing|cbom|evidence|inventory|records?|results?)\b)\S"
+    r"|stage\s+(?:(?:an?|the|new|separate|proposed|temporary|candidate)\s+)*"
+    r"(?:edits?|patch(?:es)?|(?:code|fixture|source|test) (?:updates?|changes?))\b"
+)
+EDIT_TITLE = re.compile(r"(?:enable|enforce|migrate|resize|retire)\b", re.IGNORECASE)
+NO_EDIT_SCOPE = re.compile(
+    r"\b(?:no (?:file|fixture|path|source) (?:edits?|changes?)|(?:evidence|validation|verification) only|"
+    r"(?:file|fixture|path|source) (?:remains?|stays?) unchanged)\b",
+    re.IGNORECASE,
+)
 COMPONENTS = {
     "Quarkus runtime": "RUN",
     "Realm IAM services": "IAM",
@@ -44,6 +71,40 @@ def rank(item):
     return int(phase[1]), int(phase[2] or 0), band, -score, item["id"]
 
 
+def proposes_file_edit(item):
+    """Screen exception-only rows for planned edits, not verification or investigation alone."""
+    evidence = "\n".join(re.sub(r"\[[^]]*\]", "", item[field]) for field in ("reason", "control"))
+    clauses = re.split(r"[.;!?]\s+|\n|,?\s+but\s+", evidence, flags=re.IGNORECASE)
+    # An explicit edit also counts when it prepares a test or qualification candidate.
+    for clause in clauses:
+        clause = " ".join(clause.lower().split()).removeprefix("proposed:").lstrip()
+        if clause.startswith(("do not ", "never ")):
+            continue
+        actions = re.split(r",?\s+(?:and(?: then)?|then)\s+|,\s*", clause)
+        if any(EDIT_DIRECTIVE.match(action) for action in actions):
+            return True
+    if NO_EDIT_SCOPE.search(" ".join(evidence.split())):
+        return False
+    return EDIT_TITLE.match(item["title"].lstrip()) is not None
+
+
+def exception_reason_error(reason, families, exceptions):
+    """Require an explicit exception-only reason backed by all affected families."""
+    if not families:
+        return "no footprint families to justify an exception-only allocation"
+    if missing := families.difference(*exceptions.values()):
+        return f"no backlog exception for footprint families {', '.join(sorted(missing))}"
+    if not EXCEPTION_REASON.search(" ".join(reason.split())):
+        return "reason must state exception-only retention (for example, 'Kept under exception EXC-01')"
+    if cited := set(EXCEPTION_ID.findall(reason.upper())):
+        unrelated = {item_id for item_id in cited if not families & exceptions.get(item_id, set())}
+        if unrelated:
+            return f"reason cites unrelated backlog exceptions: {', '.join(sorted(unrelated))}"
+        if missing := families.difference(*(exceptions[item_id] for item_id in cited)):
+            return f"cited exceptions do not cover footprint families {', '.join(sorted(missing))}"
+    return None
+
+
 def run(root: Path) -> list[str]:
     errors = []
     try:
@@ -55,27 +116,36 @@ def run(root: Path) -> list[str]:
 
 def _check(root, errors):
     footprint = {}
-    for number, row in rows(root, FOOTPRINT, "path counted component"):
+    for number, row in rows(root, FOOTPRINT, "path counted component family_ids"):
         if row["counted"] not in {"yes", "no"}:
             errors.append(f"{FOOTPRINT}:{number}: invalid counted flag")
         if row["counted"] == "yes":
             path = row["path"]
             if not path or path in footprint:
                 errors.append(f"{FOOTPRINT}:{number}: empty or duplicate counted path {path!r}")
-            footprint[path] = number, row["component"]
+            footprint[path] = number, row["component"], set(members(row["family_ids"])) - {""}
 
     backlog = {}
-    for number, row in rows(root, BACKLOG, "id row_type phase priority_band risk_score_sum component"):
+    edit_families = defaultdict(set)
+    exceptions = defaultdict(dict)
+    required = "id row_type phase priority_band risk_score_sum component family_ids title reason control"
+    for number, row in rows(root, BACKLOG, required):
+        component, item_id = row["component"], row["id"]
+        families = set(members(row["family_ids"])) - {""}
+        if row["row_type"] == "exception" and EXCEPTION_ID.fullmatch(item_id) and row["reason"].strip():
+            exceptions[component][item_id] = families
         if row["row_type"] != "work item":
             continue
+        if proposes_file_edit(row):
+            edit_families[component].update(families)
         try:
             order = rank(row)
         except ValueError as exc:
-            errors.append(f"{BACKLOG}:{number}: {row['id']}: {exc}")
+            errors.append(f"{BACKLOG}:{number}: {item_id}: {exc}")
             continue
-        if not row["id"] or row["id"] in backlog:
-            errors.append(f"{BACKLOG}:{number}: empty or duplicate work item ID {row['id']!r}")
-        backlog[row["id"]] = row, order
+        if not item_id or item_id in backlog:
+            errors.append(f"{BACKLOG}:{number}: empty or duplicate work item ID {item_id!r}")
+        backlog[item_id] = row, order, families
 
     grouped = defaultdict(list)
     pairs = set()
@@ -89,22 +159,26 @@ def _check(root, errors):
             errors.append(f"{location}: duplicate path/work-item pair {item_id!r}")
         pairs.add((path, item_id))
         grouped[path].append((number, row))
-        if row["component"] != footprint[path][1]:
+        _, component, families = footprint[path]
+        if row["component"] != component:
             errors.append(f"{location}: component differs from the footprint")
         if row["charged"] not in {"yes", "no"}:
             errors.append(f"{location}: invalid charged flag")
         if not item_id:
-            if row["charged"] != "no" or row["phase"] or not row["reason"].strip():
-                errors.append(f"{location}: path without a work item must be uncharged with no phase and a reason")
-        elif item_id not in backlog:
+            continue
+        if item_id not in backlog:
             errors.append(f"{location}: {item_id} is not a work item with a valid rank")
         else:
-            item, _ = backlog[item_id]
-            if (row["phase"], row["component"]) != (item["phase"], item["component"]):
-                errors.append(f"{location}: phase or component differs from {item_id} in the backlog")
+            item, _, item_families = backlog[item_id]
+            if row["phase"] != item["phase"]:
+                errors.append(f"{location}: phase differs from {item_id} in the backlog")
+            if item["component"] != component:
+                errors.append(f"{location}: {item_id} in the backlog belongs to a different component than the footprint")
+            if not families & item_families:
+                errors.append(f"{location}: {item_id} shares no family with the footprint")
 
     accounted = Counter()
-    for path, (footprint_line, component) in footprint.items():
+    for path, (footprint_line, component, families) in footprint.items():
         entries = grouped[path]
         if not entries:
             errors.append(f"{FOOTPRINT}:{footprint_line}: {path} has no allocation row")
@@ -113,10 +187,15 @@ def _check(root, errors):
         charged = [row["work_item_id"] for _, row in entries if row["charged"] == "yes"]
         work_ids = [row["work_item_id"] for _, row in entries if row["work_item_id"]]
         if not work_ids:
-            if len(entries) == 1 and entries[0][1]["charged"] == "no":
-                accounted[component] += 1
+            row = entries[0][1]
+            if len(entries) != 1 or row["charged"] != "no" or row["phase"]:
+                errors.append(f"{location}: expected one uncharged row with no phase for a path without a work item")
+            elif applicable := families & edit_families[component]:
+                errors.append(f"{location}: file-edit work items apply to footprint families {', '.join(sorted(applicable))}")
+            elif error := exception_reason_error(row["reason"], families, exceptions[component]):
+                errors.append(f"{location}: {error}")
             else:
-                errors.append(f"{location}: expected one uncharged row for a path without a work item")
+                accounted[component] += 1
             continue
         if len(work_ids) != len(entries):
             errors.append(f"{location}: mixes work items with a no-work-item row")

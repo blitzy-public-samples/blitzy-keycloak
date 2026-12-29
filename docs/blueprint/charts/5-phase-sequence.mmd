@@ -20,16 +20,16 @@ flowchart TD
     accTitle: Proposed migration phases and gates
     accDescr: Solid arrows show program order. Dotted arrows show direct work dependencies that skip phases. Labels count direct work-item pairs. Purple text in each phase shows the estimated milestone finish for both approaches. Exception review is a sign-off gate, not migration work.
 
-    P1["PH-1 Proof slice · M-01<br/>G1: Published TLS ML-DSA authentication profile and supporting runtime<br/>WI-166 resolves parameters, WI-154 qualifies the gate, then WI-153 proposes the cluster proof<br/>ESTIMATED finish of M-01, elapsed hours: without Blitzy 72 (21 to 114); with Blitzy 27 (15 to 96)"]
-    P2["PH-2 Persistence first pass · M-02<br/>G2: Record cluster peer authentication, fit, parity and rollback evidence<br/>ESTIMATED finish of M-02, elapsed hours: without Blitzy 72 (21 to 114); with Blitzy 27 (15 to 96)"]
-    P3["PH-3 Persistence remainder · M-03<br/>G3: Record first-pass dispositions<br/>WI-497 stages a passive realm key for WI-236 cache refresh<br/>ESTIMATED finish of M-03, elapsed hours: without Blitzy 96 (28 to 152); with Blitzy 36 (20 to 128)"]
-    P41["PH-4.1 Protocols and identity · M-04<br/>G4.1: Record Persistence sample parity, fit and rollback<br/>ESTIMATED finish of M-04, elapsed hours: without Blitzy 236 (77 to 817); with Blitzy 114.75 (49.17 to 408)"]
-    P42["PH-4.2 Server platform · M-05<br/>G4.2: Record protocols and identity wave evidence before Quarkus runtime work<br/>ESTIMATED finish of M-05, elapsed hours: without Blitzy 260 (86.34 to 893); with Blitzy 132.75 (55.84 to 472)"]
-    P43["PH-4.3 User interfaces · M-06<br/>G4.3: Record server platform wave evidence<br/>ESTIMATED finish of M-06, elapsed hours: without Blitzy 290 (98.01 to 988); with Blitzy 155.25 (64.18 to 552)"]
-    P44["PH-4.4 Identity integration · M-07<br/>G4.4: Record user interfaces wave evidence<br/>ESTIMATED finish of M-07, elapsed hours: without Blitzy 308 (105.01 to 1045); with Blitzy 168.75 (69.18 to 600)"]
-    P45["PH-4.5 Cluster operations · M-08<br/>G4.5: Record identity integration wave evidence<br/>ESTIMATED finish of M-08, elapsed hours: without Blitzy 308 (105.01 to 1045); with Blitzy 168.75 (69.18 to 600)"]
-    P5["PH-5 Cross-cutting · M-09<br/>G5: Use wave evidence and verify certificate, custody and interoperability gates<br/>ESTIMATED finish of M-09, elapsed hours: without Blitzy 755 (278.85 to 2460.5); with Blitzy 436.95 (162.31 to 1394.67)"]
-    P6["PH-6 Completion · M-10<br/>G6: Require replacement, capacity, parity, rollback and dependency clearance before retirement<br/>ESTIMATED finish of M-10, elapsed hours: without Blitzy 755 (278.85 to 2460.5); with Blitzy 436.95 (162.31 to 1394.67)"]
+    P1["PH-1 Proof slice · M-01<br/>G1: Published TLS ML-DSA authentication profile and supporting runtime<br/>WI-166 resolves parameters, WI-154 qualifies the gate, then WI-153 proposes the cluster proof<br/>ESTIMATED finish of M-01, elapsed hours: without Blitzy 90.78 (54.18 to 156.54); with Blitzy 75.48 (48.18 to 138)"]
+    P2["PH-2 Persistence first pass · M-02<br/>G2: Record cluster peer authentication, fit, parity and rollback evidence<br/>ESTIMATED finish of M-02, elapsed hours: without Blitzy 90.78 (54.18 to 156.54); with Blitzy 75.48 (48.18 to 138)"]
+    P3["PH-3 Persistence remainder · M-03<br/>G3: Record first-pass dispositions<br/>WI-497 stages a passive realm key for WI-236 cache refresh<br/>ESTIMATED finish of M-03, elapsed hours: without Blitzy 121.04 (63.21 to 208.72); with Blitzy 100.64 (56.21 to 184)"]
+    P41["PH-4.1 Protocols and identity · M-04<br/>G4.1: Record Persistence sample parity, fit and rollback<br/>ESTIMATED finish of M-04, elapsed hours: without Blitzy 385.82 (142.22 to 1121.87); with Blitzy 320.79 (126.47 to 989)"]
+    P42["PH-4.2 Server platform · M-05<br/>G4.2: Record protocols and identity wave evidence before Quarkus runtime work<br/>ESTIMATED finish of M-05, elapsed hours: without Blitzy 446.34 (160.28 to 1226.23); with Blitzy 371.11 (142.53 to 1081)"]
+    P43["PH-4.3 User interfaces · M-06<br/>G4.3: Record server platform wave evidence<br/>ESTIMATED finish of M-06, elapsed hours: without Blitzy 484.16 (175.33 to 1356.68); with Blitzy 402.56 (155.91 to 1196)"]
+    P44["PH-4.4 Identity integration · M-07<br/>G4.4: Record user interfaces wave evidence<br/>ESTIMATED finish of M-07, elapsed hours: without Blitzy 506.86 (188.87 to 1434.95); with Blitzy 421.43 (167.96 to 1265)"]
+    P45["PH-4.5 Cluster operations · M-08<br/>G4.5: Record identity integration wave evidence<br/>ESTIMATED finish of M-08, elapsed hours: without Blitzy 506.86 (188.87 to 1434.95); with Blitzy 421.43 (167.96 to 1265)"]
+    P5["PH-5 Cross-cutting · M-09<br/>G5: Use wave evidence and verify certificate, custody and interoperability gates<br/>ESTIMATED finish of M-09, elapsed hours: without Blitzy 1634.04 (525.24 to 5322.36); with Blitzy 1046.24 (407.25 to 4692)"]
+    P6["PH-6 Completion · M-10<br/>G6: Require replacement, capacity, parity, rollback and dependency clearance before retirement<br/>ESTIMATED finish of M-10, elapsed hours: without Blitzy 1634.04 (525.24 to 5322.36); with Blitzy 1046.24 (407.25 to 4692)"]
     Review["G7: Reconcile census, final CBOM and exceptions<br/>Accept only when all release criteria pass"]
     Estimate["planning estimate"]
 
