@@ -82,7 +82,7 @@ Exclude internal and prerequisite exchanges [data/3-external-interfaces.csv:coun
 Count reverse routing, health probe clients and Operator-configured kubelet probes as distinct roles, even when the same appliance routes and probes [data/3-external-interfaces.csv:EXT-34, EXT-35, EXT-62].
 
 | Component | Counterparty kinds | PROD Q-VULN-KX | PROD Q-VULN-SIG | Combined | PROD UNKNOWN | Known risk sum | Unknown risk scores | Counted interface rows |
-| ------ | -------: | -------: | -------: | ------: | --------: | -------: | --------: | ------------------------------------- |
+| ------------ | -------------: | --------: | --------: | -----------: | ------------: | -------: | ----------: | ------------------ |
 | PER | 2 | 0 | 8 | 8 | 34 | 96 | 0 | EXT-32 to EXT-33 |
 | CON | 1 | 0 | 1 | 1 | 35 | 25 | 0 | EXT-02, EXT-160, EXT-172 |
 | OPR | 1 | 0 | 0 | 0 | 15 | 0 | 0 | EXT-39, EXT-151 |
@@ -132,7 +132,7 @@ Rank by lowest asset band (Band 1: 15 to 25; Band 2: 8 to 14; Band 3: 1 to 7), d
 | UNKNOWN | 14 | 3 |
 
 | Work item in rank order (selected) | Accountable component | Size | Band | Known score sum | Unknown scores | Treatment |
-| ------------ | ------------ | ----- | ------: | ---------: | ---------: | -------------------------------------------- |
+| ------------- | ---------------- | ------ | ------: | ----------: | ----------: | -------------------------------------------- |
 | WI-001 | IAM | XL | 1 | 6,098 | 21 | Require G6 replacement, capacity, parity and rollback passes at every affected boundary and confirm no consumer or object still needs the old default or key. |
 | WI-002 | RUN | L | 1 | 1,121 | 0 | Use WI-469's effective record-protection evidence in the same G6 checks; reconcile scoped exceptions separately from G7 release acceptance. |
 | WI-003 | IAM | XL | 1 | 1,056 | 0 | Activate eligible realm token signing only after WI-142 confirms that readers can verify with the candidate published by WI-141. |
