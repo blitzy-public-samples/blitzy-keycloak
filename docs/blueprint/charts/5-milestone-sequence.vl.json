@@ -1,22 +1,37 @@
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
   "title": {
-    "text": ["Program milestones", "by sequence step"],
-    "subtitle": ["Proposed order · Dashed spans depend", "on a gate · Diamonds mark milestones"],
+    "text": "Program milestones by sequence step",
+    "subtitle": [
+      "Span length shows order, not time.",
+      "Dashed spans depend on a gate.",
+      "Diamonds mark milestones.",
+      "Finish with Blitzy (elapsed hours)."
+    ],
     "anchor": "start",
-    "offset": 16
+    "offset": 18
   },
-  "description": "Proposed phase spans by inclusive sequence step. Each diamond closes a phase. The first project ends when the representative component is complete.",
+  "description": "Proposed phase spans by inclusive sequence step, with milestone finish estimates for the Blitzy approach. Each diamond closes a phase. The first project ends when the representative component is complete.",
   "data": {
     "url": "../data/5-schedule-basis.csv",
-    "format": {"type": "csv", "parse": {"step_start": "number", "step_end": "number"}}
+    "format": {
+      "type": "csv",
+      "parse": {"step_start": "number", "step_end": "number", "value": "string", "low": "string", "expected": "string", "high": "string"}
+    }
   },
   "transform": [
-    {
-      "filter": "datum.section === 'Blitzy transformation roadmap' && datum.item === 'Milestone sequence' && datum.measure === 'step' && datum.approach === 'both'"
-    },
+    {"filter": "datum.section === 'Blitzy transformation roadmap'"},
+    {"calculate": "datum.item === 'Milestone finish comparison' && datum.measure === 'finish' && datum.approach === 'with'", "as": "with_finish"},
+    {"calculate": "datum.item === 'Milestone sequence' && datum.measure === 'step' && datum.approach === 'both'", "as": "ordinal_step"},
+    {"filter": "datum.with_finish || datum.ordinal_step"},
+    {"calculate": "datum.with_finish ? 1 : 0", "as": "finish_priority"},
+    {"joinaggregate": [{"op": "argmax", "field": "finish_priority", "as": "finish"}], "groupby": ["milestone_id"]},
+    {"filter": "datum.ordinal_step"},
+    {"calculate": "!datum.finish.with_finish || datum.finish.unit !== 'elapsed hours' || !datum.finish.value || datum.finish.value === 'to be verified'", "as": "finish_unresolved"},
+    {"calculate": "!datum.finish_unresolved && datum.finish.evidence_term === 'ESTIMATED'", "as": "is_estimate"},
+    {"calculate": "datum.finish_unresolved ? 'to be verified' : datum.is_estimate ? 'ESTIMATED finish ' + datum.finish.expected + ' (' + datum.finish.low + ' to ' + datum.finish.high + ')' : 'Finish ' + datum.finish.value", "as": "finish_label"},
+    {"calculate": "'planning estimate'", "as": "estimate_key"},
     {"calculate": "datum.rollup_row + '  ' + split(datum.assumption, '. ')[0]", "as": "phase"},
-    {"calculate": "length(datum.phase) > 29 ? replace(datum.phase, /^(\\S+\\s+\\S+)\\s+(.+)$/, '$1\\n$2') : datum.phase", "as": "phase_lines"},
     {"calculate": "datum.rollup_row === 'P2' ? datum.step_end : null", "as": "sample_step"},
     {"joinaggregate": [{"op": "max", "field": "sample_step", "as": "first_project_step"}]},
     {
@@ -28,8 +43,10 @@
       "as": "annotation_lines"
     }
   ],
+  "autosize": "none",
+  "padding": {"left": 42, "top": 106, "right": 36, "bottom": 32},
   "width": 297,
-  "height": {"step": 44},
+  "height": {"step": 38},
   "encoding": {"x": {"value": 12}},
   "layer": [
     {
@@ -69,13 +86,38 @@
           "encoding": {"text": {"field": "milestone_id", "type": "nominal"}}
         },
         {
-          "mark": {"type": "text", "align": "left", "baseline": "middle", "dx": 54, "lineBreak": "\n", "lineHeight": 12, "color": "#172554"},
-          "encoding": {"text": {"field": "phase_lines", "type": "nominal"}}
+          "mark": {"type": "text", "align": "left", "baseline": "middle", "dx": 54, "color": "#172554"},
+          "encoding": {"text": {"field": "phase", "type": "nominal"}}
         },
         {
-          "transform": [{"filter": "datum.annotation !== ''"}],
-          "mark": {"type": "text", "align": "left", "baseline": "top", "dx": 54, "dy": 6, "lineBreak": "\n", "lineHeight": 12, "color": "#334155"},
+          "mark": {"type": "text", "align": "left", "baseline": "top", "dx": 54, "dy": 7},
+          "encoding": {
+            "text": {"field": "finish_label", "type": "nominal"},
+            "color": {
+              "condition": {
+                "test": "datum.is_estimate",
+                "field": "estimate_key",
+                "type": "nominal",
+                "scale": {"domain": ["planning estimate"], "range": ["#5b2182"]},
+                "legend": {"title": null, "orient": "bottom", "symbolType": "square"}
+              },
+              "value": "#334155"
+            },
+            "tooltip": [
+              {"field": "milestone_id", "type": "nominal", "title": "Milestone"},
+              {"field": "finish_label", "type": "nominal", "title": "Finish with Blitzy"}
+            ]
+          }
+        },
+        {
+          "transform": [{"filter": "datum.annotation !== '' && datum.step_end !== datum.first_project_step"}],
+          "mark": {"type": "text", "align": "left", "baseline": "top", "dx": 54, "dy": -31, "lineBreak": "\n", "lineHeight": 12, "color": "#334155"},
           "encoding": {"text": {"field": "annotation_lines", "type": "nominal"}}
+        },
+        {
+          "transform": [{"filter": "datum.step_end === datum.first_project_step"}],
+          "mark": {"type": "text", "align": "left", "baseline": "middle", "dx": 200, "color": "#334155"},
+          "encoding": {"text": {"field": "annotation", "type": "nominal"}}
         }
       ]
     }

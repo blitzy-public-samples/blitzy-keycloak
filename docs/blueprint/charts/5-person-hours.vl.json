@@ -5,10 +5,8 @@
     "text": "Sized codebase person-hours",
     "subtitle": [
       "Without Blitzy left; With Blitzy right.",
-      "Milestones close phases. * marks a gate.",
-      "Same scale; smaller phases repeat totals.",
-      "Governance is separate from sized work.",
-      "ESTIMATED: lines span low to high."
+      "ESTIMATED: thin lines show low to high.",
+      "* marks a gate. Scales vary by panel."
     ],
     "anchor": "start",
     "offset": 8
@@ -32,306 +30,132 @@
     },
     {"calculate": "toNumber(datum.step_end)", "as": "phase_step"},
     {"calculate": "datum.phase_step * 1000 + toNumber(slice(datum.basis_id, 3))", "as": "basis_order"},
-    {"calculate": "datum.approach === 'without' ? 160 : 263", "as": "column_start"},
-    {"calculate": "datum.evidence_term === 'ESTIMATED' ? datum.expected : datum.value", "as": "label_value"},
-    {
-      "calculate": "datum.value === 'to be verified' || !isString(datum.label_value) || trim(datum.label_value) === '' ? null : toNumber(datum.label_value)",
-      "as": "person_hours"
-    },
-    {
-      "calculate": "isNumber(datum.person_hours) && isFinite(datum.person_hours) && datum.person_hours >= 0 ? datum.person_hours : null",
-      "as": "plottable_hours"
-    },
+    {"calculate": "datum.approach === 'without' ? 160 : 261", "as": "column_start"},
+    {"calculate": "datum.evidence_term === 'ESTIMATED' && datum.value !== 'to be verified' ? datum.expected : datum.value", "as": "label_value"},
+    {"calculate": "datum.value !== 'to be verified' && isString(datum.label_value) && trim(datum.label_value) !== '' ? toNumber(datum.label_value) : null", "as": "person_hours"},
+    {"calculate": "isNumber(datum.person_hours) && isFinite(datum.person_hours) && datum.person_hours >= 0 ? datum.person_hours : null", "as": "plottable_hours"},
     {"calculate": "datum.evidence_term === 'ESTIMATED' && isString(datum.low) && trim(datum.low) !== '' ? toNumber(datum.low) : null", "as": "range_low"},
     {"calculate": "datum.evidence_term === 'ESTIMATED' && isString(datum.high) && trim(datum.high) !== '' ? toNumber(datum.high) : null", "as": "range_high"},
-    {"calculate": "isValid(datum.plottable_hours) && isNumber(datum.range_low) && datum.range_low >= 0 && datum.range_low <= datum.plottable_hours && isNumber(datum.range_high) && isFinite(datum.range_high) && datum.range_high >= datum.plottable_hours", "as": "has_range"},
+    {"calculate": "isValid(datum.plottable_hours) && isValid(datum.range_low) && isFinite(datum.range_high) && datum.range_low >= 0 && datum.range_low <= datum.plottable_hours && datum.plottable_hours <= datum.range_high", "as": "has_range"},
     {"calculate": "datum.has_range ? datum.range_high : datum.plottable_hours", "as": "extent_hours"},
-    {"joinaggregate": [{"op": "max", "field": "extent_hours", "as": "scale_max"}]},
-    {"calculate": "datum.scale_max > 0 ? 63 / datum.scale_max : 0", "as": "span_scale"},
-    {"calculate": "datum.column_start + 36", "as": "bar_start"},
-    {"calculate": "datum.bar_start + datum.plottable_hours * datum.span_scale", "as": "bar_end"},
-    {"calculate": "datum.bar_start + datum.range_low * datum.span_scale", "as": "range_start"},
-    {"calculate": "datum.bar_start + datum.range_high * datum.span_scale", "as": "range_end"},
-    {"calculate": "datum.has_range ? datum.low + ' to ' + datum.high + ' ' + datum.unit : null", "as": "range_label"},
-    {"calculate": "datum.evidence_term === 'ESTIMATED' ? 'planning estimate' : 'other evidence'", "as": "bar_style"}
+    {"joinaggregate": [{"op": "max", "field": "extent_hours", "as": "scale_max"}], "groupby": ["item"]},
+    {"calculate": "datum.scale_max > 0 ? 97 / datum.scale_max : 0", "as": "span_scale"},
+    {"calculate": "datum.column_start + datum.plottable_hours * datum.span_scale", "as": "bar_end"},
+    {"calculate": "datum.column_start + datum.range_low * datum.span_scale", "as": "range_start"},
+    {"calculate": "datum.column_start + datum.range_high * datum.span_scale", "as": "range_end"},
+    {"calculate": "datum.has_range ? datum.label_value + ' (' + datum.low + ' to ' + datum.high + ')' : datum.label_value", "as": "display_label"},
+    {"calculate": "datum.evidence_term === 'ESTIMATED' ? 'planning estimate' : 'other evidence'", "as": "bar_style"},
+    {"calculate": "datum.basis_id + ', ' + datum.approach_label + ': ' + datum.display_label + ', ' + datum.evidence_term", "as": "mark_description"},
+    {"calculate": "datum.item === 'Smaller phases' ? 'Smaller phases (separate scale)' : datum.item", "as": "panel_title"}
   ],
-  "spacing": 7,
+  "spacing": 5,
   "config": {
     "font": "Noto Sans",
     "view": {"stroke": null},
-    "title": {"fontSize": 16, "subtitleFontSize": 11, "subtitlePadding": 6},
-    "axis": {"labelFontSize": 11, "labelColor": "#202e3d", "labelLimit": 310},
+    "title": {"fontSize": 16, "subtitleFontSize": 11, "subtitlePadding": 4},
     "text": {"fontSize": 11},
-    "legend": {"labelFontSize": 11, "titleFontSize": 11}
+    "legend": {"labelFontSize": 11}
   },
-  "vconcat": [
-    {
-      "title": {"text": "Person-hours by phase and domain", "anchor": "start", "fontSize": 12},
-      "transform": [{"filter": "datum.item === 'Person-hours by phase and domain'"}],
-      "width": 365,
-      "height": {"step": 15},
-      "encoding": {
-        "y": {
-          "field": "row_label",
-          "type": "nominal",
-          "sort": {"field": "basis_order", "op": "min", "order": "ascending"},
-          "axis": {"title": null, "ticks": false, "domain": false, "labelAlign": "left", "labelPadding": 0}
-        },
-        "x": {"value": {"expr": "datum.column_start"}},
-        "tooltip": [
-          {"field": "basis_id", "title": "Schedule basis row"},
-          {"field": "phase_step", "type": "ordinal", "title": "Phase step"},
-          {"field": "row_label", "title": "Milestone and scope"},
-          {"field": "approach_label", "title": "Approach"},
-          {"field": "label_value", "type": "nominal", "title": "Person-hours"},
-          {"field": "evidence_term", "type": "nominal", "title": "Evidence"},
-          {"field": "range_label", "type": "nominal", "title": "Low to high"}
-        ]
-      },
-      "layer": [
-        {
-          "transform": [{"filter": "datum.value === 'to be verified'"}],
-          "mark": {"type": "text", "align": "left", "baseline": "middle", "clip": true},
-          "encoding": {
-            "text": {"field": "value", "type": "nominal"},
-            "color": {
-              "field": "approach_label",
-              "type": "nominal",
-              "scale": {"domain": ["Without Blitzy", "With Blitzy"], "range": ["#8a4b08", "#175b9e"]},
-              "legend": null
-            }
-          }
-        },
-        {
-          "transform": [{"filter": "isValid(datum.plottable_hours)"}],
-          "layer": [
-            {
-              "transform": [{"filter": "datum.has_range"}],
-              "mark": {"type": "rule", "strokeWidth": 1, "strokeCap": "round", "yOffset": 4, "color": "#46556a"},
-              "encoding": {
-                "x": {"value": {"expr": "datum.range_start"}},
-                "x2": {"value": {"expr": "datum.range_end"}}
-              }
-            },
-            {
-              "mark": {"type": "rule", "strokeCap": "butt", "yOffset": -3},
-              "encoding": {
-                "x": {"value": {"expr": "datum.bar_start"}},
-                "x2": {"value": {"expr": "datum.bar_end"}},
-                "strokeWidth": {
-                  "field": "bar_style",
-                  "type": "ordinal",
-                  "scale": {"domain": ["other evidence", "planning estimate"], "range": [3, 5]},
-                  "legend": {"title": null, "description": "planning estimate: thicker bar", "values": ["planning estimate"], "orient": "top", "offset": 4, "symbolType": "stroke", "symbolStrokeColor": "#46556a", "symbolSize": 400}
-                },
-                "stroke": {
-                  "field": "span_style",
-                  "type": "nominal",
-                  "title": "Bar style",
-                  "scale": {
-                    "domain": ["Without Blitzy", "With Blitzy", "Without Blitzy*", "With Blitzy*"],
-                    "range": ["#8a4b08", "#175b9e", "#8a4b08", "#175b9e"]
-                  },
-                  "legend": {"title": null, "orient": "bottom", "offset": 10, "columns": 2, "symbolType": "stroke", "symbolSize": 600}
-                },
-                "strokeDash": {
-                  "field": "span_style",
-                  "type": "nominal",
-                  "title": "Bar style",
-                  "scale": {
-                    "domain": ["Without Blitzy", "With Blitzy", "Without Blitzy*", "With Blitzy*"],
-                    "range": [[8, 4], [1, 0], [3, 2], [6, 3]]
-                  },
-                  "legend": {"title": null, "orient": "bottom", "offset": 10, "columns": 2, "symbolType": "stroke", "symbolSize": 600}
-                }
-              }
-            },
-            {
-              "mark": {"type": "text", "align": "left", "baseline": "middle", "color": "#202e3d", "clip": true},
-              "encoding": {"text": {"field": "label_value", "type": "nominal"}}
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "title": {"text": "Smaller phases", "anchor": "start", "fontSize": 12},
-      "transform": [{"filter": "datum.item === 'Smaller phases'"}],
-      "width": 365,
-      "height": {"step": 15},
-      "encoding": {
-        "y": {
-          "field": "row_label",
-          "type": "nominal",
-          "sort": {"field": "basis_order", "op": "min", "order": "ascending"},
-          "axis": {"title": null, "ticks": false, "domain": false, "labelAlign": "left", "labelPadding": 0}
-        },
-        "x": {"value": {"expr": "datum.column_start"}},
-        "tooltip": [
-          {"field": "basis_id", "title": "Schedule basis row"},
-          {"field": "phase_step", "type": "ordinal", "title": "Phase step"},
-          {"field": "row_label", "title": "Milestone and scope"},
-          {"field": "approach_label", "title": "Approach"},
-          {"field": "label_value", "type": "nominal", "title": "Person-hours"},
-          {"field": "evidence_term", "type": "nominal", "title": "Evidence"},
-          {"field": "range_label", "type": "nominal", "title": "Low to high"}
-        ]
-      },
-      "layer": [
-        {
-          "transform": [{"filter": "datum.value === 'to be verified'"}],
-          "mark": {"type": "text", "align": "left", "baseline": "middle", "clip": true},
-          "encoding": {
-            "text": {"field": "value", "type": "nominal"},
-            "color": {
-              "field": "approach_label",
-              "type": "nominal",
-              "scale": {"domain": ["Without Blitzy", "With Blitzy"], "range": ["#8a4b08", "#175b9e"]},
-              "legend": null
-            }
-          }
-        },
-        {
-          "transform": [{"filter": "isValid(datum.plottable_hours)"}],
-          "layer": [
-            {
-              "transform": [{"filter": "datum.has_range"}],
-              "mark": {"type": "rule", "strokeWidth": 1, "strokeCap": "round", "yOffset": 4, "color": "#46556a"},
-              "encoding": {
-                "x": {"value": {"expr": "datum.range_start"}},
-                "x2": {"value": {"expr": "datum.range_end"}}
-              }
-            },
-            {
-              "mark": {"type": "rule", "strokeCap": "butt", "yOffset": -3},
-              "encoding": {
-                "x": {"value": {"expr": "datum.bar_start"}},
-                "x2": {"value": {"expr": "datum.bar_end"}},
-                "strokeWidth": {
-                  "field": "bar_style",
-                  "type": "ordinal",
-                  "scale": {"domain": ["other evidence", "planning estimate"], "range": [3, 5]},
-                  "legend": {"title": null, "description": "planning estimate: thicker bar", "values": ["planning estimate"], "orient": "top", "offset": 4, "symbolType": "stroke", "symbolStrokeColor": "#46556a", "symbolSize": 400}
-                },
-                "stroke": {
-                  "field": "span_style",
-                  "type": "nominal",
-                  "title": "Bar style",
-                  "scale": {
-                    "domain": ["Without Blitzy", "With Blitzy", "Without Blitzy*", "With Blitzy*"],
-                    "range": ["#8a4b08", "#175b9e", "#8a4b08", "#175b9e"]
-                  },
-                  "legend": {"title": null, "orient": "bottom", "offset": 10, "columns": 2, "symbolType": "stroke", "symbolSize": 600}
-                },
-                "strokeDash": {
-                  "field": "span_style",
-                  "type": "nominal",
-                  "title": "Bar style",
-                  "scale": {
-                    "domain": ["Without Blitzy", "With Blitzy", "Without Blitzy*", "With Blitzy*"],
-                    "range": [[8, 4], [1, 0], [3, 2], [6, 3]]
-                  },
-                  "legend": {"title": null, "orient": "bottom", "offset": 10, "columns": 2, "symbolType": "stroke", "symbolSize": 600}
-                }
-              }
-            },
-            {
-              "mark": {"type": "text", "align": "left", "baseline": "middle", "color": "#202e3d", "clip": true},
-              "encoding": {"text": {"field": "label_value", "type": "nominal"}}
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "title": {"text": "Technical governance", "anchor": "start", "fontSize": 12},
-      "transform": [{"filter": "datum.item === 'Technical governance'"}],
-      "width": 365,
-      "height": {"step": 15},
-      "encoding": {
-        "y": {
-          "field": "row_label",
-          "type": "nominal",
-          "sort": {"field": "basis_order", "op": "min", "order": "ascending"},
-          "axis": {"title": null, "ticks": false, "domain": false, "labelAlign": "left", "labelPadding": 0}
-        },
-        "x": {"value": {"expr": "datum.column_start"}},
-        "tooltip": [
-          {"field": "basis_id", "title": "Schedule basis row"},
-          {"field": "phase_step", "type": "ordinal", "title": "Phase step"},
-          {"field": "row_label", "title": "Milestone and scope"},
-          {"field": "approach_label", "title": "Approach"},
-          {"field": "label_value", "type": "nominal", "title": "Person-hours"},
-          {"field": "evidence_term", "type": "nominal", "title": "Evidence"},
-          {"field": "range_label", "type": "nominal", "title": "Low to high"}
-        ]
-      },
-      "layer": [
-        {
-          "transform": [{"filter": "datum.value === 'to be verified'"}],
-          "mark": {"type": "text", "align": "left", "baseline": "middle", "clip": true},
-          "encoding": {
-            "text": {"field": "value", "type": "nominal"},
-            "color": {
-              "field": "approach_label",
-              "type": "nominal",
-              "scale": {"domain": ["Without Blitzy", "With Blitzy"], "range": ["#8a4b08", "#175b9e"]},
-              "legend": null
-            }
-          }
-        },
-        {
-          "transform": [{"filter": "isValid(datum.plottable_hours)"}],
-          "layer": [
-            {
-              "transform": [{"filter": "datum.has_range"}],
-              "mark": {"type": "rule", "strokeWidth": 1, "strokeCap": "round", "yOffset": 4, "color": "#46556a"},
-              "encoding": {
-                "x": {"value": {"expr": "datum.range_start"}},
-                "x2": {"value": {"expr": "datum.range_end"}}
-              }
-            },
-            {
-              "mark": {"type": "rule", "strokeCap": "butt", "yOffset": -3},
-              "encoding": {
-                "x": {"value": {"expr": "datum.bar_start"}},
-                "x2": {"value": {"expr": "datum.bar_end"}},
-                "strokeWidth": {
-                  "field": "bar_style",
-                  "type": "ordinal",
-                  "scale": {"domain": ["other evidence", "planning estimate"], "range": [3, 5]},
-                  "legend": {"title": null, "description": "planning estimate: thicker bar", "values": ["planning estimate"], "orient": "top", "offset": 4, "symbolType": "stroke", "symbolStrokeColor": "#46556a", "symbolSize": 400}
-                },
-                "stroke": {
-                  "field": "span_style",
-                  "type": "nominal",
-                  "title": "Bar style",
-                  "scale": {
-                    "domain": ["Without Blitzy", "With Blitzy", "Without Blitzy*", "With Blitzy*"],
-                    "range": ["#8a4b08", "#175b9e", "#8a4b08", "#175b9e"]
-                  },
-                  "legend": {"title": null, "orient": "bottom", "offset": 10, "columns": 2, "symbolType": "stroke", "symbolSize": 600}
-                },
-                "strokeDash": {
-                  "field": "span_style",
-                  "type": "nominal",
-                  "title": "Bar style",
-                  "scale": {
-                    "domain": ["Without Blitzy", "With Blitzy", "Without Blitzy*", "With Blitzy*"],
-                    "range": [[8, 4], [1, 0], [3, 2], [6, 3]]
-                  },
-                  "legend": {"title": null, "orient": "bottom", "offset": 10, "columns": 2, "symbolType": "stroke", "symbolSize": 600}
-                }
-              }
-            },
-            {
-              "mark": {"type": "text", "align": "left", "baseline": "middle", "color": "#202e3d", "clip": true},
-              "encoding": {"text": {"field": "label_value", "type": "nominal"}}
-            }
-          ]
-        }
-      ]
+  "facet": {
+    "row": {
+      "field": "panel_title",
+      "type": "nominal",
+      "sort": ["Person-hours by phase and domain", "Smaller phases (separate scale)", "Technical governance"],
+      "header": {
+        "title": null,
+        "labelOrient": "top",
+        "labelAnchor": "start",
+        "labelFontSize": 12,
+        "labelFontWeight": "bold",
+        "labelPadding": 3
+      }
     }
-  ],
-  "resolve": {"legend": {"stroke": "shared", "strokeDash": "shared", "strokeWidth": "shared"}}
+  },
+  "spec": {
+    "name": "effort_panel",
+    "width": 365,
+    "height": {"step": 18},
+    "layer": [
+      {
+        "transform": [{"filter": {"field": "approach", "equal": "without"}}],
+        "mark": {"type": "text", "align": "left", "baseline": "middle", "color": "#202e3d"},
+        "encoding": {
+          "x": {"value": 0},
+          "y": {
+            "field": "row_label",
+            "type": "nominal",
+            "scale": {"type": "band"},
+            "sort": {"field": "basis_order", "op": "min", "order": "ascending"},
+            "axis": null
+          },
+          "text": {"field": "row_label"}
+        }
+      },
+      {
+        "encoding": {
+          "y": {"value": {"expr": "scale('effort_panel_y', datum.row_label) + bandwidth('effort_panel_y') / 2"}},
+          "description": {"field": "mark_description"},
+          "tooltip": [
+            {"field": "basis_id", "title": "Schedule basis row"},
+            {"field": "phase_step", "type": "ordinal", "title": "Phase step"},
+            {"field": "row_label", "title": "Milestone and scope"},
+            {"field": "approach_label", "title": "Approach"},
+            {"field": "label_value", "type": "nominal", "title": "Person-hours"},
+            {"field": "low", "type": "nominal", "title": "Low"},
+            {"field": "high", "type": "nominal", "title": "High"},
+            {"field": "evidence_term", "title": "Evidence status"}
+          ]
+        },
+        "layer": [
+          {
+            "transform": [{"filter": "datum.has_range && datum.range_high > datum.range_low"}],
+            "mark": {"type": "rule", "strokeWidth": 1, "yOffset": 5.5, "color": "#46556a"},
+            "encoding": {
+              "x": {"value": {"expr": "datum.range_start"}},
+              "x2": {"value": {"expr": "datum.range_end"}}
+            }
+          },
+          {
+            "transform": [{"filter": "datum.plottable_hours > 0"}],
+            "mark": {"type": "rule", "strokeCap": "butt", "yOffset": 2.5},
+            "encoding": {
+              "x": {"value": {"expr": "datum.column_start"}},
+              "x2": {"value": {"expr": "datum.bar_end"}},
+              "stroke": {
+                "field": "approach_label",
+                "type": "nominal",
+                "scale": {"domain": ["Without Blitzy", "With Blitzy"], "range": ["#8a4b08", "#175b9e"]},
+                "legend": null
+              },
+              "strokeDash": {
+                "field": "span_style",
+                "type": "nominal",
+                "scale": {
+                  "domain": ["Without Blitzy", "With Blitzy", "Without Blitzy*", "With Blitzy*"],
+                  "range": [[8, 4], [], [3, 2], [6, 3]]
+                },
+                "legend": null
+              },
+              "strokeWidth": {"condition": {"test": "datum.evidence_term === 'ESTIMATED'", "value": 3}, "value": 5},
+              "opacity": {
+                "field": "bar_style",
+                "type": "ordinal",
+                "scale": {"domain": ["planning estimate", "other evidence"], "range": [0.7, 1]},
+                "legend": {"values": ["planning estimate"], "description": "planning estimate", "title": null, "orient": "top", "offset": 6, "symbolType": "stroke", "symbolStrokeColor": "#46556a", "symbolStrokeWidth": 3, "symbolSize": 350}
+              }
+            }
+          },
+          {
+            "transform": [{"filter": "isValid(datum.plottable_hours) || datum.value === 'to be verified'"}],
+            "mark": {"type": "text", "align": "left", "baseline": "middle", "dy": -4, "color": "#202e3d", "clip": true},
+            "encoding": {
+              "x": {"value": {"expr": "datum.column_start"}},
+              "text": {"field": "display_label", "type": "nominal"}
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "resolve": {"scale": {"y": "independent"}}
 }

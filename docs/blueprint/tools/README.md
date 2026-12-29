@@ -19,10 +19,24 @@ A failed check or missing tool returns a nonzero exit status.
 
 ## Regenerate the schedule and rendered artifacts
 
-After editing `docs/blueprint/data/5-schedule-assumptions.csv`, regenerate the schedule first, render the figures and PDFs next, and then run validation against the resulting package.
+After editing `docs/blueprint/data/5-schedule-assumptions.csv`, regenerate the schedule basis.
 
 ```sh
 python3 docs/blueprint/tools/estimate_schedule.py
+```
+
+The three Vega-Lite schedule charts read the basis.
+These files hold copies of its values, so update them by hand before rendering:
+
+- `5-implementation-plan.md`: the figures in the four schedule sections.
+  Compare the table of largest swings with the output of `estimate_schedule.py --sensitivity`; no check covers that table.
+- `charts/5-phase-sequence.mmd`: the milestone finishes in the ten phase nodes.
+- `5-run-summary.txt`: the figures under "Unresolved schedule values"; no check covers them.
+
+To list the lines still to change, run `python3 docs/blueprint/tools/validate.py --check schedule_format --check estimates`.
+Then render the figures and PDFs and validate the package.
+
+```sh
 python3 docs/blueprint/tools/render.py all
 python3 docs/blueprint/tools/validate.py
 ```

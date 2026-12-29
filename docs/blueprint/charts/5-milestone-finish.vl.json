@@ -2,7 +2,11 @@
   "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
   "title": {
     "text": "Milestone finish comparison",
-    "subtitle": ["Traditional GSI baseline", "* marks a gate.", "ESTIMATED: lines span low to high."],
+    "subtitle": [
+      "Cumulative elapsed hours (d = days)",
+      "ESTIMATED: thin lines show low to high.",
+      "* marks a gate. Both share one scale."
+    ],
     "anchor": "start"
   },
   "padding": 8,
@@ -26,8 +30,25 @@
     {"calculate": "datum.approach === 'without' ? 'Without Blitzy' : 'With Blitzy'", "as": "approach_label"},
     {"calculate": "(datum.sequence_step === datum.first_project_step ? ' (first project)' : '') + (datum.sequence_step === datum.last_step ? ' (full codebase)' : '')", "as": "milestone_suffix"},
     {"calculate": "datum.milestone_id + datum.milestone_suffix", "as": "milestone_label"},
-    {"calculate": "datum.approach === 'without' ? 90 : 222", "as": "column_start"},
-    {"calculate": "datum.column_start + 124", "as": "column_end"}
+    {"calculate": "datum.approach === 'without' ? 78 : 216", "as": "column_start"},
+    {"calculate": "datum.evidence_term === 'ESTIMATED' && datum.value !== 'to be verified' ? datum.expected : datum.value", "as": "display_value"},
+    {"calculate": "datum.value !== 'to be verified' && isString(datum.display_value) && trim(datum.display_value) !== '' ? toNumber(datum.display_value) : null", "as": "finish"},
+    {"calculate": "indexof(['elapsed hour', 'elapsed hours'], datum.unit) >= 0 ? 1 : indexof(['elapsed day', 'elapsed days'], datum.unit) >= 0 ? 24 : null", "as": "hours_per_unit"},
+    {"calculate": "indexof(['measured', 'inferred', 'proposed', 'ESTIMATED'], datum.evidence_term) >= 0 && isValid(datum.hours_per_unit) && isNumber(datum.finish) && isFinite(datum.finish) && datum.finish >= 0", "as": "has_finish"},
+    {"calculate": "datum.evidence_term === 'ESTIMATED' && isString(datum.low) && trim(datum.low) !== '' ? toNumber(datum.low) : null", "as": "range_low"},
+    {"calculate": "datum.evidence_term === 'ESTIMATED' && isString(datum.high) && trim(datum.high) !== '' ? toNumber(datum.high) : null", "as": "range_high"},
+    {"calculate": "datum.has_finish && isValid(datum.range_low) && isFinite(datum.range_high) && datum.range_low >= 0 && datum.range_low <= datum.finish && datum.finish <= datum.range_high", "as": "has_range"},
+    {"calculate": "datum.has_finish ? (datum.has_range ? datum.range_high : datum.finish) * datum.hours_per_unit : null", "as": "extent_hours"},
+    {"joinaggregate": [{"op": "max", "field": "extent_hours", "as": "max_finish_hours"}]},
+    {"calculate": "datum.max_finish_hours > 0 ? 130 * datum.hours_per_unit / datum.max_finish_hours : 0", "as": "span_scale"},
+    {"calculate": "datum.column_start + datum.finish * datum.span_scale", "as": "column_finish"},
+    {"calculate": "datum.column_start + datum.range_low * datum.span_scale", "as": "column_low"},
+    {"calculate": "datum.column_start + datum.range_high * datum.span_scale", "as": "column_high"},
+    {"calculate": "datum.has_range ? datum.display_value + ' (' + datum.low + ' to ' + datum.high + ')' : datum.display_value", "as": "number_label"},
+    {"calculate": "datum.has_finish && datum.hours_per_unit === 24 ? datum.number_label + ' d' : datum.number_label", "as": "finish_label"},
+    {"calculate": "datum.evidence_term === 'ESTIMATED' ? 'planning estimate' : 'other evidence'", "as": "bar_style"},
+    {"calculate": "datum.approach + (datum.conditional === 'yes' ? '-conditional' : '')", "as": "span_style"},
+    {"calculate": "datum.basis_id + ', ' + datum.milestone_label + ', ' + datum.approach_label + ': ' + datum.number_label + ', ' + datum.evidence_term", "as": "mark_description"}
   ],
   "encoding": {
     "x": {
@@ -39,9 +60,9 @@
         "title": null,
         "ticks": false,
         "domainColor": "#D4DCE6",
-        "values": [0, 214, 346],
-        "labelExpr": "datum.value === 0 ? 'Milestone' : datum.value === 214 ? 'Without Blitzy' : 'With Blitzy'",
-        "labelAlign": {"condition": {"test": "datum.value === 0", "value": "left"}, "value": "right"},
+        "values": [0, 78, 216],
+        "labelExpr": "datum.value === 0 ? 'Milestone' : datum.value === 78 ? 'Without Blitzy' : 'With Blitzy'",
+        "labelAlign": "left",
         "labelFontWeight": "bold",
         "labelOverlap": false,
         "labelPadding": 6,
@@ -76,54 +97,24 @@
       }
     },
     {
-      "transform": [{"filter": {"field": "value", "equal": "to be verified"}}],
-      "mark": {"type": "text", "align": "right", "baseline": "middle"},
       "encoding": {
-        "x": {"field": "column_end"},
-        "text": {"field": "value", "type": "nominal"},
+        "description": {"field": "mark_description"},
         "tooltip": [
+          {"field": "basis_id", "title": "Schedule basis row"},
           {"field": "milestone_label", "type": "nominal", "title": "Milestone"},
           {"field": "approach_label", "type": "nominal", "title": "Approach"},
-          {"field": "value", "type": "nominal", "title": "Finish"},
-          {"field": "conditional", "type": "nominal", "title": "Conditional"}
-        ]
-      }
-    },
-    {
-      "transform": [
-        {"filter": "datum.value !== 'to be verified' && indexof(['measured', 'inferred', 'proposed', 'ESTIMATED'], datum.evidence_term) >= 0"},
-        {"calculate": "datum.evidence_term === 'ESTIMATED' ? datum.expected : datum.value", "as": "display_value"},
-        {"calculate": "isString(datum.display_value) && trim(datum.display_value) !== '' ? toNumber(datum.display_value) : null", "as": "finish"},
-        {"calculate": "indexof(['elapsed hour', 'elapsed hours'], datum.unit) >= 0 ? 1 : indexof(['elapsed day', 'elapsed days'], datum.unit) >= 0 ? 24 : null", "as": "hours_per_unit"},
-        {"filter": "isValid(datum.hours_per_unit) && isNumber(datum.finish) && isFinite(datum.finish) && datum.finish >= 0"},
-        {"calculate": "datum.evidence_term === 'ESTIMATED' && isString(datum.low) && trim(datum.low) !== '' ? toNumber(datum.low) : null", "as": "range_low"},
-        {"calculate": "datum.evidence_term === 'ESTIMATED' && isString(datum.high) && trim(datum.high) !== '' ? toNumber(datum.high) : null", "as": "range_high"},
-        {"calculate": "isNumber(datum.range_low) && datum.range_low >= 0 && datum.range_low <= datum.finish && isNumber(datum.range_high) && isFinite(datum.range_high) && datum.range_high >= datum.finish", "as": "has_range"},
-        {"calculate": "(datum.has_range ? datum.range_high : datum.finish) * datum.hours_per_unit", "as": "extent_hours"},
-        {"joinaggregate": [{"op": "max", "field": "extent_hours", "as": "max_finish_hours"}]},
-        {"calculate": "datum.max_finish_hours > 0 ? 107 * datum.hours_per_unit / datum.max_finish_hours : 0", "as": "span_scale"},
-        {"calculate": "datum.column_start + datum.finish * datum.span_scale", "as": "column_finish"},
-        {"calculate": "datum.column_start + datum.range_low * datum.span_scale", "as": "column_low"},
-        {"calculate": "datum.column_start + datum.range_high * datum.span_scale", "as": "column_high"},
-        {"calculate": "datum.display_value + ' ' + datum.unit", "as": "finish_label"},
-        {"calculate": "datum.has_range ? datum.low + ' to ' + datum.high + ' ' + datum.unit : null", "as": "range_label"},
-        {"calculate": "datum.evidence_term === 'ESTIMATED' ? 'planning estimate' : 'other evidence'", "as": "bar_style"},
-        {"calculate": "datum.approach + (datum.conditional === 'yes' ? '-conditional' : '')", "as": "span_style"}
-      ],
-      "encoding": {
-        "tooltip": [
-          {"field": "milestone_label", "type": "nominal", "title": "Milestone"},
-          {"field": "approach_label", "type": "nominal", "title": "Approach"},
-          {"field": "finish_label", "type": "nominal", "title": "Finish"},
-          {"field": "evidence_term", "type": "nominal", "title": "Evidence"},
-          {"field": "range_label", "type": "nominal", "title": "Low to high"},
+          {"field": "display_value", "type": "nominal", "title": "Finish"},
+          {"field": "unit", "type": "nominal", "title": "Unit"},
+          {"field": "low", "type": "nominal", "title": "Low"},
+          {"field": "high", "type": "nominal", "title": "High"},
+          {"field": "evidence_term", "title": "Evidence status"},
           {"field": "conditional", "type": "nominal", "title": "Conditional"}
         ]
       },
       "layer": [
         {
-          "transform": [{"filter": "datum.has_range"}],
-          "mark": {"type": "rule", "strokeWidth": 1, "strokeCap": "round", "yOffset": 12},
+          "transform": [{"filter": "datum.has_range && datum.range_high > datum.range_low"}],
+          "mark": {"type": "rule", "strokeWidth": 1, "yOffset": 10},
           "encoding": {
             "x": {"field": "column_low"},
             "x2": {"field": "column_high"},
@@ -131,15 +122,10 @@
           }
         },
         {
-          "mark": {"type": "rule", "yOffset": 4},
+          "transform": [{"filter": "datum.has_finish && datum.finish > 0"}],
+          "mark": {"type": "rule", "strokeCap": "butt", "yOffset": 4},
           "encoding": {
             "x2": {"field": "column_finish"},
-            "strokeWidth": {
-              "field": "bar_style",
-              "type": "ordinal",
-              "scale": {"domain": ["other evidence", "planning estimate"], "range": [4, 6]},
-              "legend": {"title": null, "description": "planning estimate: thicker bar", "values": ["planning estimate"], "orient": "bottom", "offset": 8, "symbolType": "stroke", "symbolStrokeColor": "#46556a", "symbolSize": 400}
-            },
             "strokeDash": {
               "field": "span_style",
               "type": "nominal",
@@ -148,15 +134,20 @@
                 "range": [[8, 4], [8, 3, 2, 3], [], [3, 3]]
               },
               "legend": null
+            },
+            "strokeWidth": {"condition": {"test": "datum.evidence_term === 'ESTIMATED'", "value": 3}, "value": 5},
+            "opacity": {
+              "field": "bar_style",
+              "type": "ordinal",
+              "scale": {"domain": ["planning estimate", "other evidence"], "range": [0.7, 1]},
+              "legend": {"values": ["planning estimate"], "description": "planning estimate", "title": null, "orient": "bottom", "symbolType": "stroke", "symbolStrokeColor": "#46556a", "symbolStrokeWidth": 3, "symbolSize": 350}
             }
           }
         },
         {
-          "mark": {"type": "text", "align": "right", "baseline": "middle", "yOffset": -9},
-          "encoding": {
-            "x": {"field": "column_end"},
-            "text": {"field": "finish_label", "type": "nominal"}
-          }
+          "transform": [{"filter": "datum.has_finish || datum.value === 'to be verified'"}],
+          "mark": {"type": "text", "align": "left", "baseline": "middle", "fontSize": 11, "dy": -8, "clip": true},
+          "encoding": {"text": {"field": "finish_label", "type": "nominal"}}
         }
       ]
     }
@@ -165,6 +156,7 @@
     "background": "white",
     "font": "sans-serif",
     "view": {"stroke": null},
+    "title": {"subtitleFontSize": 11},
     "axis": {"labelFontSize": 12},
     "text": {"fontSize": 12},
     "legend": {"labelFontSize": 11}
