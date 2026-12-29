@@ -7,11 +7,33 @@ import traceback
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
+REQUIRED_CHECKS = (
+    "acceptance_criteria",
+    "allocation",
+    "asset_rows",
+    "backlog_coverage",
+    "cbom_json",
+    "citations",
+    "class_counts",
+    "coverage_rows",
+    "estimates",
+    "joins",
+    "links",
+    "rendering",
+    "schedule_format",
+    "text_rules",
+    "trace",
+    "write_set",
+)
+
 
 def run_check(path: Path, root: Path) -> bool:
     name = path.stem
     title = name
     try:
+        if not path.is_file():
+            print(f"FAIL {name}: required check module {path.name} is missing")
+            return False
         spec = spec_from_file_location(f"checks.{name}", path)
         if spec is None or spec.loader is None:
             raise ImportError(f"cannot load {path.name}")
@@ -55,28 +77,42 @@ def main() -> int:
     use_toolchain_python()
     sys.dont_write_bytecode = True
     tools = Path(__file__).resolve().parent
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "A full run requires the pinned toolchain and a checkout with full Git history.\n"
+            "See docs/blueprint/tools/README.md for prerequisites.\n"
+            "From the repository root, set up the toolchain outside the checkout:\n"
+            '  export BLUEPRINT_TOOLCHAIN="$HOME/.local/share/keycloak-blueprint-toolchain"\n'
+            '  bash docs/blueprint/tools/setup_toolchain.sh "$BLUEPRINT_TOOLCHAIN"\n'
+            "\n"
+            "Run the full gate:\n"
+            "  python3 docs/blueprint/tools/validate.py\n"
+            "\n"
+            "Run a targeted check:\n"
+            "  python3 docs/blueprint/tools/validate.py --check asset_rows"
+        ),
+    )
     parser.add_argument("--root", type=Path, default=tools.parent, help="blueprint directory to check")
     parser.add_argument("--check", action="append", metavar="MODULE", help="select a check by module name")
     parser.add_argument("--list", action="store_true", help="list available checks without running them")
     args = parser.parse_args()
 
-    checks = {path.stem: path for path in sorted((tools / "checks").glob("*.py"))
-              if path.is_file() and not path.name.startswith("_")}
-    selected = set(args.check or checks)
-    unknown = sorted(selected - checks.keys())
+    selected = set(args.check or REQUIRED_CHECKS)
+    unknown = sorted(selected.difference(REQUIRED_CHECKS))
     if unknown:
         print(f"Unknown check module(s): {', '.join(unknown)}", file=sys.stderr)
         return 1
-    if not checks:
-        print("No check modules found", file=sys.stderr)
-        return 1
+    checks = [tools / "checks" / f"{name}.py" for name in REQUIRED_CHECKS if name in selected]
     if args.list:
-        print("\n".join(name for name in checks if name in selected))
+        for path in checks:
+            if path.is_file():
+                print(path.stem)
         return 0
 
     root = args.root.resolve()
-    results = [run_check(path, root) for name, path in checks.items() if name in selected]
+    results = [run_check(path, root) for path in checks]
     return 0 if all(results) else 1
 
 

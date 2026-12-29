@@ -22,7 +22,7 @@ Edit the applicable inputs and their evidence in `data/5-schedule-assumptions.cs
 
 Fallbacks used
 ==============
-The schedule uses counts from the package and stated engineering judgment. No figure came from the roadmap attachment.
+The schedule retains the layout supplied by the roadmap attachment in place of the stock template. The attachment was used for format only; no figure came from it. The estimates use counts from the package and stated engineering judgment.
 The dependency-evidence run reported successful installs and trees for the 163-project Maven reactor and selected product, FIPS, Aurora, common-test and documentation profiles. No failed Maven tree requiring a direct-only fallback was recorded in the assembled dependency report.
 Nine unresolved versions identify three separately installed database driver edges, the deployed Java runtime and the unpinned OpenJDK 25 packages in the two container images, unpinned release tooling, a CI runner executable and the deployer's browser. Resolved examples from other Maven profiles are not evidence of the deployed driver build. Unknown version or capability evidence is not evidence of absent support.
 
@@ -405,7 +405,10 @@ AAP section 0.3.1 orders five commits: one each for Documents 2 to 5 with their 
 
 The 29 signed-off commits below already touched the blueprint before the full 54-file gate could pass. They do not follow the required five-commit delivery order. In particular, the CAEP correction touched Documents 2 and 5 and was not one of the five delivery commits. No pushed history was rewritten. Paths below are relative to docs/blueprint/ and reflect the branch history at the time of writing.
 
-Four signed-off commits after the pre-estimate package added the planning estimates (c36893839f), synchronized the figures and checks (ac8b6179ef), and corrected the printed layout (e5da5aab5d and 0788dc3a92). The blueprint history totaled 52 commits before this signed-off summary update, its 53rd. The refinement commits have no `Closes` line and do not regroup the earlier history.
+Four signed-off commits after the pre-estimate package added the planning estimates (c36893839f), synchronized the figures and checks (ac8b6179ef), and corrected the printed layout (e5da5aab5d and 0788dc3a92). The blueprint history totaled 52 commits before 88a1706aff, its 53rd, recorded these results in this summary. Later signed-off commits hold review corrections. The refinement commits have no `Closes` line and do not regroup the earlier history.
+
+The first refinement commit, c36893839f, followed a partial gate that passed 14 of 14 checks. The `schedule_format` and `ESTIMATED` labeling checks and the estimate updates to both sequence figures were deferred.
+The later replay on ac8b6179ef passed the complete gate, 16 of 16 checks, after both checks were added and both sequence figures were updated. The next delivery must pass the full gate on the finished package before its first commit (AAP section 0.3.1).
 
 32cfb7db766f3c63d7a41e1e14508cad8736d772:
   charts/3-certificate-signing-chain.mmd

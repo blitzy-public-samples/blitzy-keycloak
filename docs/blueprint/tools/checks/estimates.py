@@ -16,6 +16,21 @@ BASIS = "data/5-schedule-basis.csv"
 ASSUMPTIONS = "data/5-schedule-assumptions.csv"
 DOC = "5-implementation-plan.md"
 PDF = "5-implementation-plan.pdf"
+SUMMARY = "5-run-summary.txt"
+SUMMARY_SECTION = "Unresolved schedule values"
+# Each summary entry quotes these basis rows, in this order and wording.
+SUMMARY_ENTRIES = {
+    "- Full codebase, without Blitzy:": {
+        "SB-028": "{} elapsed hours", "SB-029": "{} person-hours", "SB-030": "peak staffing of {} full-time equivalents",
+    },
+    "- Full codebase, with Blitzy:": {
+        "SB-043": "{} elapsed hours", "SB-044": "{} person-hours", "SB-045": "peak staffing of {} full-time equivalents",
+    },
+    "- First project, through M-03:": {"SB-053": "{} elapsed hours without Blitzy", "SB-054": "{} with Blitzy"},
+    "- Net compression of elapsed time for the full codebase:": {"SB-162": "{}"},
+}
+SWING_HEADER = "| Assumption ID | Assumption | Approach | Change in total |"
+SWING_UNITS = ("person-hours", "elapsed hours")
 ESTIMATOR = "tools/estimate_schedule.py"
 SECTIONS = {
     "Codebase boundary and benchmark", "Without Blitzy roadmap (traditional GSI delivery)",
@@ -375,7 +390,7 @@ def check_charts(root, finishes, errors):
 
 
 def check_placement(root, errors):
-    allowed = {BASIS, ASSUMPTIONS, DOC, "5-run-summary.txt"}
+    allowed = {BASIS, ASSUMPTIONS, DOC, SUMMARY}
     allowed.update(f"charts/{name}" for name in CHARTS)
     allowed.update(f"charts/{name.split('.')[0]}.svg" for name in CHARTS)
     inputs = sorted({*root.glob("*.md"), *root.glob("*.txt"), *root.glob("data/*"), *root.glob("charts/*")})
@@ -436,6 +451,116 @@ def check_pdf(root, expected, errors):
                 break
 
 
+def ranked_swings(root, errors):
+    """Recompute the swings of each unit, largest first across both approaches."""
+    estimator = Path(__file__).resolve().parents[1] / "estimate_schedule.py"
+    try:
+        result = subprocess.run([sys.executable, str(estimator), "--root", str(root.resolve()), "--sensitivity"],
+                                capture_output=True, encoding="utf-8", check=False, timeout=30)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        errors.append(f"{ASSUMPTIONS}:1: cannot recompute the largest swings: {exc}")
+        return None
+    if result.returncode:
+        errors.append(f"{ASSUMPTIONS}:1: cannot recompute the largest swings: {(result.stderr or result.stdout).strip()}")
+        return None
+    swings = {unit: [] for unit in SWING_UNITS}
+    approach = unit = None
+    for line in result.stdout.splitlines():
+        if heading := re.match(rf"(without|with): swing in total ({'|'.join(SWING_UNITS)}),", line):
+            approach, unit = heading.groups()
+        elif swing := re.match(rf"  (SA-\d{{2}}): ({NUMBER}) ", line):
+            swings[unit].append((swing[1], approach, finite(swing[2])))
+    return {unit: sorted(rows, key=lambda row: (-row[2], row[0])) for unit, rows in swings.items()}
+
+
+def check_swing_table(root, swings, errors):
+    """Compare Document 5's table with the head of each ranking and return the IDs it lists."""
+    lines = (root / DOC).read_text(encoding="utf-8").splitlines()
+    starts = [i for i, text in enumerate(lines) if text == SWING_HEADER]
+    if len(starts) != 1:
+        errors.append(f"{DOC}:1: expected one table of largest swings, found {len(starts)}")
+        return None
+    listed = {unit: [] for unit in SWING_UNITS}
+    for i in range(starts[0] + 2, len(lines)):
+        if not lines[i].startswith("|"):
+            break
+        row = re.fullmatch(rf"\|\s*(SA-\d{{2}})\s*\|[^|]+\|\s*(Without|With) Blitzy\s*\|"
+                           rf"\s*{STATUS} ({NUMBER}) ({'|'.join(SWING_UNITS)})\s*\|", lines[i])
+        if not row:
+            errors.append(f"{DOC}:{i + 1}: swing row needs an assumption ID, an approach and an {STATUS} change in total")
+            continue
+        sid, approach, amount, unit = row.groups()
+        ranking, place = swings[unit], len(listed[unit])
+        shown = (sid, approach.lower(), display_number(amount))
+        if place >= len(ranking) or shown != ranking[place]:
+            wanted = " ".join(map(str, ranking[place])) if place < len(ranking) else "no further row"
+            errors.append(f"{DOC}:{i + 1}: {sid} disagrees with the recomputed ranking of {unit}; expected {wanted}")
+        listed[unit].append(sid)
+    for unit in SWING_UNITS:
+        if not listed[unit]:
+            errors.append(f"{DOC}:{starts[0] + 1}: the table of largest swings lists no change in total {unit}")
+    return listed
+
+
+def join_words(parts):
+    return " and ".join(filter(None, (", ".join(parts[:-1]), parts[-1])))
+
+
+def summary_entry(basis, wording):
+    """Word the quoted rows as the summary does: one ESTIMATED label before an entry's first estimate."""
+    parts = []
+    labeled = False
+    for sid, words in wording.items():
+        row = basis[sid]
+        if row["evidence_term"] == STATUS:
+            label = "" if labeled else f"{STATUS} "
+            labeled = True
+            parts.append(f"{label}{words.format(row['value'])} ({row['low']} to {row['high']})")
+        else:
+            parts.append(words.format(f"`{row['value']}`"))
+    return join_words(parts) + "."
+
+
+def check_summary(root, listed, errors):
+    """Compare the summary's current schedule section with the basis; its historical notes are out of scope."""
+    lines = (root / SUMMARY).read_text(encoding="utf-8").splitlines()
+    headings = [i for i in range(len(lines) - 1) if lines[i] and re.fullmatch(r"=+", lines[i + 1])]
+    start = next((i for i in headings if lines[i] == SUMMARY_SECTION), None)
+    if start is None:
+        errors.append(f"{SUMMARY}:1: missing section {SUMMARY_SECTION!r}")
+        return
+    end = next((i for i in headings if i > start), len(lines))
+    section = {i + 1: lines[i] for i in range(start + 2, end)}
+
+    basis = {row["basis_id"]: row for _, row in csv_rows(root, BASIS, "basis_id approach value low high evidence_term assumption")}
+    estimated = Counter(row["approach"] for row in basis.values() if row["evidence_term"] == STATUS)
+    unresolved = {sid: row for sid, row in basis.items() if row["value"] == "to be verified"}
+    counts = [f"Of the {len(basis)} rows", f"{estimated.total()} are `{STATUS}`", f"{estimated['without']} without Blitzy",
+              f"{estimated['with']} with Blitzy", f"{estimated['both']} for net compression",
+              f"The other {len(basis) - estimated.total() - len(unresolved)} rows",
+              f"{len(unresolved) or 'No'} row{'s' if len(unresolved) > 1 else ''} still read{'' if len(unresolved) > 1 else 's'} `to be verified`"]
+    for count in counts:
+        if not re.search(rf"(?<![\w.,]){re.escape(count)}", section.get(start + 3, "")):
+            errors.append(f"{SUMMARY}:{start + 3}: schedule counts disagree with {BASIS}; expected {count!r}")
+    for sid, row in unresolved.items():
+        if not any(re.search(rf"\b{sid}\b", text) and row["assumption"] in text for text in section.values()):
+            errors.append(f"{SUMMARY}:{start + 1}: {sid} is unresolved; state its ID with the reason {row['assumption']!r}")
+
+    entries = {prefix: summary_entry(basis, wording) for prefix, wording in SUMMARY_ENTRIES.items()}
+    if listed and all(listed.values()):
+        entries["- Assumptions that move the totals most, largest swing first within each unit:"] = "; ".join(
+            f"{join_words(listed[unit])} for {unit}" for unit in SWING_UNITS) + "."
+    for prefix, wanted in entries.items():
+        found = [(line, text) for line, text in section.items() if text.startswith(prefix)]
+        if len(found) != 1:
+            errors.append(f"{SUMMARY}:{start + 1}: expected one entry {prefix!r}, found {len(found)}")
+            continue
+        line, text = found[0]
+        shown = re.sub(r"(?<=\d),(?=\d{3})", "", text.removeprefix(prefix)).strip()
+        if shown != wanted and not shown.startswith(wanted + " "):
+            errors.append(f"{SUMMARY}:{line}: {prefix.strip('- :')} disagrees with the schedule data; expected {wanted!r}")
+
+
 def run(root: Path) -> list[str]:
     errors = []
     check_reproduction(root, errors)
@@ -451,5 +576,10 @@ def run(root: Path) -> list[str]:
         errors.append(f"{DOC}:1: {exc}")
     else:
         check_pdf(root, expected, errors)
+    try:
+        swings = ranked_swings(root, errors)
+        check_summary(root, check_swing_table(root, swings, errors) if swings else None, errors)
+    except (OSError, UnicodeError, csv.Error, ValueError, KeyError, InvalidOperation) as exc:
+        errors.append(f"{SUMMARY}:1: cannot reconcile the published schedule: {type(exc).__name__}: {exc}")
     check_placement(root, errors)
     return errors
