@@ -7,7 +7,8 @@
       "Without Blitzy left; With Blitzy right.",
       "Milestones close phases. * marks a gate.",
       "Same scale; smaller phases repeat totals.",
-      "Governance is separate from sized work."
+      "Governance is separate from sized work.",
+      "ESTIMATED: lines span low to high."
     ],
     "anchor": "start",
     "offset": 8
@@ -32,41 +33,33 @@
     {"calculate": "toNumber(datum.step_end)", "as": "phase_step"},
     {"calculate": "datum.phase_step * 1000 + toNumber(slice(datum.basis_id, 3))", "as": "basis_order"},
     {"calculate": "datum.approach === 'without' ? 160 : 263", "as": "column_start"},
+    {"calculate": "datum.evidence_term === 'ESTIMATED' ? datum.expected : datum.value", "as": "label_value"},
     {
-      "calculate": "datum.value === 'to be verified' || !isValid(datum.value) || trim(datum.value) === '' ? null : toNumber(datum.value)",
+      "calculate": "datum.value === 'to be verified' || !isString(datum.label_value) || trim(datum.label_value) === '' ? null : toNumber(datum.label_value)",
       "as": "person_hours"
     },
     {
-      "calculate": "isFinite(datum.person_hours) && datum.person_hours >= 0 ? datum.person_hours : null",
+      "calculate": "isNumber(datum.person_hours) && isFinite(datum.person_hours) && datum.person_hours >= 0 ? datum.person_hours : null",
       "as": "plottable_hours"
     },
-    {"joinaggregate": [{"op": "max", "field": "plottable_hours", "as": "scale_max"}]},
-    {
-      "calculate": "datum.column_start + (datum.scale_max > 0 ? 91 * (datum.plottable_hours / datum.scale_max) : 0)",
-      "as": "bar_end"
-    },
-    {
-      "calculate": "isValid(datum.plottable_hours) ? replace(datum.value, regexp('(.{14})(?=.)', 'g'), '$1\\n') : datum.value",
-      "as": "display_value"
-    },
-    {"calculate": "isValid(datum.plottable_hours) ? length(split(datum.display_value, '\\n')) : 0", "as": "value_lines"},
-    {
-      "joinaggregate": [
-        {"op": "max", "field": "value_lines", "as": "row_value_lines"},
-        {"op": "min", "field": "basis_order", "as": "row_order"}
-      ],
-      "groupby": ["item", "row_label"]
-    },
-    {"calculate": "datum.value_lines > 0 ? sequence(0, datum.row_value_lines + 1) : [0]", "as": "row_slots"},
-    {"flatten": ["row_slots"], "as": ["row_slot"]},
-    {"calculate": "datum.row_label + '\\n' + datum.row_slot", "as": "slot_label"},
-    {"calculate": "datum.row_order + datum.row_slot / (datum.row_value_lines + 1)", "as": "slot_order"}
+    {"calculate": "datum.evidence_term === 'ESTIMATED' && isString(datum.low) && trim(datum.low) !== '' ? toNumber(datum.low) : null", "as": "range_low"},
+    {"calculate": "datum.evidence_term === 'ESTIMATED' && isString(datum.high) && trim(datum.high) !== '' ? toNumber(datum.high) : null", "as": "range_high"},
+    {"calculate": "isValid(datum.plottable_hours) && isNumber(datum.range_low) && datum.range_low >= 0 && datum.range_low <= datum.plottable_hours && isNumber(datum.range_high) && isFinite(datum.range_high) && datum.range_high >= datum.plottable_hours", "as": "has_range"},
+    {"calculate": "datum.has_range ? datum.range_high : datum.plottable_hours", "as": "extent_hours"},
+    {"joinaggregate": [{"op": "max", "field": "extent_hours", "as": "scale_max"}]},
+    {"calculate": "datum.scale_max > 0 ? 63 / datum.scale_max : 0", "as": "span_scale"},
+    {"calculate": "datum.column_start + 36", "as": "bar_start"},
+    {"calculate": "datum.bar_start + datum.plottable_hours * datum.span_scale", "as": "bar_end"},
+    {"calculate": "datum.bar_start + datum.range_low * datum.span_scale", "as": "range_start"},
+    {"calculate": "datum.bar_start + datum.range_high * datum.span_scale", "as": "range_end"},
+    {"calculate": "datum.has_range ? datum.low + ' to ' + datum.high + ' ' + datum.unit : null", "as": "range_label"},
+    {"calculate": "datum.evidence_term === 'ESTIMATED' ? 'planning estimate' : 'other evidence'", "as": "bar_style"}
   ],
   "spacing": 7,
   "config": {
     "font": "Noto Sans",
     "view": {"stroke": null},
-    "title": {"fontSize": 16, "subtitleFontSize": 11},
+    "title": {"fontSize": 16, "subtitleFontSize": 11, "subtitlePadding": 6},
     "axis": {"labelFontSize": 11, "labelColor": "#202e3d", "labelLimit": 310},
     "text": {"fontSize": 11},
     "legend": {"labelFontSize": 11, "titleFontSize": 11}
@@ -76,13 +69,13 @@
       "title": {"text": "Person-hours by phase and domain", "anchor": "start", "fontSize": 12},
       "transform": [{"filter": "datum.item === 'Person-hours by phase and domain'"}],
       "width": 365,
-      "height": {"step": 16},
+      "height": {"step": 15},
       "encoding": {
         "y": {
-          "field": "slot_label",
+          "field": "row_label",
           "type": "nominal",
-          "sort": {"field": "slot_order", "op": "min", "order": "ascending"},
-          "axis": {"title": null, "ticks": false, "domain": false, "labelAlign": "left", "labelPadding": 0, "labelExpr": "split(datum.label, '\\n')[1] === '0' ? split(datum.label, '\\n')[0] : ''"}
+          "sort": {"field": "basis_order", "op": "min", "order": "ascending"},
+          "axis": {"title": null, "ticks": false, "domain": false, "labelAlign": "left", "labelPadding": 0}
         },
         "x": {"value": {"expr": "datum.column_start"}},
         "tooltip": [
@@ -90,7 +83,9 @@
           {"field": "phase_step", "type": "ordinal", "title": "Phase step"},
           {"field": "row_label", "title": "Milestone and scope"},
           {"field": "approach_label", "title": "Approach"},
-          {"field": "value", "type": "nominal", "title": "Person-hours"}
+          {"field": "label_value", "type": "nominal", "title": "Person-hours"},
+          {"field": "evidence_term", "type": "nominal", "title": "Evidence"},
+          {"field": "range_label", "type": "nominal", "title": "Low to high"}
         ]
       },
       "layer": [
@@ -108,18 +103,27 @@
           }
         },
         {
-          "transform": [{"filter": "datum.value_lines > 0"}],
+          "transform": [{"filter": "isValid(datum.plottable_hours)"}],
           "layer": [
             {
-              "transform": [{"filter": "datum.row_slot > 0 && datum.row_slot < datum.row_value_lines"}],
-              "mark": {"type": "point", "opacity": 0, "aria": false},
-              "encoding": {"tooltip": null}
+              "transform": [{"filter": "datum.has_range"}],
+              "mark": {"type": "rule", "strokeWidth": 1, "strokeCap": "round", "yOffset": 4, "color": "#46556a"},
+              "encoding": {
+                "x": {"value": {"expr": "datum.range_start"}},
+                "x2": {"value": {"expr": "datum.range_end"}}
+              }
             },
             {
-              "transform": [{"filter": "datum.row_slot === datum.row_value_lines"}],
-              "mark": {"type": "rule", "strokeWidth": 3, "strokeCap": "butt"},
+              "mark": {"type": "rule", "strokeCap": "butt", "yOffset": -3},
               "encoding": {
+                "x": {"value": {"expr": "datum.bar_start"}},
                 "x2": {"value": {"expr": "datum.bar_end"}},
+                "strokeWidth": {
+                  "field": "bar_style",
+                  "type": "ordinal",
+                  "scale": {"domain": ["other evidence", "planning estimate"], "range": [3, 5]},
+                  "legend": {"title": null, "description": "planning estimate: thicker bar", "values": ["planning estimate"], "orient": "top", "offset": 4, "symbolType": "stroke", "symbolStrokeColor": "#46556a", "symbolSize": 400}
+                },
                 "stroke": {
                   "field": "span_style",
                   "type": "nominal",
@@ -143,9 +147,8 @@
               }
             },
             {
-              "transform": [{"filter": "datum.row_slot === 0"}],
-              "mark": {"type": "text", "align": "left", "baseline": "alphabetic", "dy": 3, "lineBreak": "\n", "lineHeight": 16, "color": "#202e3d", "clip": true},
-              "encoding": {"text": {"field": "display_value", "type": "nominal"}}
+              "mark": {"type": "text", "align": "left", "baseline": "middle", "color": "#202e3d", "clip": true},
+              "encoding": {"text": {"field": "label_value", "type": "nominal"}}
             }
           ]
         }
@@ -155,13 +158,13 @@
       "title": {"text": "Smaller phases", "anchor": "start", "fontSize": 12},
       "transform": [{"filter": "datum.item === 'Smaller phases'"}],
       "width": 365,
-      "height": {"step": 16},
+      "height": {"step": 15},
       "encoding": {
         "y": {
-          "field": "slot_label",
+          "field": "row_label",
           "type": "nominal",
-          "sort": {"field": "slot_order", "op": "min", "order": "ascending"},
-          "axis": {"title": null, "ticks": false, "domain": false, "labelAlign": "left", "labelPadding": 0, "labelExpr": "split(datum.label, '\\n')[1] === '0' ? split(datum.label, '\\n')[0] : ''"}
+          "sort": {"field": "basis_order", "op": "min", "order": "ascending"},
+          "axis": {"title": null, "ticks": false, "domain": false, "labelAlign": "left", "labelPadding": 0}
         },
         "x": {"value": {"expr": "datum.column_start"}},
         "tooltip": [
@@ -169,7 +172,9 @@
           {"field": "phase_step", "type": "ordinal", "title": "Phase step"},
           {"field": "row_label", "title": "Milestone and scope"},
           {"field": "approach_label", "title": "Approach"},
-          {"field": "value", "type": "nominal", "title": "Person-hours"}
+          {"field": "label_value", "type": "nominal", "title": "Person-hours"},
+          {"field": "evidence_term", "type": "nominal", "title": "Evidence"},
+          {"field": "range_label", "type": "nominal", "title": "Low to high"}
         ]
       },
       "layer": [
@@ -187,18 +192,27 @@
           }
         },
         {
-          "transform": [{"filter": "datum.value_lines > 0"}],
+          "transform": [{"filter": "isValid(datum.plottable_hours)"}],
           "layer": [
             {
-              "transform": [{"filter": "datum.row_slot > 0 && datum.row_slot < datum.row_value_lines"}],
-              "mark": {"type": "point", "opacity": 0, "aria": false},
-              "encoding": {"tooltip": null}
+              "transform": [{"filter": "datum.has_range"}],
+              "mark": {"type": "rule", "strokeWidth": 1, "strokeCap": "round", "yOffset": 4, "color": "#46556a"},
+              "encoding": {
+                "x": {"value": {"expr": "datum.range_start"}},
+                "x2": {"value": {"expr": "datum.range_end"}}
+              }
             },
             {
-              "transform": [{"filter": "datum.row_slot === datum.row_value_lines"}],
-              "mark": {"type": "rule", "strokeWidth": 3, "strokeCap": "butt"},
+              "mark": {"type": "rule", "strokeCap": "butt", "yOffset": -3},
               "encoding": {
+                "x": {"value": {"expr": "datum.bar_start"}},
                 "x2": {"value": {"expr": "datum.bar_end"}},
+                "strokeWidth": {
+                  "field": "bar_style",
+                  "type": "ordinal",
+                  "scale": {"domain": ["other evidence", "planning estimate"], "range": [3, 5]},
+                  "legend": {"title": null, "description": "planning estimate: thicker bar", "values": ["planning estimate"], "orient": "top", "offset": 4, "symbolType": "stroke", "symbolStrokeColor": "#46556a", "symbolSize": 400}
+                },
                 "stroke": {
                   "field": "span_style",
                   "type": "nominal",
@@ -222,9 +236,8 @@
               }
             },
             {
-              "transform": [{"filter": "datum.row_slot === 0"}],
-              "mark": {"type": "text", "align": "left", "baseline": "alphabetic", "dy": 3, "lineBreak": "\n", "lineHeight": 16, "color": "#202e3d", "clip": true},
-              "encoding": {"text": {"field": "display_value", "type": "nominal"}}
+              "mark": {"type": "text", "align": "left", "baseline": "middle", "color": "#202e3d", "clip": true},
+              "encoding": {"text": {"field": "label_value", "type": "nominal"}}
             }
           ]
         }
@@ -234,13 +247,13 @@
       "title": {"text": "Technical governance", "anchor": "start", "fontSize": 12},
       "transform": [{"filter": "datum.item === 'Technical governance'"}],
       "width": 365,
-      "height": {"step": 16},
+      "height": {"step": 15},
       "encoding": {
         "y": {
-          "field": "slot_label",
+          "field": "row_label",
           "type": "nominal",
-          "sort": {"field": "slot_order", "op": "min", "order": "ascending"},
-          "axis": {"title": null, "ticks": false, "domain": false, "labelAlign": "left", "labelPadding": 0, "labelExpr": "split(datum.label, '\\n')[1] === '0' ? split(datum.label, '\\n')[0] : ''"}
+          "sort": {"field": "basis_order", "op": "min", "order": "ascending"},
+          "axis": {"title": null, "ticks": false, "domain": false, "labelAlign": "left", "labelPadding": 0}
         },
         "x": {"value": {"expr": "datum.column_start"}},
         "tooltip": [
@@ -248,7 +261,9 @@
           {"field": "phase_step", "type": "ordinal", "title": "Phase step"},
           {"field": "row_label", "title": "Milestone and scope"},
           {"field": "approach_label", "title": "Approach"},
-          {"field": "value", "type": "nominal", "title": "Person-hours"}
+          {"field": "label_value", "type": "nominal", "title": "Person-hours"},
+          {"field": "evidence_term", "type": "nominal", "title": "Evidence"},
+          {"field": "range_label", "type": "nominal", "title": "Low to high"}
         ]
       },
       "layer": [
@@ -266,18 +281,27 @@
           }
         },
         {
-          "transform": [{"filter": "datum.value_lines > 0"}],
+          "transform": [{"filter": "isValid(datum.plottable_hours)"}],
           "layer": [
             {
-              "transform": [{"filter": "datum.row_slot > 0 && datum.row_slot < datum.row_value_lines"}],
-              "mark": {"type": "point", "opacity": 0, "aria": false},
-              "encoding": {"tooltip": null}
+              "transform": [{"filter": "datum.has_range"}],
+              "mark": {"type": "rule", "strokeWidth": 1, "strokeCap": "round", "yOffset": 4, "color": "#46556a"},
+              "encoding": {
+                "x": {"value": {"expr": "datum.range_start"}},
+                "x2": {"value": {"expr": "datum.range_end"}}
+              }
             },
             {
-              "transform": [{"filter": "datum.row_slot === datum.row_value_lines"}],
-              "mark": {"type": "rule", "strokeWidth": 3, "strokeCap": "butt"},
+              "mark": {"type": "rule", "strokeCap": "butt", "yOffset": -3},
               "encoding": {
+                "x": {"value": {"expr": "datum.bar_start"}},
                 "x2": {"value": {"expr": "datum.bar_end"}},
+                "strokeWidth": {
+                  "field": "bar_style",
+                  "type": "ordinal",
+                  "scale": {"domain": ["other evidence", "planning estimate"], "range": [3, 5]},
+                  "legend": {"title": null, "description": "planning estimate: thicker bar", "values": ["planning estimate"], "orient": "top", "offset": 4, "symbolType": "stroke", "symbolStrokeColor": "#46556a", "symbolSize": 400}
+                },
                 "stroke": {
                   "field": "span_style",
                   "type": "nominal",
@@ -301,14 +325,13 @@
               }
             },
             {
-              "transform": [{"filter": "datum.row_slot === 0"}],
-              "mark": {"type": "text", "align": "left", "baseline": "alphabetic", "dy": 3, "lineBreak": "\n", "lineHeight": 16, "color": "#202e3d", "clip": true},
-              "encoding": {"text": {"field": "display_value", "type": "nominal"}}
+              "mark": {"type": "text", "align": "left", "baseline": "middle", "color": "#202e3d", "clip": true},
+              "encoding": {"text": {"field": "label_value", "type": "nominal"}}
             }
           ]
         }
       ]
     }
   ],
-  "resolve": {"legend": {"stroke": "shared", "strokeDash": "shared"}}
+  "resolve": {"legend": {"stroke": "shared", "strokeDash": "shared", "strokeWidth": "shared"}}
 }

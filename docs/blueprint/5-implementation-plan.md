@@ -367,23 +367,25 @@ These milestones record evidence for the applicable subset, not approval of the 
 
 Compare the two approaches against the same proposed footprint, phase order and acceptance evidence.
 A file charged once is the unit of extrapolation, not a productivity benchmark.
+These are planning estimates from stated assumptions, not benchmarked figures, and are not a delivery commitment.
 
 | Constraint or benchmark | Specification and extrapolation implication |
-| ------------------------- | --------------------------------------------------------------------------- |
+| ---------------------- | ------------------------------------------------------------------------------ |
 | Codebase and data estate | See [Defined scope of delivery](#defined-scope-of-delivery) for the measured estate and the delivery boundaries. |
-| Benchmark | Use a separate authorized record for each approach with comparable cryptography replacement, languages and file unit; apply only the parallelism shown by the record [data/5-schedule-basis.csv:SB-001 to SB-010]. |
+| Benchmark | Both approaches extrapolate from the shared charged-file footprint using the editable schedule assumptions [data/5-schedule-assumptions.csv:SA-01 to SA-25]. |
 | Target technical stack | The server compiles for Java 21 [pom.xml:L33-L41]; the server and Operator image recipes select OpenJDK 25 headless without pinning a patch or establishing what a deployment runs [quarkus/container/Dockerfile:L19-L28] [operator/Dockerfile:L1-L9]; the Admin and Account Consoles use TypeScript/TSX and the pnpm workspace build [js/package.json:L5-L17] [js/apps/admin-ui/src/main.tsx:file] [js/apps/account-ui/src/main.tsx:file]; proposed changes cover Java and Quarkus provider, registry and policy layers, console browser scripts, and protocol and custody boundaries [3-target-design.md:Target-state architecture]. |
 | Codebase scope boundary | P1: 6, P2: 2, P3: 47, P4: 149; total: 204 proposed charged files shared by both approaches [data/5-schedule-basis.csv:SB-011 to SB-015]. |
-| Throughput and velocity basis | For both approaches, person-hours per affected file: to be verified; one-stream elapsed time per affected file: to be verified; demonstrated parallel streams: to be verified; productive hours per person per elapsed hour: to be verified; effort split by role: to be verified [data/5-schedule-basis.csv:SB-001 to SB-010]. |
+| Throughput and velocity basis | **Without Blitzy**<br>Person-hours per affected file: ESTIMATED 14 (8 to 24); One-stream elapsed hours per affected file: ESTIMATED 12 (7 to 19)<br>Parallel streams: PH-1 to PH-3: ESTIMATED 1 (1 to 2); PH-4.1: ESTIMATED 3 (1 to 5); PH-4.2 to PH-4.5: ESTIMATED 2 (1 to 3); PH-5 to PH-6: ESTIMATED 4 (2 to 6)<br>Productive person-hours per person per elapsed hour: ESTIMATED 0.75 (0.65 to 0.85)<br>Effort split by role (share of person-hours): Security architecture: ESTIMATED 0.15 (0.1 to 0.25); Persistence and cluster engineering: ESTIMATED 0.35 (0.2 to 0.45); IAM and provider engineering: ESTIMATED 0.25 (0.15 to 0.35); Verification engineering: ESTIMATED 0.25 (0.15 to 0.4)<br>**With Blitzy**<br>Person-hours per affected file: ESTIMATED 10 (6 to 19); One-stream elapsed hours per affected file: ESTIMATED 9 (5 to 16)<br>Parallel streams: PH-1 to PH-3: ESTIMATED 2 (1 to 2); PH-4.1: ESTIMATED 4 (2 to 6); PH-4.2 to PH-4.5: ESTIMATED 2 (1 to 3); PH-5 to PH-6: ESTIMATED 5 (3 to 8)<br>Productive person-hours per person per elapsed hour: ESTIMATED 0.8 (0.65 to 0.9)<br>Effort split by role (share of person-hours): Security architecture: ESTIMATED 0.15 (0.1 to 0.25); Persistence and cluster engineering: ESTIMATED 0.3 (0.2 to 0.45); IAM and provider engineering: ESTIMATED 0.2 (0.1 to 0.35); Verification engineering: ESTIMATED 0.35 (0.2 to 0.5) [data/5-schedule-basis.csv:SB-001 to SB-010]. |
 
 For the target technical stack, the Keycloak guide recommends OpenJDK 21 for FIPS 140-2 compliance, including custom container images [docs/guides/server/fips.adoc:L12-L15].
 The guide records integration testing on OpenJDK 25, but states that the underlying Bouncy Castle FIPS module is not officially validated on that runtime [docs/guides/server/fips.adoc:L12-L15].
 Under RSK-04, verify the CMVP validation scope for the exact module, runtime and operating environment separately from product test results before changing the pin [data/5-backlog.csv:WI-082, WI-432].
 
 Phase person-hours are the per-file effort multiplied by that phase's charged files.
-Phase elapsed time is the one-stream elapsed time per file multiplied by those files and divided by supported streams; milestone finishes sum elapsed phase values in order.
-Staffing divides phase person-hours by the product of phase elapsed time and productive hours per person, and peak staffing is the maximum across phases, not across rollup averages.
-A phase without charged files is not evidence that it needs no staff [data/5-schedule-basis.csv:SB-016 to SB-045].
+Phase elapsed time is the one-stream elapsed time per file multiplied by those files and divided by the assumed parallel streams; milestone finishes sum elapsed phase values in order.
+Staffing divides phase person-hours by the product of phase elapsed hours and productive hours per person per elapsed hour, and peak staffing is the maximum across phases with charged files [data/5-schedule-basis.csv:SB-016 to SB-045].
+An elapsed hour is a scheduled working hour for either approach and excludes time spent waiting for a gate [data/5-schedule-assumptions.csv:SA-25].
+The low and high ends of each derived range use the input endpoints that lower or raise the result, which can produce wide ranges.
 
 ## Without Blitzy roadmap (traditional GSI delivery)
 
@@ -403,35 +405,35 @@ Use dedicated review at each protocol boundary before enabling the new algorithm
 
 ### Phased codebase schedule and sizing
 
-The values are the elapsed, staffing and effort rows in [data/5-schedule-basis.csv:SB-016 to SB-030].
+The timeline uses elapsed hours and staffing in full-time equivalents, and effort is in person-hours [data/5-schedule-basis.csv:SB-016 to SB-030].
 
 | Phase | Timeline with staffing | Person-hours | Engineering deliverable |
-| ---------------------- | --------------------------- | -------------- | ------------------------------------- |
-| P1 Proof slice | Elapsed: to be verified; staffing: to be verified | to be verified | PH-1 through M-01: cluster certificate SPI, fresh bidirectional mutual TLS, membership and cache evidence. |
-| P2 Representative component | Elapsed: to be verified; staffing: to be verified | to be verified | PH-2 and PH-3 through M-03: PER dispositions, capacity, parity and rollback. |
-| P3 Domain waves | Elapsed: to be verified; staffing: to be verified | to be verified | PH-4.1 to PH-4.5 through M-08: component treatments and partner gates. |
-| P4 Cross-cutting and completion | Elapsed: to be verified; staffing: to be verified | to be verified | PH-5 and PH-6 through M-10: joint migration, defaults and final reconciliation. |
-| Total | Elapsed: to be verified; peak staffing: to be verified | to be verified | Full codebase through M-10. |
+| ------------------ | -------------------------------- | ------------------ | -------------------------------- |
+| P1 Proof slice | Elapsed: ESTIMATED 72 (21 to 114); staffing: ESTIMATED 1.56 (0.5 to 10.55) | ESTIMATED 84 (48 to 144) | PH-1 through M-01: cluster certificate SPI, fresh bidirectional mutual TLS, membership and cache evidence. |
+| P2 Representative component | Elapsed: ESTIMATED 24 (7 to 38); staffing: ESTIMATED 1.56 (0.5 to 10.55) | ESTIMATED 28 (16 to 48) | PH-2 and PH-3 through M-03: PER dispositions, capacity, parity and rollback. |
+| P3 Domain waves | Elapsed: ESTIMATED 212 (77.01 to 893); staffing: ESTIMATED 4.67 (0.5 to 26.38) | ESTIMATED 658 (376 to 1128) | PH-4.1 to PH-4.5 through M-08: component treatments and partner gates. |
+| P4 Cross-cutting and completion | Elapsed: ESTIMATED 447 (173.84 to 1415.5); staffing: ESTIMATED 6.23 (1 to 31.65) | ESTIMATED 2086 (1192 to 3576) | PH-5 and PH-6 through M-10: joint migration, defaults and final reconciliation. |
+| Total | Elapsed: ESTIMATED 755 (278.85 to 2460.5); peak staffing: ESTIMATED 6.23 (1 to 31.65) | ESTIMATED 2856 (1632 to 4896) | Full codebase through M-10. |
 
 ## Blitzy transformation roadmap
 
 - **Independent qualification:** Within the relevant phases, teams can independently test Quarkus listener and outbound client TLS on isolated routes, prepare SAML binding and message-size fixtures, and rehearse OIDC client key refresh and reader recovery with synthetic tokens once their respective prerequisites are met [data/4-tests.csv:T-04, T-07, T-25, T-32, T-37].
 - **Serial gates:** Keep phase exits in order and require human sign-off before cutover on the actual TLS hops, SAML profiles and partner exchanges, and OIDC key publication and reader readiness, including capacity and rollback evidence.
   If key transport requires a different Santuario candidate, repeat both signature and key-transport qualification on the replacement; neither result carries forward from the previous release [data/5-backlog.csv:WI-024, WI-156, WI-433, WI-434].
-- **Schedule extrapolation:** Use this approach's own comparable benchmark to extrapolate effort and elapsed time for the shared charged-file footprint, and count only the parallel streams the benchmark demonstrates [data/5-schedule-basis.csv:SB-001 to SB-015].
+- **Schedule extrapolation:** Each estimated row is a formula over the schedule assumptions for its approach, and replacing an assumption changes the calculation for the rows that name it [data/5-schedule-assumptions.csv:SA-01 to SA-25] [data/5-schedule-basis.csv:assumption_ids, derivation].
   Keep size classes ordinal and do not count overlap across phase gates; both approaches require the same release evidence.
 
 ### Phased codebase schedule and sizing
 
-The values are the elapsed, staffing and effort rows in [data/5-schedule-basis.csv:SB-031 to SB-045].
+The timeline uses elapsed hours and staffing in full-time equivalents, and effort is in person-hours [data/5-schedule-basis.csv:SB-031 to SB-045].
 
 | Phase | Timeline with staffing | Person-hours | Execution and verification |
-| ---------------------- | --------------------------- | -------------- | ------------------------------------- |
-| P1 Proof slice | Elapsed: to be verified; staffing: to be verified | to be verified | PH-1 through M-01: qualify the TLS authentication profile and exact implementations; verify the new chain, membership, cache operation and rollback. |
-| P2 Representative component | Elapsed: to be verified; staffing: to be verified | to be verified | PH-2 and PH-3 through M-03: resolve PER parameters and priority work, apply remaining treatments and verify capacity, parity and rollback. |
-| P3 Domain waves | Elapsed: to be verified; staffing: to be verified | to be verified | PH-4.1 to PH-4.5 through M-08: migrate domain work and capture prerequisites. |
-| P4 Cross-cutting and completion | Elapsed: to be verified; staffing: to be verified | to be verified | PH-5 and PH-6 through M-10: verify trust and peer gates, retire defaults and reconcile. |
-| Total | Elapsed: to be verified; peak staffing: to be verified | to be verified | Full codebase through M-10 against the same acceptance evidence. |
+| ------------------ | -------------------------------- | ------------------ | -------------------------------- |
+| P1 Proof slice | Elapsed: ESTIMATED 27 (15 to 96); staffing: ESTIMATED 2.78 (0.42 to 11.7) | ESTIMATED 60 (36 to 114) | PH-1 through M-01: qualify the TLS authentication profile and exact implementations; verify the new chain, membership, cache operation and rollback. |
+| P2 Representative component | Elapsed: ESTIMATED 9 (5 to 32); staffing: ESTIMATED 2.78 (0.42 to 11.7) | ESTIMATED 20 (12 to 38) | PH-2 and PH-3 through M-03: resolve PER parameters and priority work, apply remaining treatments and verify capacity, parity and rollback. |
+| P3 Domain waves | Elapsed: ESTIMATED 132.75 (49.18 to 472); staffing: ESTIMATED 5.56 (0.84 to 35.08) | ESTIMATED 470 (282 to 893) | PH-4.1 to PH-4.5 through M-08: migrate domain work and capture prerequisites. |
+| P4 Cross-cutting and completion | Elapsed: ESTIMATED 268.2 (93.13 to 794.67); staffing: ESTIMATED 6.95 (1.25 to 46.77) | ESTIMATED 1490 (894 to 2831) | PH-5 and PH-6 through M-10: verify trust and peer gates, retire defaults and reconcile. |
+| Total | Elapsed: ESTIMATED 436.95 (162.31 to 1394.67); peak staffing: ESTIMATED 6.95 (1.25 to 46.77) | ESTIMATED 2040 (1224 to 3876) | Full codebase through M-10 against the same acceptance evidence. |
 
 ### Program milestones by sequence step
 
@@ -456,18 +458,20 @@ Dashed sequence spans denote phases that are conditional on a gate, not missing 
 
 ### Milestone catalog
 
+Finishes are cumulative elapsed hours through each milestone [data/5-schedule-basis.csv:Milestone finish comparison].
+
 | ID | Step | Workstream | With Blitzy | Without Blitzy | Exit criterion |
-| --------- | ------: | ------------------- | -------------- | -------------- | ------------------------------------- |
-| M-01 | 1 | Proof slice | to be verified | to be verified | After G1, record the cluster exchange in [Proposed proof slice](#proposed-proof-slice): fresh mutual TLS in both roles, validated new chain, expected membership and cache operation, with trust refusal, capacity and rollback evidence. |
-| M-02 | 2 | Sample first pass | to be verified | to be verified | Record PER Band 1 and parameter-resolution dispositions and remaining scoped gates. |
-| M-03 | 3 | Sample remainder | to be verified | to be verified | PH-3: Close the first project with PER parity (T-47), complete-message capacity and rollback (T-32); record applicable hybrid, rotation and partner results, with pending work and exceptions separate from passes. |
-| M-04 | 4 | Protocols and identity | to be verified | to be verified | PH-4.1: Record protocol and credential treatments and prerequisites for PH-5; record complete encoded message sizes, effective limits and fit at applicable boundaries, with approved scoped exceptions and pending work separate from passes. |
-| M-05 | 5 | Server platform | to be verified | to be verified | PH-4.2: Record Quarkus runtime and connector treatments, agreed compatibility, release prerequisites and rollback evidence; record approved scoped exceptions and pending work separately from passes. |
-| M-06 | 6 | User interfaces | to be verified | to be verified | Record console hardening, supported policy and key-administration checks, and user-visible parity. |
-| M-07 | 7 | Identity integration | to be verified | to be verified | Record work dispositions and directory and broker peer prerequisites. |
-| M-08 | 8 | Cluster operations | to be verified | to be verified | Record work dispositions and Operator prerequisites. |
-| M-09 | 9 | Cross-cutting | to be verified | to be verified | Record profile, provider, certificate, custody, capacity and per-peer outcomes without passing open gates; qualify each FIPS WebAuthn rollout profile separately from the scoped non-FIPS enrollment. |
-| M-10 | 10 | Completion | to be verified | to be verified | PH-6/G7: Use T-48 to reconcile the pinned release census, search coverage, class evidence and baseline and new asset dispositions to the closing CBOM and exception register, with no unexplained omissions; review agility and retirement evidence and close or renew exceptions, keeping only active approved scopes; withhold release if any criterion is unmet, including a missing AC-04 counterparty pass or a failed or unknown AC-05 limit, neither of which an exception can satisfy. |
+| -------- | -----: | -------------- | ----------------- | ----------------- | --------------------------------------- |
+| M-01 | 1 | Proof slice | ESTIMATED 27 (15 to 96) | ESTIMATED 72 (21 to 114) | After G1, record the cluster exchange in [Proposed proof slice](#proposed-proof-slice): fresh mutual TLS in both roles, validated new chain, expected membership and cache operation, with trust refusal, capacity and rollback evidence. |
+| M-02 | 2 | Sample first pass | ESTIMATED 27 (15 to 96) | ESTIMATED 72 (21 to 114) | Record PER Band 1 and parameter-resolution dispositions and remaining scoped gates. |
+| M-03 | 3 | Sample remainder | ESTIMATED 36 (20 to 128) | ESTIMATED 96 (28 to 152) | PH-3: Close the first project with PER parity (T-47), complete-message capacity and rollback (T-32); record applicable hybrid, rotation and partner results, with pending work and exceptions separate from passes. |
+| M-04 | 4 | Protocols and identity | ESTIMATED 114.75 (49.17 to 408) | ESTIMATED 236 (77 to 817) | PH-4.1: Record protocol and credential treatments and prerequisites for PH-5; record complete encoded message sizes, effective limits and fit at applicable boundaries, with approved scoped exceptions and pending work separate from passes. |
+| M-05 | 5 | Server platform | ESTIMATED 132.75 (55.84 to 472) | ESTIMATED 260 (86.34 to 893) | PH-4.2: Record Quarkus runtime and connector treatments, agreed compatibility, release prerequisites and rollback evidence; record approved scoped exceptions and pending work separately from passes. |
+| M-06 | 6 | User interfaces | ESTIMATED 155.25 (64.18 to 552) | ESTIMATED 290 (98.01 to 988) | Record console hardening, supported policy and key-administration checks, and user-visible parity. |
+| M-07 | 7 | Identity integration | ESTIMATED 168.75 (69.18 to 600) | ESTIMATED 308 (105.01 to 1045) | Record work dispositions and directory and broker peer prerequisites. |
+| M-08 | 8 | Cluster operations | ESTIMATED 168.75 (69.18 to 600) | ESTIMATED 308 (105.01 to 1045) | Record work dispositions and Operator prerequisites. |
+| M-09 | 9 | Cross-cutting | ESTIMATED 436.95 (162.31 to 1394.67) | ESTIMATED 755 (278.85 to 2460.5) | Record profile, provider, certificate, custody, capacity and per-peer outcomes without passing open gates; qualify each FIPS WebAuthn rollout profile separately from the scoped non-FIPS enrollment. |
+| M-10 | 10 | Completion | ESTIMATED 436.95 (162.31 to 1394.67) | ESTIMATED 755 (278.85 to 2460.5) | PH-6/G7: Use T-48 to reconcile the pinned release census, search coverage, class evidence and baseline and new asset dispositions to the closing CBOM and exception register, with no unexplained omissions; review agility and retirement evidence and close or renew exceptions, keeping only active approved scopes; withhold release if any criterion is unmet, including a missing AC-04 counterparty pass or a failed or unknown AC-05 limit, neither of which an exception can satisfy. |
 
 :::
 
@@ -475,95 +479,99 @@ Dashed sequence spans denote phases that are conditional on a gate, not missing 
 
 ### Milestone finish comparison
 
-The chart and table show the cumulative elapsed time through each milestone [data/5-schedule-basis.csv:Milestone finish comparison].
+The chart and table report cumulative finishes in elapsed hours [data/5-schedule-basis.csv:Milestone finish comparison].
 
-![Milestone finish comparison with and without Blitzy, with unknown finishes labeled to be verified and no bars](charts/5-milestone-finish.svg)
+![ESTIMATED milestone finishes with and without Blitzy, shown as bars with low-to-high lines and a planning estimate legend entry](charts/5-milestone-finish.svg)
 
 | Milestone | Without Blitzy | With Blitzy |
-| --- | --- | --- |
-| M-01 | to be verified | to be verified |
-| M-02 | to be verified | to be verified |
-| M-03 | to be verified | to be verified |
-| M-04 | to be verified | to be verified |
-| M-05 | to be verified | to be verified |
-| M-06 | to be verified | to be verified |
-| M-07 | to be verified | to be verified |
-| M-08 | to be verified | to be verified |
-| M-09 | to be verified | to be verified |
-| M-10 | to be verified | to be verified |
+| ------------------ | ----------------------------------------- | ----------------------------------------- |
+| M-01 | ESTIMATED 72 (21 to 114) | ESTIMATED 27 (15 to 96) |
+| M-02 | ESTIMATED 72 (21 to 114) | ESTIMATED 27 (15 to 96) |
+| M-03 | ESTIMATED 96 (28 to 152) | ESTIMATED 36 (20 to 128) |
+| M-04 | ESTIMATED 236 (77 to 817) | ESTIMATED 114.75 (49.17 to 408) |
+| M-05 | ESTIMATED 260 (86.34 to 893) | ESTIMATED 132.75 (55.84 to 472) |
+| M-06 | ESTIMATED 290 (98.01 to 988) | ESTIMATED 155.25 (64.18 to 552) |
+| M-07 | ESTIMATED 308 (105.01 to 1045) | ESTIMATED 168.75 (69.18 to 600) |
+| M-08 | ESTIMATED 308 (105.01 to 1045) | ESTIMATED 168.75 (69.18 to 600) |
+| M-09 | ESTIMATED 755 (278.85 to 2460.5) | ESTIMATED 436.95 (162.31 to 1394.67) |
+| M-10 | ESTIMATED 755 (278.85 to 2460.5) | ESTIMATED 436.95 (162.31 to 1394.67) |
 
 :::
 
 ### Person-hours for sized codebase work
 
-Sized work uses charged files only; smaller phases repeat the same phase totals and do not add to them.
+The chart and three tables show person-hours, with smaller phases repeating phase totals rather than adding to them.
+In the sized schedule, zero effort or elapsed time means no newly charged file, not no work.
 The technical-governance panel shows work from WP-01, WP-03, WP-08 and WP-10 separately and does not add it to sized engineering hours [data/5-schedule-basis.csv:Person-hours by phase and domain, Smaller phases, Technical governance].
 The symbol `*` marks a conditional row in the chart and tables.
 
-![Person-hours by phase and domain with detail panels for smaller phases and technical governance](charts/5-person-hours.svg)
+![ESTIMATED person-hours by phase and domain, shown as bars with low-to-high lines and a planning estimate legend entry, with detail panels for smaller phases and technical governance](charts/5-person-hours.svg)
 
 #### Person-hours by phase and domain
 
 | Milestone and scope | Charged files | Without Blitzy | With Blitzy |
-| -------------------------------- | -------------: | --------------- | --------------- |
-| M-01\* / Server platform | 6 | to be verified | to be verified |
-| M-02\* / Server platform | 0 | to be verified | to be verified |
-| M-03\* / Server platform | 2 | to be verified | to be verified |
-| M-04\* / Protocols and identity | 35 | to be verified | to be verified |
-| M-05\* / Server platform | 4 | to be verified | to be verified |
-| M-06\* / User interfaces | 5 | to be verified | to be verified |
-| M-07\* / Identity integration | 3 | to be verified | to be verified |
-| M-08\* / Cluster operations | 0 | to be verified | to be verified |
-| M-09\* / Cluster operations | 3 | to be verified | to be verified |
-| M-09\* / Identity integration | 12 | to be verified | to be verified |
-| M-09\* / Protocols and identity | 113 | to be verified | to be verified |
-| M-09\* / Server platform | 17 | to be verified | to be verified |
-| M-09\* / User interfaces | 4 | to be verified | to be verified |
-| M-10 / Cluster operations | 0 | to be verified | to be verified |
-| M-10 / Identity integration | 0 | to be verified | to be verified |
-| M-10 / Protocols and identity | 0 | to be verified | to be verified |
-| M-10 / Server platform | 0 | to be verified | to be verified |
-| M-10 / User interfaces | 0 | to be verified | to be verified |
+| --------------------------------- | -------------: | --------------------------- | --------------------------- |
+| M-01\* / Server platform | 6 | ESTIMATED 84 (48 to 144) | ESTIMATED 60 (36 to 114) |
+| M-02\* / Server platform | 0 | ESTIMATED 0 (0 to 0) | ESTIMATED 0 (0 to 0) |
+| M-03\* / Server platform | 2 | ESTIMATED 28 (16 to 48) | ESTIMATED 20 (12 to 38) |
+| M-04\* / Protocols and identity | 35 | ESTIMATED 490 (280 to 840) | ESTIMATED 350 (210 to 665) |
+| M-05\* / Server platform | 4 | ESTIMATED 56 (32 to 96) | ESTIMATED 40 (24 to 76) |
+| M-06\* / User interfaces | 5 | ESTIMATED 70 (40 to 120) | ESTIMATED 50 (30 to 95) |
+| M-07\* / Identity integration | 3 | ESTIMATED 42 (24 to 72) | ESTIMATED 30 (18 to 57) |
+| M-08\* / Cluster operations | 0 | ESTIMATED 0 (0 to 0) | ESTIMATED 0 (0 to 0) |
+| M-09\* / Cluster operations | 3 | ESTIMATED 42 (24 to 72) | ESTIMATED 30 (18 to 57) |
+| M-09\* / Identity integration | 12 | ESTIMATED 168 (96 to 288) | ESTIMATED 120 (72 to 228) |
+| M-09\* / Protocols and identity | 113 | ESTIMATED 1582 (904 to 2712) | ESTIMATED 1130 (678 to 2147) |
+| M-09\* / Server platform | 17 | ESTIMATED 238 (136 to 408) | ESTIMATED 170 (102 to 323) |
+| M-09\* / User interfaces | 4 | ESTIMATED 56 (32 to 96) | ESTIMATED 40 (24 to 76) |
+| M-10 / Cluster operations | 0 | ESTIMATED 0 (0 to 0) | ESTIMATED 0 (0 to 0) |
+| M-10 / Identity integration | 0 | ESTIMATED 0 (0 to 0) | ESTIMATED 0 (0 to 0) |
+| M-10 / Protocols and identity | 0 | ESTIMATED 0 (0 to 0) | ESTIMATED 0 (0 to 0) |
+| M-10 / Server platform | 0 | ESTIMATED 0 (0 to 0) | ESTIMATED 0 (0 to 0) |
+| M-10 / User interfaces | 0 | ESTIMATED 0 (0 to 0) | ESTIMATED 0 (0 to 0) |
 
 #### Smaller phases
 
 | Milestone and scope | Without Blitzy | With Blitzy |
-| --- | --- | --- |
-| M-01\* | to be verified | to be verified |
-| M-02\* | to be verified | to be verified |
-| M-03\* | to be verified | to be verified |
-| M-05\* | to be verified | to be verified |
-| M-06\* | to be verified | to be verified |
-| M-07\* | to be verified | to be verified |
-| M-08\* | to be verified | to be verified |
-| M-10 | to be verified | to be verified |
+| ------------------------ | -------------------------------------- | -------------------------------------- |
+| M-01\* | ESTIMATED 84 (48 to 144) | ESTIMATED 60 (36 to 114) |
+| M-02\* | ESTIMATED 0 (0 to 0) | ESTIMATED 0 (0 to 0) |
+| M-03\* | ESTIMATED 28 (16 to 48) | ESTIMATED 20 (12 to 38) |
+| M-05\* | ESTIMATED 56 (32 to 96) | ESTIMATED 40 (24 to 76) |
+| M-06\* | ESTIMATED 70 (40 to 120) | ESTIMATED 50 (30 to 95) |
+| M-07\* | ESTIMATED 42 (24 to 72) | ESTIMATED 30 (18 to 57) |
+| M-08\* | ESTIMATED 0 (0 to 0) | ESTIMATED 0 (0 to 0) |
+| M-10 | ESTIMATED 0 (0 to 0) | ESTIMATED 0 (0 to 0) |
 
 #### Technical governance
 
 | Milestone and scope | Without Blitzy | With Blitzy |
-| --- | --- | --- |
-| M-01\* / WP-03 | to be verified | to be verified |
-| M-02\* / WP-03 | to be verified | to be verified |
-| M-03\* / WP-03 and WP-08 | to be verified | to be verified |
-| M-04\* / WP-03 | to be verified | to be verified |
-| M-05\* / WP-03 | to be verified | to be verified |
-| M-06\* / WP-03 | to be verified | to be verified |
-| M-07\* / WP-03 | to be verified | to be verified |
-| M-08\* / WP-03 | to be verified | to be verified |
-| M-09\* / WP-01 and WP-03 | to be verified | to be verified |
-| M-10 / WP-10 | to be verified | to be verified |
+| ------------------------------ | ----------------------------------- | ----------------------------------- |
+| M-01\* / WP-03 | ESTIMATED 8 (4 to 16) | ESTIMATED 6 (3 to 14) |
+| M-02\* / WP-03 | ESTIMATED 16 (8 to 32) | ESTIMATED 12 (6 to 28) |
+| M-03\* / WP-03 and WP-08 | ESTIMATED 32 (16 to 64) | ESTIMATED 24 (12 to 56) |
+| M-04\* / WP-03 | ESTIMATED 16 (8 to 32) | ESTIMATED 12 (6 to 28) |
+| M-05\* / WP-03 | ESTIMATED 16 (8 to 32) | ESTIMATED 12 (6 to 28) |
+| M-06\* / WP-03 | ESTIMATED 16 (8 to 32) | ESTIMATED 12 (6 to 28) |
+| M-07\* / WP-03 | ESTIMATED 16 (8 to 32) | ESTIMATED 12 (6 to 28) |
+| M-08\* / WP-03 | ESTIMATED 16 (8 to 32) | ESTIMATED 12 (6 to 28) |
+| M-09\* / WP-01 and WP-03 | ESTIMATED 24 (12 to 48) | ESTIMATED 18 (9 to 42) |
+| M-10 / WP-10 | ESTIMATED 48 (24 to 96) | ESTIMATED 36 (18 to 84) |
 
 ### Quantitative comparison summary
 
-Net compression is one minus the value with Blitzy divided by the value without, for the same measure and the same files and only where both are resolved and the denominator is nonzero [data/5-schedule-basis.csv:Benchmark slice, First project, Full codebase, Total sized engineering hours, Peak engineering staffing].
+The benchmark slice models one affected file in one stream as the unit of extrapolation, not an observed run.
+The first three rows use elapsed hours; engineering effort uses person-hours, staffing uses full-time equivalents, and net compression is a proportion.
+Net compression is one minus the value with Blitzy divided by the value without, for the same measure and files and only where both values are resolved and the denominator is nonzero [data/5-schedule-basis.csv:Benchmark slice, First project, Full codebase, Total sized engineering hours, Peak engineering staffing].
+Negative compression means the value with Blitzy is higher.
 
 | Metric | Without | With | Net compression |
-| --- | --- | --- | --- |
-| Benchmark slice | to be verified | to be verified | to be verified |
-| First project | to be verified | to be verified | to be verified |
-| Full codebase | to be verified | to be verified | to be verified |
-| Total sized engineering hours | to be verified | to be verified | to be verified |
-| Peak engineering staffing | to be verified | to be verified | to be verified |
+| ---------------------- | ------------------------ | ------------------------ | ------------------------------ |
+| Benchmark slice | ESTIMATED 12 (7 to 19) | ESTIMATED 9 (5 to 16) | ESTIMATED 0.25 (-1.2857 to 0.7368) |
+| First project | ESTIMATED 96 (28 to 152) | ESTIMATED 36 (20 to 128) | ESTIMATED 0.625 (-3.5714 to 0.8684) |
+| Full codebase | ESTIMATED 755 (278.85 to 2460.5) | ESTIMATED 436.95 (162.31 to 1394.67) | ESTIMATED 0.4213 (-4.0015 to 0.934) |
+| Total sized engineering hours | ESTIMATED 2856 (1632 to 4896) | ESTIMATED 2040 (1224 to 3876) | ESTIMATED 0.2857 (-1.375 to 0.75) |
+| Peak engineering staffing | ESTIMATED 6.23 (1 to 31.65) | ESTIMATED 6.95 (1.25 to 46.77) | ESTIMATED -0.1156 (-45.77 to 0.9605) |
 
 ## First project scope
 
@@ -592,24 +600,29 @@ Limit the proof to the selected Keycloak cluster peer exchange, then apply the r
 ### Provided and required interface contracts
 
 | Interface | Contract | Provided by | Required by |
-| ---------------------- | -------------------------------------------- | ----------------- | ----------------- |
+| --------------------- | --------------------------------------- | ---------------------- | ------------------ |
 | Certificate SPI | Supply matching identity and trust managers from the selected backend; reject a credential that cannot be read or does not satisfy effective policy. | Cluster certificate provider | JGroups TLS on each node |
 | Database credential read and write | Round-trip the complete chain and private-key encoding under approved access controls and confirm reloaded material matches the deployment configuration. | Database-backed provider and server configuration storage | Certificate SPI and peer readiness checks |
 | File key and trust stores | Load the paired stores, including approved overlap when supported; fail readiness if either is unreadable or cannot establish the required trust. | Node operator and file-backed provider | Certificate SPI and peer readiness checks |
 | EXT-41 outbound and EXT-84 inbound | Validate the peer's configured identity and new chain in fresh mutual TLS in both roles before counting authenticated membership or cache success [data/3-external-interfaces.csv:EXT-41, EXT-84]. | Each qualified Keycloak node as both initiator and responder | The other node and T-12 verification |
 | Readiness and rollback record | Identify the actual chains, peer roles, capacity, trust decisions and membership outcome; restore matching credentials and trust across affected nodes if qualification fails. | Cluster and verification engineering | M-01 and M-03 sign-off |
 
+::: {style="break-inside: avoid;"}
+
 ### Verification pod sizing
 
-Apply each authorized role share to the sum of P1 and P2 person-hours, then divide by elapsed time through M-03 and productive hours per person to obtain average full-time equivalents [data/5-schedule-basis.csv:First project scope, verification pod].
+Apply each assisted role share from the schedule assumptions to the sum of P1 and P2 person-hours, then divide those role hours by the product of elapsed hours through M-03 and productive hours per person per elapsed hour to obtain average full-time equivalents [data/5-schedule-assumptions.csv:SA-19 to SA-23] [data/5-schedule-basis.csv:SB-170 to SB-179].
+The pod total's range endpoints sum the independent role bounds.
 
 | Role | Full-time equivalents | Person-hours | Responsibility |
-| ------------------------- | --------------- | --------------- | --------------------------------------------- |
-| Security architecture | to be verified | to be verified | Own profile and trust policy gates and EXC-47 decisions. |
-| Persistence and cluster engineering | to be verified | to be verified | Own the certificate SPI, both credential backends, membership and coordinated recovery. |
-| IAM and provider engineering | to be verified | to be verified | Qualify the exact TLS runtime, provider and resolved library in both handshake roles; stage the passive realm key for WI-236 without activating it. |
-| Verification engineering | to be verified | to be verified | Collect chain validation, capacity, refusal, cache, parity and rollback evidence. |
-| Verification pod total | to be verified | to be verified | Close first-project evidence through M-03. |
+| --------------------- | ---------------------- | ------------------- | -------------------------------------- |
+| Security architecture | ESTIMATED 0.42 (0.04 to 2.92) | ESTIMATED 12 (4.8 to 38) | Own profile and trust policy gates and EXC-47 decisions. |
+| Persistence and cluster engineering | ESTIMATED 0.83 (0.08 to 5.26) | ESTIMATED 24 (9.6 to 68.4) | Own the certificate SPI, both credential backends, membership and coordinated recovery. |
+| IAM and provider engineering | ESTIMATED 0.56 (0.04 to 4.09) | ESTIMATED 16 (4.8 to 53.2) | Qualify the exact TLS runtime, provider and resolved library in both handshake roles; stage the passive realm key for WI-236 without activating it. |
+| Verification engineering | ESTIMATED 0.97 (0.08 to 5.85) | ESTIMATED 28 (9.6 to 76) | Collect chain validation, capacity, refusal, cache, parity and rollback evidence. |
+| Verification pod total | ESTIMATED 2.78 (0.24 to 18.12) | ESTIMATED 80 (28.8 to 235.6) | Close first-project evidence through M-03. |
+
+:::
 
 ### Architecture decision records
 
