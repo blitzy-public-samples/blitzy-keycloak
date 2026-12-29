@@ -81,8 +81,8 @@ The number of deployed partners is unknown.
 Exclude internal and prerequisite exchanges [data/3-external-interfaces.csv:counted, counterparty_key].
 Count reverse routing, health probe clients and Operator-configured kubelet probes as distinct roles, even when the same appliance routes and probes [data/3-external-interfaces.csv:EXT-34, EXT-35, EXT-62].
 
-| Component | Counterparty kinds | PROD Q-VULN-KX | PROD Q-VULN-SIG | Combined | PROD UNKNOWN | Known risk sum | Unknown risk scores | Counted interface rows |
-| ------------ | -------------: | --------: | --------: | -----------: | ------------: | -------: | ----------: | ------------------ |
+| Component | Peer kinds | PROD Q-VULN-KX | PROD Q-VULN-SIG | Combined | PROD UNKNOWN | Known risk sum | Unscored | Counted interface rows |
+| --------------- | --------------: | ----------: | ----------: | ------------: | ------------: | ----------: | -----------: | ----------------- |
 | PER | 2 | 0 | 8 | 8 | 34 | 96 | 0 | EXT-32 to EXT-33 |
 | CON | 1 | 0 | 1 | 1 | 35 | 25 | 0 | EXT-02, EXT-160, EXT-172 |
 | OPR | 1 | 0 | 0 | 0 | 15 | 0 | 0 | EXT-39, EXT-151 |
