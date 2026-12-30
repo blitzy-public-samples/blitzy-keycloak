@@ -17,6 +17,7 @@ LAYOUT = (
 FONTS = (
     ("Noto Sans", "131334", "Regular", "Bold", "Italic", "Bold Italic"),
     ("Liberation Sans", "137625", "Regular", "Bold", "Italic", "Bold Italic"),
+    ("Liberation Sans Narrow", "70123", "Regular"),
     ("DejaVu Sans Mono", "155320", "Book", "Bold", "Oblique", "Bold Oblique"),
 )
 

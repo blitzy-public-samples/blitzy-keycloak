@@ -83,4 +83,7 @@ figure img {
 /* Leave room for the first sequence rows beside the assisted schedule continuation. */
 figure img[src="charts/5-milestone-sequence.svg"] { width: 45%; }
 
+/* The person-hours figure takes its own page to keep wrapped rows legible. */
+figure img[src="charts/5-person-hours.svg"] { max-height: 680pt; }
+
 figcaption { margin-top: 5pt; font-style: italic; }

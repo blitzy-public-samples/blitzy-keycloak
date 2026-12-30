@@ -1,6 +1,7 @@
 """Exercise chart evidence using the delivered package and private SVG mutations."""
 
 import csv
+import os
 import re
 import shutil
 import unittest
@@ -8,7 +9,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree as ET
 
-from checks._render_charts import check_chart
+from checks._render_charts import check_chart, comparison_slot, coordinate
+from estimate_schedule import main as regenerate_estimates
+from render import RenderError, check_svg_bounds, render_svg, toolchain_path
+from test_phase_sequence import check_standalone_viewports
 
 BLUEPRINT = Path(__file__).resolve().parents[2]
 CHARTS = BLUEPRINT / "charts"
@@ -26,9 +30,9 @@ OMISSIONS = {
     "3-dataflow-tokens-assertions": ("edgeLabel", "Mermaid link"),
     "3-dataflow-transport": ("cluster-label", "Mermaid subgraph label"),
     "3-target-architecture": ("flowchart-link", "Mermaid link"),
-    "5-milestone-finish": ("layer_1_layer_1_marks", "comparison bar"),
+    "5-milestone-finish": ("comparison_bars_marks", "comparison bar"),
     "5-milestone-sequence": ("layer_1_layer_0_marks", "milestone diamond"),
-    "5-person-hours": ("effort_panel_layer_1_layer_2_marks", "visible comparison value"),
+    "5-person-hours": ("comparison_values_marks", "visible comparison value"),
     "5-phase-sequence": ("phase", "visible phase finish"),
 }
 
@@ -149,15 +153,19 @@ class ChartEvidenceTest(unittest.TestCase):
                 self.assertTrue(any(diagnostic in error and (target == "label" or "expected 1, found 0" in error)
                                     for error in errors), errors)
 
+    @unittest.skipUnless(os.environ.get("BLUEPRINT_TOOLCHAIN"), "set BLUEPRINT_TOOLCHAIN for the pinned browser")
+    def test_chart_figures_open_at_native_scale_on_a_phone(self):
+        for stem in ("5-milestone-finish", "5-milestone-sequence", "5-person-hours"):
+            with self.subTest(stem=stem), TemporaryDirectory(prefix="chart-viewports-") as temporary:
+                check_standalone_viewports(toolchain_path(), Path(temporary), CHARTS / f"{stem}.svg", fits_phone=True)
+
     def test_comparison_columns_follow_the_visible_key(self):
-        cases = (
-            ("5-milestone-finish", "Without Blitzy", "With Blitzy"),
-            ("5-person-hours", "Without Blitzy left; With Blitzy right.", "With Blitzy left; Without Blitzy right."),
-        )
-        for stem, shown, swapped in cases:
+        shown, swapped = "Without Blitzy", "With Blitzy"
+        for stem in ("5-milestone-finish", "5-person-hours"):
             with self.subTest(chart=stem, change="key"):
                 svg = ET.parse(CHARTS / f"{stem}.svg")
-                runs = [node for node in svg.iter() if node.text in (shown, swapped)]
+                runs = [node for group in svg.iter() if "comparison_headings_marks" in group.get("class", "").split()
+                        for node in group if node.text in (shown, swapped)]
                 self.assertTrue(runs)
                 for node in runs:
                     node.text = swapped if node.text == shown else shown
@@ -170,6 +178,63 @@ class ChartEvidenceTest(unittest.TestCase):
                 node.set("transform", re.sub(r"\([-\d.]+", "(7", node.get("transform"), count=1))
                 errors = "\n".join(self.check_tree(svg, source_for(stem), schedule_with_unresolved(None)))
                 self.assertIn(f"{basis}: comparison mark does not match its approach column", errors)
+
+    @unittest.skipUnless(os.environ.get("BLUEPRINT_TOOLCHAIN"), "requires the pinned Vega and Chromium toolchain")
+    def test_comparison_label_fit_survives_edited_assumptions_and_fallback(self):
+        toolchain = toolchain_path()
+        data = self.work / "data"
+        data.mkdir()
+        for name in (BASIS.name, "5-backlog.csv", "5-footprint-allocation.csv", "5-schedule-assumptions.csv"):
+            shutil.copyfile(BLUEPRINT / "data" / name, data / name)
+        assumptions = data / "5-schedule-assumptions.csv"
+        with assumptions.open(newline="", encoding="utf-8") as stream:
+            rows = list(csv.DictReader(stream))
+        highs = {"SA-01": "90.51", "SA-02": "1000000000"}
+        for row in rows:
+            if row["assumption_id"] in highs:
+                row["high"] = highs[row["assumption_id"]]
+        with assumptions.open("w", newline="", encoding="utf-8") as stream:
+            writer = csv.DictWriter(stream, rows[0])
+            writer.writeheader()
+            writer.writerows(rows)
+        self.assertEqual(regenerate_estimates(["--root", str(self.work)]), 0)
+        with (data / BASIS.name).open(newline="", encoding="utf-8") as stream:
+            rows = {row["basis_id"]: row for row in csv.DictReader(stream)}
+        self.assertEqual(rows["SB-104"]["high"], "10227.63")
+
+        for stem, basis in (("5-person-hours", "SB-104"), ("5-milestone-finish", "SB-068")):
+            with self.subTest(chart=stem):
+                work = self.work / stem
+                work.mkdir()
+                source = self.work / "charts" / source_for(stem).name
+                source.parent.mkdir(exist_ok=True)
+                shutil.copyfile(source_for(stem), source)
+                output = work / f"{stem}.svg"
+                render_svg(self.work, source, output, toolchain, work)
+                check_svg_bounds(toolchain, work, [output])
+                self.assertEqual(check_chart(output, source, list(rows.values())), [])
+                row = rows[basis]
+                expected = f'{row["expected"]} ({row["low"]} to {row["high"]})'
+                self.assertEqual(visible_text(self.comparison_label(ET.parse(output), basis)), expected)
+                self.assert_rejects_unwrapped(output, basis, "native fonts")
+        self.assert_rejects_unwrapped(CHARTS / "5-person-hours.svg", "SB-104", "Liberation Sans fallback")
+
+    @staticmethod
+    def comparison_label(svg, basis):
+        return next(mark for mark in svg.iter(TEXT) if mark.get("aria-label", "").startswith(f"{basis}, "))
+
+    def assert_rejects_unwrapped(self, original, basis, profile):
+        svg = ET.parse(original)
+        label = self.comparison_label(svg, basis)
+        self.assertGreater(len(label), 0, "the wide value must wrap")
+        replace_text(label, visible_text(label))
+        collision = self.work / f"collision-{original.stem}-{profile}"
+        collision.mkdir()
+        modified = collision / original.name
+        ET.register_namespace("", SVG[1:-1])
+        svg.write(modified, encoding="utf-8")
+        with self.assertRaisesRegex(RenderError, rf"{profile}\): {basis}, .*crosses its label lane"):
+            check_svg_bounds(toolchain_path(), collision, [modified])
 
     def test_unresolved_vega_labels_cannot_move_between_keys(self):
         cases = (
@@ -188,10 +253,19 @@ class ChartEvidenceTest(unittest.TestCase):
                 original = visible_text(first)
                 replace_text(first, UNRESOLVED)
                 if stem != "5-milestone-sequence":
-                    for parent in svg.iter():
-                        for node in list(parent):
-                            if node.tag.endswith("}line") and node.get("aria-label", "").startswith(wanted):
-                                parent.remove(node)
+                    def panel_group(name):
+                        return next(group for group in panel if f"comparison_{name}_marks" in group.get("class", "").split())
+
+                    value_layer = next(group for group in svg.iter() if first in group)
+                    panel = next(group for group in svg.iter() if value_layer in group)
+                    columns = {visible_text(node): coordinate(node, 0) for node in panel_group("headings")}
+                    positions = {visible_text(node): coordinate(node, 1) for node in panel_group("keys")}
+                    slot = comparison_slot(first, positions, columns)
+                    for kind in ("bars", "ranges"):
+                        group = panel_group(kind)
+                        for node in list(group):
+                            if comparison_slot(node, positions, columns, range_start=kind == "ranges") == slot:
+                                group.remove(node)
                 self.assertEqual(self.check_tree(svg, source, rows), [])
                 replace_text(first, original)
                 replace_text(second, UNRESOLVED)

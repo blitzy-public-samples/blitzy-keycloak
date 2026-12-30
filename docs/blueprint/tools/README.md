@@ -9,6 +9,7 @@ Byte-identical output requires Pango 1.57.0, HarfBuzz 12.3.2, and these exact fo
 
 - Noto Sans revision `131334`: Regular, Bold, Italic, Bold Italic.
 - Liberation Sans revision `137625`: Regular, Bold, Italic, Bold Italic.
+- Liberation Sans Narrow revision `70123`: Regular, used in the person-hours comparison.
 - DejaVu Sans Mono revision `155320`: Book, Bold, Oblique, Bold Oblique.
 
 The render command below reports a native rendering profile mismatch with the expected and detected versions.
@@ -54,7 +55,7 @@ A failed check returns a nonzero exit status.
 ## Run the unit tests
 
 Use the system Python, not the toolchain's Python, and leave `BLUEPRINT_TOOLCHAIN` exported.
-Without it, seven tests that use the pinned toolchain are skipped.
+Without it, the tests that require the pinned toolchain are skipped.
 
 ```sh
 PYTHONPATH=docs/blueprint/tools python3 -B -m unittest discover -s docs/blueprint/tools/tests
@@ -117,6 +118,8 @@ python3 docs/blueprint/tools/validate.py
 - `links` checks local Markdown targets and every local PDF link annotation, compares sibling links with the exact frozen set and the Markdown, and checks the run summary's counts.
   It does not check external URLs or open links in a PDF viewer.
 - `rendering` requires byte equality with fresh SVGs and PDFs, checks every chart mark against its source or data, and checks PDF page images, text, layout bounds, and links.
+  The comparison figures wrap long keys and numeric labels without shortening the values or moving the zero baselines.
+  Their lane budgets cover 11px Liberation Sans fallback glyphs, and the renderer checks lane boundaries, text overlap, and plot clipping at 375px with both native and fallback fonts.
   Inspect every PDF page for complete, legible tables and figures.
 - `schedule_format` checks schedule layout, milestones, charged-file counts, and rollups, and reconciles published values with the basis.
   It accepts `to be verified` with a reason when a required assumption is unavailable; it does not judge whether the schedule is achievable.

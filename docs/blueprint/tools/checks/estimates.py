@@ -11,6 +11,14 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from xml.etree import ElementTree
 
+from _render_phase import HEADING, finish_row_start, finish_style_mask, ink_length
+from checks._render_charts import (
+    comparison_slot,
+    effort_label,
+    finish_labels,
+    heading_columns,
+)
+
 TITLE = "Schedule estimate reproduction, traceability and labels"
 BASIS = "data/5-schedule-basis.csv"
 BASIS_IDENTITY = ("basis_id", "section", "item", "approach", "measure", "unit", "step_start", "step_end",
@@ -31,6 +39,7 @@ EFFORT_PANELS = {
     "Smaller phases (separate scale)": "Smaller phases",
     "Technical governance": "Technical governance",
 }
+EFFORT_SUBTITLE_NOTES = ("Smaller phases repeat phase totals", "Technical governance is not sized work")
 APPROACH_LABELS = {"without": "Without Blitzy", "with": "With Blitzy"}
 UNRESOLVED_MARK = "to be verified"
 SVG = "{http://www.w3.org/2000/svg}"
@@ -132,12 +141,10 @@ PDF_VALUE_TOKEN = re.compile(rf"{STATUS}\b|to\s+be\s+verified\b|(?i:{QUANTITY.pa
 PLACEMENT = re.compile(rf"\b(?:{STATUS}\b|(?i:planning estimates?\b|to be verified\b|estimated\s+{NUMBER}))")
 LABEL_TOKEN = re.compile(rf"\b{STATUS}\b")
 PHASE_NODE = re.compile(r'^[ \t]*([\w-]+)\["([^"\n]+)"\]', re.MULTILINE)
-MILESTONE = re.compile(r"\bM-\d{2}\b")
 PHASE_FINISH = re.compile(rf"(?:(?P<status>{STATUS}) )?finish of (?P<mid>M-\d{{2}}), elapsed hours: (?P<labels>.+)")
 PHASE_TINT = re.compile(
-    r"\.phase\s+\.row:nth-last-child\(-n\+(\d+)\)\s+\.text-inner-tspan\s*\{\s*fill:\s*([^;}!]+)\s*!important\s*;?\s*\}"
+    r"\.phase\s+\.text-inner-tspan\.phase-finish\s*\{\s*fill:\s*([^;}!]+)\s*!important\s*;?\s*\}"
 )
-COMPARE_ARIA = re.compile(r"(SB-\d+), (?:(M-\d{2})(?: \([^)]+\))?, )?(Without Blitzy|With Blitzy): (.+), (\w+)")
 ORDINAL_ARIA = re.compile(r"(?:[^;]+; )*Milestone: (M-\d{2}); Finish with Blitzy: (.+)")
 PDF_READER = """
 import json
@@ -717,35 +724,41 @@ def schedule_text(text):
 def check_phase_labels(nodes, finishes, tint, path, errors):
     seen = Counter()
     legends = []
-    for loc, lines, styles, normal_color in nodes:
+    for loc, lines, styles, normal_color, styled in nodes:
+        if "phase" not in styles and styled and any(styled):
+            errors.append(f"{loc}: estimate style applied outside a phase finish")
         if lines == [LEGEND]:
             legends.append((loc, styles, normal_color))
             continue
-        heading, *body = lines
-        mid = MILESTONE.search(heading)
-        if not mid:
+        start = finish_row_start(lines)
+        heading = HEADING.match(" ".join(lines[:start]))
+        if not heading:
             if schedule_text(" ".join(lines)):
                 errors.append(f"{loc}: unexpected unkeyed schedule finish")
             continue
-        mid = mid[0]
+        mid = heading[1]
         loc = f"{loc}: {mid}"
         seen[mid] += 1
-        start = next((i for i, line in enumerate(body) if re.match(rf"(?:{STATUS} )?finish of ", line)), len(body))
-        match = PHASE_FINISH.fullmatch(" ".join(body[start:]))
-        if (not match or match["mid"] != mid or any(schedule_text(line) for line in [heading, *body[:start]])):
+        match = PHASE_FINISH.fullmatch(" ".join(lines[start:])) if start is not None else None
+        if (not match or match["mid"] != mid or any(schedule_text(line) for line in lines[:start])):
             errors.append(f"{loc}: expected one keyed finish label with no additional quantities")
             continue
         rows = [finishes.get((mid, approach)) for approach in APPROACH_LABELS]
-        has_estimate = any(row and row["evidence_term"] == STATUS for row in rows)
+        estimated = [bool(row and row["evidence_term"] == STATUS) for row in rows]
+        has_estimate = any(estimated)
         if bool(match["status"]) != has_estimate:
             errors.append(f"{loc}: finish label must identify its ESTIMATED values and not label unresolved values as estimates")
-        if "phase" not in styles or (has_estimate and (
-                not tint or not normal_color or tint[1] == normal_color or (tint[0] is not None and len(body) - start > tint[0]))):
+        if "phase" not in styles or (has_estimate and (not tint or not normal_color or tint == normal_color)):
             errors.append(f"{loc}: finish text does not use a distinct estimate style")
         labels = match["labels"].split("; ")
         if len(labels) != len(APPROACH_LABELS):
             errors.append(f"{loc}: expected one finish per approach")
             continue
+        if styled is not None:
+            heading_size = sum(ink_length(line) for line in lines[:start])
+            expected = (False,) * heading_size + finish_style_mask(match[0][:match.start("labels")], labels, estimated)
+            if styled != expected:
+                errors.append(f"{loc}: estimate style must cover only the estimated milestone finish text")
         for approach, row, label in zip(APPROACH_LABELS.items(), rows, labels, strict=True):
             key, title = approach
             prefix = f"{key} Blitzy "
@@ -757,7 +770,7 @@ def check_phase_labels(nodes, finishes, tint, path, errors):
     mark_counts(dict.fromkeys(milestones, 1), seen, path, "phase node", errors)
     if len(legends) != 1:
         errors.append(f"{path}:1: expected one visible {LEGEND!r} legend entry")
-    elif not tint or "estimate" not in legends[0][1] or legends[0][2] != tint[1]:
+    elif not tint or "estimate" not in legends[0][1] or legends[0][2] != tint:
         errors.append(f"{legends[0][0]}: {LEGEND!r} legend must share the phase estimate text color")
 
 
@@ -766,12 +779,11 @@ def phase_tint(text, *, svg_id=None):
     if len(selector) != 1:
         return None
     match = selector[0]
-    count, color = match.groups()
     if svg_id is not None:
         scope = text[text.rfind("}", 0, match.start()) + 1:match.start()].strip()
         if scope not in {"", f"#{svg_id}"}:
             return None
-    return (int(count) if svg_id is not None else None), paint(color)
+    return paint(match[1])
 
 
 def check_phase_source(source, finishes, path, errors):
@@ -786,7 +798,7 @@ def check_phase_source(source, finishes, path, errors):
         classes = styles.get(node[1], set())
         color = colors.get("estimate" if "estimate" in classes else "phase", "")
         lines = [normalized(line) for line in re.split(r"<br\s*/?>", node[2])]
-        nodes.append((f"{path}:{source.count(chr(10), 0, node.start()) + 1}", lines, classes, color))
+        nodes.append((f"{path}:{source.count(chr(10), 0, node.start()) + 1}", lines, classes, color, None))
     check_phase_labels(nodes, finishes, phase_tint(source), path, errors)
 
 
@@ -801,15 +813,22 @@ def check_phase_svg(tree, finishes, path, errors):
         for text in node.iter(SVG + "text"):
             if not visibility.shows(text):
                 continue
-            rows = [normalized("".join(row.itertext())) for row in text if visibility.shows(row)] if len(text) else [svg_text(text)]
-            rows = [row for row in rows if row]
+            rows, styled = [], []
+            for row in (list(text) or [text]):
+                if visibility.shows(row) and (label := normalized("".join(row.itertext()))):
+                    rows.append(label)
+                    for span in (list(row) or [row]):
+                        if visibility.shows(span):
+                            role = span.get("class", "").split()
+                            estimate_ink = "phase-finish" in role and "text-inner-tspan" in role
+                            styled.extend([estimate_ink] * ink_length("".join(span.itertext())))
             if not rows:
                 continue
             color = paint(visibility.property(text, "fill", "black", inherited=True))
             tint_class = "estimate" if "estimate" in classes else "phase"
             if tint_class in classes and text_colors.get(tint_class, color) != color:
                 errors.append(f"{path}:1: {rows[0]}: rendered text and {tint_class} CSS disagree")
-            nodes.append((f"{path}:1", rows, classes, color))
+            nodes.append((f"{path}:1", rows, classes, color, tuple(styled)))
             consumed.add(text)
     for text in tree.iter(SVG + "text"):
         label = svg_text(text)
@@ -898,11 +917,10 @@ def source_stroke_opacity(mark, encoding, config):
 
 
 def check_comparison_source(spec, transforms, calculations, layers, effort):
-    if [mark.get("type") for mark, _ in layers] != ["text", "rule", "rule", "text"]:
-        raise ValueError("expected row headings, keyed range rules, estimate bars and value labels with no extra marks")
+    if [mark.get("type") for mark, _ in layers] != ["text", "rule", "rule", "text", "text"]:
+        raise ValueError("expected row keys, range rules, comparison bars, value labels and approach headings")
     number, display = ("label_value", "display_label") if effort else ("display_value", "number_label")
     valid, amount = ("isValid(datum.plottable_hours)", "datum.plottable_hours") if effort else ("datum.has_finish", "datum.finish")
-    label = "finish_label" if not effort and "finish_label" in calculations else display
     numeric_field = "person_hours" if effort else "finish"
     require_projection(calculations, {
         "approach_label": "datum.approach === 'without' ? 'Without Blitzy' : 'With Blitzy'",
@@ -914,21 +932,15 @@ def check_comparison_source(spec, transforms, calculations, layers, effort):
         **{f"range_{bound}": f"datum.evidence_term === 'ESTIMATED' && isString(datum.{bound}) && trim(datum.{bound}) !== '' ? toNumber(datum.{bound}) : null"
            for bound in ("low", "high")},
         display: f"datum.has_range ? datum.{number} + ' (' + datum.low + ' to ' + datum.high + ')' : datum.{number}",
-        "bar_style": "datum.evidence_term === 'ESTIMATED' ? 'planning estimate' : 'other evidence'",
-        "mark_description": "datum.basis_id + ', ' + " + ("" if effort else "datum.milestone_label + ', ' + ") +
-                            f"datum.approach_label + ': ' + datum.{display} + ', ' + datum.evidence_term",
-        "span_style": ("datum.approach_label + (datum.conditional === 'yes' ? '*' : '')" if effort else
-                       "datum.approach + (datum.conditional === 'yes' ? '-conditional' : '')"),
+        "bar_style": "datum.evidence_term === 'ESTIMATED' ? 'planning estimate' : datum.evidence_term",
+        "mark_description": ("datum.basis_id + ', ' + datum.item + ', ' + " +
+                             ("datum.row_label" if effort else "datum.milestone_label") +
+                             f" + ', ' + datum.approach_label + ': ' + datum.{display} + ' ' + datum.unit + ', ' + datum.evidence_term"),
         **({"row_label": "datum.milestone_id + (datum.conditional === 'yes' ? '*' : '') + (datum.domain ? ' / ' + datum.domain : '')",
             "panel_title": "datum.item === 'Smaller phases' ? 'Smaller phases (separate scale)' : datum.item",
-            "plottable_hours": "isNumber(datum.person_hours) && isFinite(datum.person_hours) && datum.person_hours >= 0 ? datum.person_hours : null"}
+            "plottable_hours": "indexof(['measured', 'inferred', 'proposed', 'ESTIMATED'], datum.evidence_term) >= 0 && isNumber(datum.person_hours) && isFinite(datum.person_hours) && datum.person_hours >= 0 ? datum.person_hours : null"}
            if effort else {"milestone_label": "datum.milestone_id + datum.milestone_suffix"}),
     })
-    if label == "finish_label" and calculations[label] not in {
-        "datum.number_label",
-        "datum.has_finish && datum.hours_per_unit === 24 ? datum.number_label + ' d' : datum.number_label",
-    }:
-        raise ValueError("finish_label must display the keyed value and bounds (with optional unit formatting)")
     filters = [step["filter"] for step in transforms if "filter" in step]
     roadmap = "Blitzy transformation roadmap"
     expected_filters = [
@@ -940,18 +952,15 @@ def check_comparison_source(spec, transforms, calculations, layers, effort):
     ]
     if filters != expected_filters or (effort and spec.get("facet", {}).get("row", {}).get("field") != "panel_title"):
         raise ValueError("comparison data must select the basis rows for both approaches and the correct panel")
-    _, (range_mark, range_encoding), (bar_mark, bar), (label_mark, label_encoding) = layers
-    if effort:
-        def x(field):
-            return {"value": {"expr": f"datum.{field}"}}
+    row_layer, (range_mark, range_encoding), (bar_mark, bar), (label_mark, label_encoding), (heading_mark, heading) = layers
 
-        coordinates = ((range_encoding, "x", x("range_start")), (range_encoding, "x2", x("range_end")),
-                       (bar, "x", x("column_start")), (bar, "x2", x("bar_end")),
-                       (label_encoding, "x", x("column_start")))
-    else:
-        coordinates = ((range_encoding, "x", {"field": "column_low"}), (range_encoding, "x2", {"field": "column_high"}),
-                       (bar, "x2", {"field": "column_finish"}))
+    def x(field):
+        return {"value": {"expr": f"datum.{field}"}}
+
     bar_end, low, high = ("bar_end", "range_start", "range_end") if effort else ("column_finish", "column_low", "column_high")
+    coordinates = ((range_encoding, "x", x(low)), (range_encoding, "x2", x(high)),
+                   (bar, "x", x("column_start")), (bar, "x2", x(bar_end)),
+                   (label_encoding, "x", x("column_start")), (heading, "x", x("column_start")))
     require_projection(calculations, {bar_end: f"datum.column_start + {amount} * datum.span_scale",
                                       low: "datum.column_start + datum.range_low * datum.span_scale",
                                       high: "datum.column_start + datum.range_high * datum.span_scale"})
@@ -963,15 +972,39 @@ def check_comparison_source(spec, transforms, calculations, layers, effort):
         (bar_mark, bar, expected_bar_filter),
         (label_mark, label_encoding, f"{valid} || datum.value === 'to be verified'"),
     ):
-        if mark.get("transform") != [{"filter": filter_}] or encoding.get("description", {}).get("field") != "mark_description":
-            raise ValueError("range, bar and value marks must be keyed to the basis with zero and unresolved rows handled separately")
-    if label_encoding.get("text", {}).get("field") != label:
-        raise ValueError(f"the keyed value text must display {label}")
-    if not LABEL_TOKEN.search(json.dumps(spec.get("title", ""))):
-        raise ValueError("comparison heading must identify ESTIMATED values")
+        filters = ([{"filter": "datum.layout_step === 0"}] if effort else []) + [{"filter": filter_}]
+        if mark.get("transform") != filters:
+            raise ValueError("range, bar and value marks must select the correct zero, resolved and unresolved rows")
+    if (label_encoding.get("text", {}).get("field") != "fitted_label" or
+            label_encoding.get("description", {}).get("field") != "mark_description" or label_mark.get("aria") is False or
+            any(mark.get("aria") is not False or "description" in encoding
+                for mark, encoding in ((bar_mark, bar), (range_mark, range_encoding)))):
+        raise ValueError("only the value text may expose a basis row's accessible description")
+    if (heading_mark.get("transform") != [{"aggregate": [], "groupby": ["approach_label", "column_start"]}] or
+            heading.get("text", {}).get("field") != "approach_label" or
+            any(channel.get("axis") is not None for _, encoding in layers for channel in encoding.values()
+                if isinstance(channel, dict) and "axis" in channel) or
+            any("field" in encoding.get("x", {}) for _, encoding in layers)):
+        raise ValueError("comparison headings must be explicit text, not a layout axis")
+    if row_layer[1].get("text", {}).get("field") != ("fitted_key" if effort else "milestone_display"):
+        raise ValueError("visible row keys must carry their gate asterisk")
+    title = spec.get("title", {})
+    subtitle = " ".join(title.get("subtitle", []))
+    if not LABEL_TOKEN.search(subtitle) or "* marks a gate" not in subtitle:
+        raise ValueError("comparison subtitle must identify ESTIMATED values and explain the gate asterisk")
+    if effort:
+        if not all(note in subtitle for note in EFFORT_SUBTITLE_NOTES):
+            raise ValueError("person-hours subtitle must explain which panels repeat or sit outside sized work")
+        tooltips = [(field.get("field"), field.get("title")) for field in label_encoding.get("tooltip", [])]
+        if ("label_value", "Expected") not in tooltips or ("unit", "Unit") not in tooltips:
+            raise ValueError("person-hours value tooltip must show Expected and the basis Unit")
     opacity = bar.get("opacity", {})
-    styles = scale_values(opacity)
-    legend = source_legend(opacity, styles)
+    opacity_scale = opacity.get("scale", {})
+    styles = opacity_scale.get("range", [])
+    legend = opacity.get("legend", {})
+    if (opacity_scale.get("domain") != {"unionWith": [LEGEND]} or opacity_scale.get("type") != "ordinal" or
+            opacity.get("sort", "ascending") is not None or "values" in legend or "description" in legend):
+        raise ValueError("legend must key planning estimates and only other statuses actually plotted")
     config = spec.get("config", {})
     for name, mark, encoding in (("bar", bar_mark, bar), ("range", range_mark, range_encoding)):
         if opacity_number(source_stroke_opacity(mark, encoding, config)) <= 0:
@@ -981,27 +1014,28 @@ def check_comparison_source(spec, transforms, calculations, layers, effort):
         raise ValueError(f"{LEGEND!r} legend symbolStrokeOpacity must leave a visible swatch")
     width = bar.get("strokeWidth", {})
     estimate_width = width.get("condition", {}).get("value", 0)
+    other_width = width.get("value", 0)
     if (opacity.get("field") != "bar_style" or width.get("condition", {}).get("test") != "datum.evidence_term === 'ESTIMATED'" or
-            not 0 < styles.get(LEGEND, 0) < styles.get("other evidence", 0) <= 1 or
-            not 0 < estimate_width < width.get("value", 0) or legend.get("symbolStrokeWidth") != estimate_width):
+            len(styles) != 4 or not 0 < styles[0] < styles[1] <= 1 or len(set(styles[1:])) != 1 or
+            not 0 < estimate_width < other_width or legend.get("symbolStrokeWidth") !=
+            {"expr": f"datum.value === '{LEGEND}' ? {estimate_width} : {other_width}"}):
         raise ValueError("estimate bar and legend must use the same visibly distinct ESTIMATED opacity and stroke width")
+    channel = "approach_label" if effort else "approach"
     stroke = bar.get("stroke" if effort else "color", {})
     dash_encoding = bar.get("strokeDash", {})
-    if stroke.get("field") != ("approach_label" if effort else "approach") or dash_encoding.get("field") != "span_style":
-        raise ValueError("comparison color must follow approach and dashes must follow approach and gate status")
-    colors = scale_values(stroke)
-    dashes = scale_values(dash_encoding)
+    colors, dashes = scale_values(stroke), scale_values(dash_encoding)
     by_approach = {}
     for approach, title in APPROACH_LABELS.items():
         key = title if effort else approach
-        gated = f"{key}*" if effort else f"{key}-conditional"
-        if not colors.get(key) or key not in dashes or not dashes.get(gated) or bool(dashes[key]) != (approach == "without"):
-            raise ValueError(f"{title}: expected dashed traditional, solid assisted, and dashed gated spans")
-        for condition, dash in (("yes", dashes[gated]), ("no", dashes[key])):
-            by_approach[approach, condition] = paint(colors[key]), tuple(dash)
-    if by_approach["without", "no"][0] == by_approach["with", "no"][0]:
-        raise ValueError("traditional and assisted bars must have different colors")
-    return {"opacity": str(styles[LEGEND]), "stroke-width": str(estimate_width),
+        amber, blue = ("#8a4b08", "#175b9e") if effort else ("#8a5000", "#1d4e89")
+        expected_dash = [1, 1] if approach == "without" else []
+        expected_color = amber if approach == "without" else blue
+        if (stroke.get("field") != channel or dash_encoding.get("field") != channel or
+                paint(colors.get(key, "")) != expected_color or dashes.get(key) != expected_dash):
+            raise ValueError(f"{title}: expected short dashed amber or solid blue by approach, independent of gate")
+        by_approach[title] = expected_color, tuple(expected_dash)
+    return {"opacity": str(styles[0]), "stroke-width": str(estimate_width),
+            "other": {"opacity": str(styles[1]), "stroke-width": str(other_width)},
             "legend_stroke": paint(legend.get("symbolStrokeColor", "")), "approaches": by_approach}
 
 
@@ -1020,6 +1054,10 @@ def check_vega_source(spec, ordinal, effort):
     layers = [(layer["mark"] | {"transform": layer.get("transform")}, encoding) for layer, encoding in vega_layers(spec)]
     if ordinal:
         return check_ordinal_source(transforms, calculations, layers)
+    layout, *layers = layers
+    if (layout[0].get("type") != "point" or layout[0].get("opacity") != 0 or
+            layout[0].get("aria") is not False or layout[1].get("y", {}).get("axis") is not None):
+        raise ValueError("comparison row spacing must not add visible or accessible marks or a layout axis")
     return check_comparison_source(spec, transforms, calculations, layers, effort)
 
 
@@ -1096,116 +1134,152 @@ def check_ordinal_svg(tree, finishes, style, visibility, path, errors):
     mark_counts({mid: 1 for mid, approach in finishes if approach == "with"}, seen, path, "assisted finish label", errors)
 
 
-def comparison_heading(row, effort):
-    label = row["milestone_id"] + ("*" if row["conditional"] == "yes" else "")
-    if effort and row["domain"]:
-        label += " / " + row["domain"]
-    return label
+def comparison_value_agrees(label, row):
+    if row["evidence_term"] in {STATUS, "unknown"}:
+        return chart_value_agrees(label, row, unit_suffix=row["item"] == FINISH_ITEM)
+    return (row["evidence_term"] in {"measured", "inferred", "proposed"} and
+            re.fullmatch(NUMBER, label) and "%" not in label and finite(label.replace(",", "")) == finite(row["value"]))
+
+
+def comparison_spans(row):
+    if row["value"] == UNRESOLVED_MARK:
+        return False, False
+    return (finite(row["value"]) > 0,
+            row["evidence_term"] == STATUS and finite(row["high"]) > finite(row["low"]))
 
 
 def check_plot_lengths(geometry, rows, path, errors):
-    # Compare lengths within a panel and basis unit, independent of the display scale or unit conversion.
-    scales = {}
-    for key, marks in geometry.items():
+    # One linear scale per panel, including across approaches and evidence terms.
+    scale = None
+    for key, (origin, marks) in geometry.items():
         row = rows[key]
-        if row["evidence_term"] != STATUS or "value label" not in marks:
-            continue
-        origin = marks["value label"][0]
-        expected = finite(row["value"])
-        low, high = finite(row["low"]), finite(row["high"])
         segments = []
-        if "bar" in marks and expected > 0:
+        if "bar" in marks:
             x, width = marks["bar"]
-            segments.extend((("bar start", x - origin, 0), ("bar length", width, expected)))
-        if "range" in marks and high > low:
+            segments.extend((("bar start", x - origin, 0), ("bar length", width, finite(row["value"]))))
+        if "range" in marks:
+            low, high = finite(row["low"]), finite(row["high"])
             x, width = marks["range"]
-            segments.extend((("range width", width, high - low), ("range start", x - origin, low)))
+            segments.extend((("range start", x - origin, low), ("range end", x + width - origin, high)))
         for part, distance, value in segments:
-            if value > 0:
-                scale = scales.setdefault(row["unit"], distance / value)
-            else:
-                scale = scales.get(row["unit"], 0)
-            if abs(distance - value * scale) > Decimal("0.00001"):
+            if scale is None and value > 0 and distance > 0:
+                scale = distance / value
+            if abs(distance - value * (scale or 0)) > Decimal("0.00001") or (value > 0 and distance <= 0):
                 errors.append(f"{path}:1: {key} {part} does not plot its keyed basis value or bounds")
 
 
+def check_comparison_legend(tree, rows, style, visibility, path, errors):
+    expected = {LEGEND, *(row["evidence_term"] for row in rows
+                          if row["evidence_term"] != STATUS and comparison_spans(row)[0])}
+    legends = svg_elements(tree, "role-legend")
+    entries = [entry for group in svg_elements(tree, "role-legend-entry")
+               for scope in svg_elements(group, "role-scope") for entry in scope]
+    labels = [svg_text(entry) for entry in entries]
+    if Counter(expected) != Counter(labels):
+        errors.append(f"{path}:1: expected visible evidence keys {sorted(expected)}, found {labels}")
+    if (len(legends) != 1 or legends[0].get("aria-hidden") == "true" or
+            legends[0].get("aria-label", "").partition(": ")[2].split(", ") != labels):
+        errors.append(f"{path}:1: accessible legend must announce exactly the visible evidence keys")
+    for key, entry in zip(labels, entries, strict=True):
+        symbols = [symbol for group in svg_elements(entry, "role-legend-symbol") for symbol in group]
+        texts = list(entry.iter(SVG + "text"))
+        if (len(symbols) != 1 or len(texts) != 1 or not symbols[0].get("d") or
+                not visibility.shows(symbols[0], "stroke") or not visibility.shows(texts[0])):
+            errors.append(f"{path}:1: expected one visible {key!r} legend text and swatch")
+        elif style and (paint(visibility.property(symbols[0], "stroke", inherited=True)) != style["legend_stroke"] or
+                        not estimate_stroke_agrees(symbols[0], style if key == LEGEND else style["other"], visibility)):
+            errors.append(f"{path}:1: {key!r} swatch does not match its mark style")
+
+
 def check_comparison_panel(groups, rows, style, visibility, effort, path, errors):
-    if [group.get("class", "").split()[0] for group in groups] != ["mark-text", "mark-rule", "mark-rule", "mark-text"]:
+    expected_layers = ("layout", "keys", "ranges", "bars", "values", "headings")
+    if len(groups) != len(expected_layers) or any(
+            f"comparison_{name}_marks" not in group.get("class", "").split()
+            for name, group in zip(expected_layers, groups, strict=True)):
         errors.append(f"{path}:1: unexpected comparison mark layers")
         return
-    anchors = {}
-    for mark in groups[0]:
-        heading = svg_text(mark)
-        if not effort:
-            heading = heading.split(" (", 1)[0].rstrip("*")
-        if not mark.get("aria-label") or schedule_text(heading):
-            errors.append(f"{path}:1: unexpected unkeyed comparison mark: {heading!r}")
-        elif visibility.shows(mark):
-            anchors[chart_xy(mark)[1]] = heading
-    columns = {approach: set() for approach in APPROACH_LABELS}
-    geometry = {}
-    for kind, group in zip(("range", "bar", "value label"), groups[1:], strict=True):
-        wanted = {key: 1 for key, row in rows.items() if kind == "value label" or (
-            row["evidence_term"] == STATUS and
-            (finite(row["value"]) > 0 if kind == "bar" else finite(row["high"]) > finite(row["low"])))
-        }
+    layout, *groups = groups
+    if layout.get("aria-hidden") != "true" or any(visibility.shows(mark, "stroke") or visibility.shows(mark)
+                                                  for mark in layout):
+        errors.append(f"{path}:1: comparison row spacers must not be visible or accessible")
+    columns = heading_columns([mark for mark in groups[4] if visibility.shows(mark)], errors)
+    visible_keys = [mark for mark in groups[0] if visibility.shows(mark)]
+    positions = {svg_text(mark): float(chart_xy(mark)[1]) for mark in visible_keys}
+    row_labels = ({key: effort_label(row) for key, row in rows.items()} if effort else finish_labels(list(rows.values())))
+    expected_keys = set(row_labels.values())
+    if Counter(map(svg_text, visible_keys)) != Counter(expected_keys) or len(set(positions.values())) != len(positions):
+        errors.append(f"{path}:1: missing, duplicate or unexpected comparison row keys")
+    slots = {(row_labels[key], APPROACH_LABELS[row["approach"]]): key for key, row in rows.items()}
+    geometry = {key: (Decimal(str(columns[approach])), {}) for (_, approach), key in slots.items() if approach in columns}
+    for kind, group in zip(("range", "bar", "value label"), groups[1:4], strict=True):
+        wanted = {key: 1 for key, row in rows.items() if kind == "value label" or comparison_spans(row)[kind == "range"]}
         seen = Counter()
+        if kind != "value label" and group.get("aria-hidden") != "true":
+            errors.append(f"{path}:1: decorative {kind} layer must be hidden from accessibility")
         for mark in group:
-            aria = mark.get("aria-label", "")
-            match = COMPARE_ARIA.fullmatch(aria)
-            if not match:
-                errors.append(f"{path}:1: unexpected unkeyed {kind} mark: {aria or svg_text(mark)!r}")
+            slot = comparison_slot(mark, positions, columns, range_start=kind == "range")
+            if (key := slots.get(slot)) is None:
+                errors.append(f"{path}:1: unexpected unkeyed {kind} at {slot}")
                 continue
-            key, milestone, approach, label, status = match.groups()
-            loc = f"{path}:1: {key} {approach} {kind}"
-            row = rows.get(key)
+            row = rows[key]
+            loc = f"{path}:1: {key} {slot[1]} {kind}"
             seen[key] += 1
-            if not row:
-                errors.append(f"{loc}: unexpected basis key in this panel")
-                continue
-            x, y = chart_xy(mark)
-            heading = comparison_heading(row, effort) if effort else row["milestone_id"]
-            if (approach != APPROACH_LABELS[row["approach"]] or milestone != (None if effort else row["milestone_id"]) or
-                    status != row["evidence_term"] or not chart_value_agrees(label, row) or
-                    not anchors or anchors[min(anchors, key=lambda position: abs(y - position))] != heading):
-                errors.append(f"{loc}: expected {heading} {APPROACH_LABELS[row['approach']]} {row['evidence_term']} {chart_value(row)!r}; found {aria!r}")
             if kind == "value label":
-                columns[row["approach"]].add(x)
-                geometry.setdefault(key, {})[kind] = (x, Decimal(0))
-                if not visibility.shows(mark):
-                    errors.append(f"{loc}: {chart_value(row)!r} is not visible")
-                elif mark.tag != SVG + "text" or not chart_value_agrees(svg_text(mark), row, unit_suffix=not effort):
-                    errors.append(f"{loc}: expected visible {chart_value(row)!r}, found {svg_text(mark)!r}")
+                text = svg_text(mark)
+                scope = slot[0] if effort else slot[0].replace("*", "", 1)
+                description = f"{key}, {row['item']}, {scope}, {slot[1]}: {text} {row['unit']}, {row['evidence_term']}"
+                if (mark.tag != SVG + "text" or not visibility.shows(mark) or not comparison_value_agrees(text, row) or
+                        mark.get("aria-label") != description or any(
+                            node.get("aria-hidden") == "true" for node in (mark, group))):
+                    errors.append(f"{loc}: expected a visible, complete keyed value and accessible name; found {text!r}")
                 continue
+            if mark.get("aria-label") is not None:
+                errors.append(f"{loc}: decorative mark must not repeat a value's accessible name")
             length = finite(mark.get("x2", "0"))
-            geometry.setdefault(key, {})[kind] = (x, length)
-            if (mark.tag != SVG + "line" or length <= 0 or finite(mark.get("y2", "0")) != 0 or
+            geometry[key][1][kind] = (chart_xy(mark)[0], length)
+            if (mark.tag != SVG + "line" or length <= 0 or any(finite(mark.get(attr, "0")) != 0 for attr in ("x1", "y1", "y2")) or
                     not visibility.shows(mark, "stroke")):
                 errors.append(f"{loc}: must render a positive horizontal line with a visible stroke")
+            stroke = paint(visibility.property(mark, "stroke", inherited=True))
             if kind == "bar" and style:
                 raw_dash = visibility.property(mark, "stroke-dasharray", "none", inherited=True)
                 dash = () if raw_dash.lower() == "none" else tuple(map(finite, re.split(r"[\s,]+", raw_dash)))
-                stroke = paint(visibility.property(mark, "stroke", inherited=True))
-                if ((stroke, dash) != style["approaches"].get((row["approach"], row["conditional"])) or
-                        not estimate_stroke_agrees(mark, style, visibility)):
-                    errors.append(f"{loc}: rendered style does not match ESTIMATED status and approach/gate encoding")
+                if ((stroke, dash) != style["approaches"].get(slot[1]) or not estimate_stroke_agrees(
+                        mark, style if row["evidence_term"] == STATUS else style["other"], visibility)):
+                    errors.append(f"{loc}: rendered style does not match evidence status and approach encoding")
+            if kind == "range" and (stroke != "#46556a" or not estimate_stroke_agrees(
+                    mark, {"opacity": "1", "stroke-width": "1"}, visibility)):
+                errors.append(f"{loc}: expected a distinct, thin range stroke")
         mark_counts(wanted, seen, path, kind, errors)
     check_plot_lengths(geometry, rows, path, errors)
-    if all(columns.values()) and (any(len(column) != 1 for column in columns.values()) or
-                                  max(columns["without"]) >= min(columns["with"])):
-        errors.append(f"{path}:1: misplaced comparison value marks: Without Blitzy must be left of With Blitzy")
 
 
 def check_vega_svg(tree, finishes, effort_rows, style, ordinal, effort, path, errors):
     visibility = SvgVisibility(tree)
-    check_vega_legend(tree, style, visibility, ordinal, path, errors)
+    if ordinal:
+        check_vega_legend(tree, style, visibility, ordinal, path, errors)
+    else:
+        check_comparison_legend(tree, effort_rows if effort else finishes.values(), style, visibility, path, errors)
+        if svg_elements(tree, "role-axis"):
+            errors.append(f"{path}:1: comparison chart must not expose a layout axis")
+        width = finite(tree.get("width", "0"))
+        view_box = tuple(map(finite, tree.get("viewBox", "").split()))
+        if (not 0 < width <= 375 or view_box != (0, 0, width, finite(tree.get("height", "0"))) or
+                any(opacity_number(visibility.property(text, "font-size", inherited=True).removesuffix("px")) < 11
+                    for text in tree.iter(SVG + "text"))):
+            errors.append(f"{path}:1: comparison chart must fit 375px at native size and use text of at least 11px")
     groups = svg_elements(tree, "role-mark")
     panels = [cell for group in svg_elements(tree, "cell") for cell in group] if effort else [tree]
     mark_text = {text for group in groups for text in group.iter(SVG + "text")}
     title_text = {text for group in svg_elements(tree, "role-title-subtitle") for text in group.iter(SVG + "text")}
     axis = {text for group in svg_elements(tree, "role-axis-label") for text in group.iter(SVG + "text")}
-    if not ordinal and not any(visibility.shows(text) and LABEL_TOKEN.search(svg_text(text)) for text in title_text):
-        errors.append(f"{path}:1: missing visible ESTIMATED comparison heading")
+    if not ordinal:
+        subtitle = normalized(" ".join(run.text for mark in title_text for run in mark.iter()
+                                       if run.text and visibility.shows(run)))
+        if not LABEL_TOKEN.search(subtitle) or "* marks a gate" not in subtitle:
+            errors.append(f"{path}:1: missing visible ESTIMATED or gate annotation in the comparison subtitle")
+        if effort and not all(note in subtitle for note in EFFORT_SUBTITLE_NOTES):
+            errors.append(f"{path}:1: missing visible person-hours explanations for the detail panels")
     for text in tree.iter(SVG + "text"):
         if not visibility.shows(text) or text in mark_text:
             continue

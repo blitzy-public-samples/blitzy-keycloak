@@ -99,7 +99,9 @@ UNVERIFIED = re.compile(r"\bto be verified\b", re.IGNORECASE)
 ESTIMATED = re.compile(r"\bESTIMATED\b")
 ESTIMATE_NUMBER = re.compile(r"\bESTIMATED\s+[-+]?\d|\bplanning estimate\s*[:=]?\s*\d", re.IGNORECASE)
 PHASE_FINISH = re.compile(
-    r"\bESTIMATED\s+finish\s+of\s+M-\d{2}\s*,\s*elapsed\s+hours?\b", re.IGNORECASE
+    r"\b(?:ESTIMATED\s+finish\s+of\s+M-\d{2}\s*,\s*elapsed\s+hours?\b|"
+    r"finish of M-\d{2}, elapsed hours: without Blitzy to be verified; with Blitzy to be verified\b)",
+    re.IGNORECASE,
 )
 VERSIONS = re.compile(r"\bv\d+(?:\.\d+)+(?![\w/-]|\.\d)|(?<![\w:-])v\d+\b(?![/-]|\.\d)", re.IGNORECASE)
 ADDRESSES = re.compile(

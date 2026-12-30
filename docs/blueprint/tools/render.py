@@ -19,12 +19,14 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
 
+import _render_phase
 from _render_io import copy_worker_output, publish, validate_output_path
 from _render_roster import chart_dependencies, inventory
 from _render_worker import RenderError, run_worker
 
 TOOLS = Path(__file__).resolve().parent
 SVG = "{http://www.w3.org/2000/svg}"
+XHTML = "{http://www.w3.org/1999/xhtml}"
 BROWSER = ("/toolchain/chrome/chrome-headless-shell/linux-131.0.6778.204/"
            "chrome-headless-shell-linux64/chrome-headless-shell")
 WORKER_ENV = {"FONTCONFIG_FILE": "/input/fonts.conf"}
@@ -38,6 +40,7 @@ VEGA_CSV = {
     "5-milestone-sequence": "5-schedule-basis.csv",
     "5-person-hours": "5-schedule-basis.csv",
 }
+SCHEDULE_FIGURES = {_render_phase.STEM, *(stem for stem, csv in VEGA_CSV.items() if csv == "5-schedule-basis.csv")}
 
 
 def toolchain_path():
@@ -121,6 +124,15 @@ def mermaid_config(stem):
     }
 
 
+def keep_native_scale(svg):
+    """Keep a standalone figure at its own size on a phone, where Chrome otherwise lays it out wide and zooms out."""
+    metadata = ElementTree.SubElement(svg, SVG + "metadata")
+    ElementTree.SubElement(metadata, XHTML + "meta", name="viewport",
+                           content="width=device-width, initial-scale=1, minimum-scale=1")
+    ElementTree.register_namespace("xhtml", XHTML[1:-1])
+    ElementTree.register_namespace("", SVG[1:-1])
+
+
 def render_svg(root, source, output, toolchain, work):
     inputs = stage_dir(work / f"chart-{output.stem}")
     stage_file(TOOLS / "_render_fonts.conf", inputs / "fonts.conf")
@@ -141,11 +153,17 @@ def render_svg(root, source, output, toolchain, work):
                    "-o", f"/output/{output.name}"]
     run_render(command, toolchain, inputs, work / f"output-{output.stem}",
                name=source.name, artifact=output)
-    svg = ElementTree.parse(output).getroot()
+    tree = ElementTree.parse(output)
+    svg = tree.getroot()
     if svg.tag != SVG + "svg":
         raise RenderError(f"{source.name}: renderer did not produce an SVG")
     if any(element.tag.split("}")[-1] == "foreignObject" for element in svg.iter()):
         raise RenderError(f"{source.name}: SVG contains foreignObject; set both htmlLabels options to false")
+    if output.stem == _render_phase.STEM:
+        _render_phase.layout_phase_sequence(tree)
+    if output.stem in SCHEDULE_FIGURES:
+        keep_native_scale(svg)
+        tree.write(output, encoding="utf-8")
 
 
 def check_svg_bounds(toolchain, work, outputs):
@@ -153,6 +171,61 @@ def check_svg_bounds(toolchain, work, outputs):
     script = r"""
 const fs = require('node:fs');
 const [puppeteer, executablePath, ...files] = process.argv.slice(1);
+const comparisons = new Set(['5-person-hours.svg', '5-milestone-finish.svg']);
+
+async function comparisonOverflow(fallback) {
+    const svg = document.querySelector('svg');
+    document.body.style.margin = '0';
+    if (fallback) {
+        for (const label of svg.querySelectorAll('.comparison_keys_marks > text, .comparison_values_marks > text')) {
+            label.style.fontFamily = 'Liberation Sans';
+        }
+    }
+    await document.fonts.ready;
+    const frame = svg.getBoundingClientRect();
+    if (frame.width > 375) return `native width ${frame.width}px exceeds 375px`;
+    const panels = svg.querySelectorAll('.comparison_values_marks');
+    if (!panels.length) return 'comparison value panels are missing';
+    for (const panel of panels) {
+        const headings = [...panel.parentElement.querySelectorAll(':scope > .comparison_headings_marks > text')];
+        const keys = [...panel.parentElement.querySelectorAll(':scope > .comparison_keys_marks > text')];
+        const values = [...panel.querySelectorAll(':scope > text')];
+        const position = text => text.getScreenCTM().e;
+        const starts = headings.map(position).sort((a, b) => a - b);
+        if (starts.length !== 2 || starts[0] === starts[1] || !keys.length || !values.length) {
+            return 'comparison row keys, values or column headings are missing';
+        }
+        const boxes = [...keys, ...values, ...headings].map(text => ({
+            text, box: text.getBoundingClientRect(), name: text.getAttribute('aria-label') || text.textContent,
+        }));
+        for (const [i, {text, box, name}] of boxes.entries()) {
+            if (parseFloat(getComputedStyle(text).fontSize) < 11) return `${name}: label is smaller than 11px`;
+            const edge = starts.find(start => start > position(text) + 0.01) ?? frame.right;
+            if (box.right > edge - 1) return `${name}: crosses its label lane (${(box.right - edge).toFixed(2)}px)`;
+            const group = text.parentElement;
+            const clip = group.getAttribute('clip-path');
+            if (clip) {
+                const id = /^url\(#([^()]+)\)$/.exec(clip)?.[1];
+                const rect = id && document.getElementById(id)?.firstElementChild;
+                if (rect?.localName !== 'rect') return `${name}: unexpected comparison label clip`;
+                const matrix = group.getScreenCTM();
+                const {x, y, width, height} = rect.getBBox();
+                const min = new DOMPoint(x, y).matrixTransform(matrix);
+                const max = new DOMPoint(x + width, y + height).matrixTransform(matrix);
+                if (box.left < min.x - 1 || box.top < min.y - 1 || box.right > max.x + 1 || box.bottom > max.y + 1) {
+                    return `${name}: label falls outside its plot clip`;
+                }
+            }
+            for (const {box: other, name: otherName} of boxes.slice(0, i)) {
+                if (box.left < other.right && other.left < box.right &&
+                    box.top < other.bottom && other.top < box.bottom) {
+                    return `${name}: label overlaps ${otherName}`;
+                }
+            }
+        }
+    }
+}
+
 (async () => {
     const browser = await require(puppeteer).launch({executablePath, headless: 'shell', pipe: true});
     try {
@@ -160,6 +233,8 @@ const [puppeteer, executablePath, ...files] = process.argv.slice(1);
         await page.setOfflineMode(true);
         await page.setJavaScriptEnabled(false);
         for (const file of files) {
+            const comparison = comparisons.has(file.split('/').at(-1));
+            await page.setViewport(comparison ? {width: 375, height: 900} : {width: 800, height: 600});
             await page.setContent(fs.readFileSync(file, 'utf8'));
             const overflow = await page.evaluate(async () => {
                 await document.fonts.ready;
@@ -174,6 +249,15 @@ const [puppeteer, executablePath, ...files] = process.argv.slice(1);
                 }
             });
             if (overflow) throw new Error(`${file}: SVG label outside its figure: ${overflow}`);
+            if (comparison) {
+                for (const fallback of [false, true]) {
+                    const collision = await page.evaluate(comparisonOverflow, fallback);
+                    if (collision) {
+                        const profile = fallback ? 'Liberation Sans fallback' : 'native fonts';
+                        throw new Error(`${file} (${profile}): ${collision}`);
+                    }
+                }
+            }
         }
     } finally {
         await browser.close();

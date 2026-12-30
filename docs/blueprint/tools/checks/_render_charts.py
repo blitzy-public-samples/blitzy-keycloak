@@ -327,24 +327,31 @@ def coordinate(node, axis):
     return position
 
 
-def heading_columns(root):
-    """Locate each approach column at its visible heading."""
-    return {label: coordinate(node, 0) for group in elements(root, "role-axis-label") for node in group
-            if node.tag == SVG + "text" and (label := text(node)) in APPROACH.values()}
+def heading_columns(nodes, errors):
+    """Use the painted headings, not the order or the values beneath them."""
+    labels = [text(node) for node in nodes]
+    compare(errors, "visible column key", APPROACH.values(), labels)
+    columns = {label: coordinate(node, 0) for label, node in zip(labels, nodes, strict=True)}
+    if len(set(columns.values())) != len(columns):
+        errors.append("comparison headings must occupy separate columns")
+    return columns
 
 
-def side_columns(root, cells, errors):
-    """Locate the approach columns by the side that the visible subtitle gives them."""
-    left, right = APPROACH["without"], APPROACH["with"]
-    key = f"{left} left; {right} right."
-    if not any(key in label for label in surface_labels(root, "role-title-subtitle")):
-        errors.append(f"missing visible column key {key!r}")
-    found = Counter(round(coordinate(node, 0), 2) for cell in cells
-                    for node in marks(cell, "effort_panel_layer_1_layer_2", "text"))
-    if len(found) != 2:
-        errors.append(f"expected two approach columns, found positions {sorted(found)}")
-    # A stray mark must not displace the column that the other marks share.
-    return dict(zip((left, right), sorted(position for position, _ in found.most_common(2))))
+def comparison_slot(node, positions, columns, *, range_start=False):
+    x, y = (coordinate(node, axis) for axis in (0, 1))
+    if range_start:
+        # A range begins at its low endpoint, not necessarily at the baseline.
+        approach = max((label for label in columns if columns[label] <= x), key=columns.get,
+                       default="(unmatched position)")
+    else:
+        approach = nearest(columns, x, 0.01)
+    if node.tag == SVG + "line":
+        # The two strokes sit below any wrapped lines, but before the next row's key.
+        row = max((label for label in positions if positions[label] < y), key=positions.get,
+                  default="(unmatched position)")
+    else:
+        row = nearest(positions, y, 0.01)
+    return row, approach
 
 
 def nearest(positions, point, tolerance):
@@ -487,63 +494,60 @@ def effort_label(row):
         f" / {row['domain']}" if row["domain"] else "")
 
 
+def finish_labels(rows):
+    final = max(int(row["step_end"]) for row in rows)
+    first = max((int(row["step_end"]) for row in rows if row["rollup_row"] == "P2"), default=None)
+    gated = {row["milestone_id"] for row in rows if row["conditional"] == "yes"}
+    return {row["basis_id"]: (row["milestone_id"] + ("*" if row["milestone_id"] in gated else "") +
+                              (" (first project)" if int(row["step_end"]) == first else "") +
+                              (" (full codebase)" if int(row["step_end"]) == final else "")) for row in rows}
+
+
 def effort_rows(rows):
     return [row for row in rows if row["section"] == ROADMAP and row["measure"] == "effort"
             and row["unit"] == "person-hours" and row["approach"] in APPROACH and row["item"] in EFFORT_PANELS
             and row["rollup_row"] in {"P1", "P2", "P3", "P4"} and row["milestone_id"]]
 
 
-def comparison_panel(root, rows, row_labels, columns, prefix, errors):
-    label_layer = prefix + "layer_0"
-    measure_layer = prefix + "layer_1_layer_"
-    actual_rows = marks(root, label_layer, "text")
+def comparison_panel(root, rows, row_labels, errors):
+    columns = heading_columns(marks(root, "comparison_headings", "text"), errors)
+    actual_rows = marks(root, "comparison_keys", "text")
     compare(errors, "visible comparison row", set(row_labels.values()), [text(node) for node in actual_rows])
-    positions = {text(node): coordinate(node, 1) for node in actual_rows if text(node)}
-    labels, bars, unresolved_ids = [], [], set()
-    for row in rows:
+    positions = {text(node): coordinate(node, 1) for node in actual_rows}
+    slots = {(row_labels[row["basis_id"]], APPROACH[row["approach"]]): row for row in rows}
+    labels, bars, ranges = [], [], []
+    for slot, row in slots.items():
         basis = row["basis_id"]
-        key = (basis, row_labels[basis], APPROACH[row["approach"]])
-        labels.append((*key, UNRESOLVED if unresolved(row) else "value"))
-        if unresolved(row):
-            unresolved_ids.add(basis)
-        else:
+        labels.append((basis, *slot, UNRESOLVED if unresolved(row) else "value"))
+        if not unresolved(row):
             amount = float(row["value"])
             if not math.isfinite(amount) or amount < 0:
                 raise ValueError(f"{basis}: invalid comparison value")
             if amount > 0:
-                bars.append(key)
+                bars.append(slot)
+            if row["evidence_term"] == "ESTIMATED" and float(row["high"]) > float(row["low"]):
+                ranges.append(slot)
 
-    def mark_key(node):
-        basis, _, description = node.get("aria-label", "").partition(", ")
-        approach = nearest(columns, coordinate(node, 0), 0.01)
-        if approach + ": " not in description:
-            errors.append(f"{basis}: comparison mark does not match its approach column {approach!r}")
-        return basis, nearest(positions, coordinate(node, 1), 10), approach
-
-    compare(errors, "visible comparison value (basis, row, approach, evidence)", labels,
-            [(*mark_key(node), display_evidence(text(node))) for node in marks(root, measure_layer + "2", "text")])
-    compare(errors, "comparison bar (basis, row, approach)", bars,
-            [mark_key(node) for node in marks(root, measure_layer + "1", "line") if float(node.get("x2", "0")) > 0])
-    for node in marks(root, measure_layer + "0", "line"):
+    shown = []
+    rows_by_id = {row["basis_id"]: row for row in rows}
+    for node in marks(root, "comparison_values", "text"):
         basis = node.get("aria-label", "").partition(", ")[0]
-        if basis in unresolved_ids:
-            errors.append(f"{basis}: unresolved comparison row has a numeric span")
+        heading, approach = comparison_slot(node, positions, columns)
+        if basis in rows_by_id and approach != APPROACH[rows_by_id[basis]["approach"]]:
+            errors.append(f"{basis}: comparison mark does not match its approach column {approach!r}")
+        shown.append((basis, heading, approach, display_evidence(text(node))))
+    compare(errors, "visible comparison value (basis, row, approach, evidence)", labels, shown)
+    for kind, expected in (("bar", bars), ("range", ranges)):
+        compare(errors, f"comparison {kind} (row, approach)", expected,
+                [comparison_slot(node, positions, columns, range_start=(kind == "range"))
+                 for node in marks(root, f"comparison_{kind}s", "line") if float(node.get("x2", "0")) > 0])
 
 
 def milestone_marks(root, rows, errors):
     rows = finish_rows(rows)
     if not rows:
         raise ValueError("milestone finish projection is empty")
-    final = max(int(row["step_end"]) for row in rows)
-    first = max((int(row["step_end"]) for row in rows if row["rollup_row"] == "P2"), default=None)
-    gated = {row["milestone_id"] for row in rows if row["conditional"] == "yes"}
-    labels = {}
-    for row in rows:
-        milestone, step = row["milestone_id"], int(row["step_end"])
-        labels[row["basis_id"]] = (milestone + ("*" if milestone in gated else "") +
-                                   (" (first project)" if step == first else "") +
-                                   (" (full codebase)" if step == final else ""))
-    comparison_panel(root, rows, labels, heading_columns(root), "", errors)
+    comparison_panel(root, rows, finish_labels(rows), errors)
 
 
 def effort_marks(root, rows, errors):
@@ -554,12 +558,11 @@ def effort_marks(root, rows, errors):
     by_panel = {title: [row for row in rows if row["item"] == item] for item, title in EFFORT_PANELS.items()}
     compare(errors, "person-hours facet", [title for title, selected in by_panel.items() if selected],
             [title for title, _ in cells])
-    columns = side_columns(root, [cell for _, cell in cells], errors)
     for title, cell in cells:
         selected = by_panel.get(title, [])
         labels = {row["basis_id"]: effort_label(row) for row in selected}
         failures = []
-        comparison_panel(cell, selected, labels, columns, "effort_panel_", failures)
+        comparison_panel(cell, selected, labels, failures)
         errors.extend(f"{title}: {failure}" for failure in failures)
 
 

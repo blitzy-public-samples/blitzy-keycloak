@@ -5,20 +5,19 @@ config:
   themeVariables:
     fontFamily: Liberation Sans
   themeCSS: |
+    .label text, .edgeLabel text { font-size: 14px; }
     .edgeLabel rect { opacity: 1 !important; }
-    .phase .row:nth-last-child(-n+3) .text-inner-tspan { fill: #5b2182 !important; }
-    marker[id$="-pointEnd"] .arrowMarkerPath { stroke: none; transform: translate(0, 2.75px) scale(0.6, 0.45); }
+    .phase .text-inner-tspan.phase-finish { fill: #5b2182 !important; }
+    .flowchart-link.edge-pattern-dotted, .dotted-key { stroke-dasharray: 2,3; stroke-linecap: round; }
   flowchart:
     htmlLabels: false
-    nodeSpacing: 4
-    rankSpacing: 18
-    wrappingWidth: 345
-    padding: 2
+    wrappingWidth: 348
+    padding: 4
     diagramPadding: 4
 ---
 flowchart TD
     accTitle: Proposed migration phases and gates
-    accDescr: Solid arrows show program order. Dotted arrows show direct work dependencies that skip phases. Labels count direct work-item pairs. Purple text in each phase shows the estimated milestone finish for both approaches. Exception review is a sign-off gate, not migration work.
+    accDescr: Solid arrows show program order. Dotted arrows show direct work dependencies that skip phases. Labels count direct work-item pairs. Purple text marks estimated milestone finishes. Exception review is a sign-off gate, not migration work.
 
     P1["PH-1 Proof slice · M-01<br/>G1: Published TLS ML-DSA authentication profile and supporting runtime<br/>WI-166 resolves parameters, WI-154 qualifies the gate, then WI-153 proposes the cluster proof<br/>ESTIMATED finish of M-01, elapsed hours: without Blitzy 90.78 (54.18 to 156.54); with Blitzy 75.48 (48.18 to 138)"]
     P2["PH-2 Persistence first pass · M-02<br/>G2: Record cluster peer authentication, fit, parity and rollback evidence<br/>ESTIMATED finish of M-02, elapsed hours: without Blitzy 90.78 (54.18 to 156.54); with Blitzy 75.48 (48.18 to 138)"]
@@ -31,7 +30,10 @@ flowchart TD
     P5["PH-5 Cross-cutting · M-09<br/>G5: Use wave evidence and verify certificate, custody and interoperability gates<br/>ESTIMATED finish of M-09, elapsed hours: without Blitzy 1634.04 (525.24 to 5322.36); with Blitzy 1046.24 (407.25 to 4692)"]
     P6["PH-6 Completion · M-10<br/>G6: Require replacement, capacity, parity, rollback and dependency clearance before retirement<br/>ESTIMATED finish of M-10, elapsed hours: without Blitzy 1634.04 (525.24 to 5322.36); with Blitzy 1046.24 (407.25 to 4692)"]
     Review["G7: Reconcile census, final CBOM and exceptions<br/>Accept only when all release criteria pass"]
+    SolidKey["Solid arrows: Program order"]
     Estimate["planning estimate"]
+    DottedKey["Dotted arrows: Direct dependencies that skip phases"]
+    PairKey["Pairs: Direct work-item pairs"]
 
     P1 --> P2
     P2 -->|16 pairs| P3
@@ -51,12 +53,13 @@ flowchart TD
     P42 -. 1 pair .-> P6
     P43 -. 15 pairs .-> P5
     P43 -. 1 pair .-> P6
-    P44 L_P44_P5_0@-. 15 pairs .-> P5
-    L_P44_P5_0@{ curve: catmullRom }
+    P44 -. 15 pairs .-> P5
 
     classDef phase fill:#eff6ff,stroke:#315980,color:#162e47
     classDef gate fill:#fff5df,stroke:#946a22,color:#482f0a
     classDef estimate fill:#f7f0ff,stroke:#5b2182,color:#5b2182
+    classDef routeKey fill:#fff,stroke:#fff,color:#162e47
     class P1,P2,P3,P41,P42,P43,P44,P45,P5,P6 phase
     class Review gate
     class Estimate estimate
+    class SolidKey,DottedKey,PairKey routeKey

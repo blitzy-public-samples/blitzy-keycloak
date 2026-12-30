@@ -2,11 +2,13 @@
 
 import csv
 import importlib.util
+import json
 import shutil
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from xml.etree import ElementTree
 
 TOOLS = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("estimates", TOOLS / "checks/estimates.py")
@@ -119,3 +121,58 @@ class EstimatesContractTest(unittest.TestCase):
                 errors = []
                 estimates.check_pdf_section(text, 0, len(text), "Smaller phases", source, errors)
                 self.assertEqual(not errors, accepted, errors)
+
+    def test_effort_source_requires_explanations_and_tooltip_fields(self):
+        source = (TOOLS.parent / "charts/5-person-hours.vl.json").read_text(encoding="utf-8")
+        for missing, diagnostic in (
+            *((note, "subtitle must explain") for note in estimates.EFFORT_SUBTITLE_NOTES),
+            ("Expected", "tooltip must show Expected"), ("Unit", "tooltip must show Expected"),
+        ):
+            with self.subTest(missing=missing):
+                spec = json.loads(source)
+                if missing in estimates.EFFORT_SUBTITLE_NOTES:
+                    spec["title"]["subtitle"] = [line for line in spec["title"]["subtitle"] if missing not in line]
+                else:
+                    layer = next(layer for layer, encoding in estimates.vega_layers(spec) if "tooltip" in encoding)
+                    layer["encoding"]["tooltip"] = [field for field in layer["encoding"]["tooltip"]
+                                                     if field["title"] != missing]
+                with self.assertRaisesRegex(ValueError, diagnostic):
+                    estimates.check_vega_source(spec, ordinal=False, effort=True)
+
+    def test_comparison_rejects_regressions_in_its_rendered_contract(self):
+        for name, effort in (("5-person-hours", True), ("5-milestone-finish", False)):
+            chart = TOOLS.parent / "charts" / name
+            style = estimates.check_vega_source(json.loads(chart.with_suffix(".vl.json").read_text(encoding="utf-8")),
+                                                ordinal=False, effort=effort)
+            finishes = {(row["milestone_id"], row["approach"]): row for row in self.rows
+                        if row["item"] == estimates.FINISH_ITEM}
+            effort_rows = [row for row in self.rows if row["item"] in estimates.EFFORT_PANELS.values()]
+            svg = chart.with_suffix(".svg")
+            for variant, diagnostic in (
+                ("canonical", None), ("wide", "fit 375px"), ("fake axis", "must not expose a layout axis"),
+                ("unhidden bar", "decorative bar layer"), ("dashed assisted bar", "approach encoding"),
+                ("incorrect range", "range end does not plot"), ("phantom key", "accessible legend"),
+            ):
+                with self.subTest(chart=name, variant=variant):
+                    tree = ElementTree.parse(svg).getroot()
+                    lines = [group for group in estimates.svg_elements(tree, "role-mark")
+                             if "mark-rule" in group.get("class", "").split()]
+                    if variant == "wide":
+                        tree.set("width", "376")
+                    elif variant == "fake axis":
+                        ElementTree.SubElement(tree, estimates.SVG + "g", {"class": "role-axis"})
+                    elif variant == "unhidden bar":
+                        lines[1].attrib.pop("aria-hidden")
+                    elif variant == "dashed assisted bar":
+                        lines[1][1].set("stroke-dasharray", "1,1")
+                    elif variant == "incorrect range":
+                        lines[0][0].set("x2", str(float(lines[0][0].get("x2")) + 1))
+                    elif variant == "phantom key":
+                        legend, = estimates.svg_elements(tree, "role-legend")
+                        legend.set("aria-label", legend.get("aria-label") + ", other evidence")
+                    errors = []
+                    estimates.check_vega_svg(tree, finishes, effort_rows, style, False, effort, svg.name, errors)
+                    if diagnostic:
+                        self.assertIn(diagnostic, "\n".join(errors))
+                    else:
+                        self.assertEqual(errors, [])
