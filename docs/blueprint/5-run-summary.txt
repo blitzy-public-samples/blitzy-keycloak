@@ -1,0 +1,568 @@
+Unresolved schedule values
+==========================
+None. Of the 191 rows in `data/5-schedule-basis.csv`, 157 are `ESTIMATED`: 71 without Blitzy, 81 with Blitzy and 5 for net compression. No row still reads `to be verified`. The other 34 rows hold unchanged counts and sequence steps.
+These are planning estimates from `data/5-schedule-assumptions.csv`, not benchmarked figures or a delivery commitment.
+
+- Status: each estimated row has the evidence term `ESTIMATED`, a low, an expected and a high value, and the IDs of the assumptions behind it. The planning figure in `value` is the expected value.
+- Assumptions: `data/5-schedule-assumptions.csv` holds SA-01 to SA-31, each with a range, a unit, a basis and its evidence. The bases are counts from this package and stated engineering judgment. `tools/estimate_schedule.py` computes every estimated row from that table.
+- Full codebase, without Blitzy: ESTIMATED 3086.52 elapsed hours (707.35 to 5322.36), 3684.24 person-hours (1952.28 to 6346.44) and peak staffing of 1.59 full-time equivalents (0.43 to 15.91).
+- Full codebase, with Blitzy: ESTIMATED 1629.11 elapsed hours (529.31 to 4692), 3164.04 person-hours (1748.28 to 5716.08) and peak staffing of 3.29 full-time equivalents (0.43 to 21.48).
+- First project, through M-03: ESTIMATED 121.04 elapsed hours without Blitzy (63.21 to 208.72) and 100.64 with Blitzy (56.21 to 184).
+- Net compression of elapsed time for the full codebase: ESTIMATED 0.4722 (-5.6333 to 0.9006). Low and high set each input to the end that lowers or raises the result, so the ranges are wide and compression can be negative.
+- Assumptions that move the totals most, largest swing first within each unit: SA-01 and SA-13 for person-hours; SA-02, SA-14, SA-06 and SA-18 for elapsed hours. Codebase boundary and benchmark in Document 5 gives each swing.
+- Sizing: the estimates use the 204 charged paths of `data/5-footprint-allocation.csv`, each counted once. That file and `data/5-sizing.csv` contain counts, not dependent schedule values, and are byte-identical to the pre-estimate package.
+- Charts: the four schedule figures are `5-phase-sequence`, `5-milestone-sequence`, `5-milestone-finish` and `5-person-hours`. No other chart depends on the schedule basis.
+- Limits: an elapsed hour is a scheduled working hour, and waiting for a gate is not included. PH-2, PH-4.5 and PH-6 charge no new files, so they add neither sized person-hours nor elapsed hours in either approach. They are excluded from peak staffing, and M-02, M-08 and M-10 repeat the finishes of M-01, M-07 and M-09, respectively. No new file does not mean no work: technical governance for these phases still takes time and is reported separately from sized effort.
+
+What is needed to resolve them
+==============================
+No value is unresolved. To replace the planning estimates with benchmark-backed projections, use one authorized benchmark record for each delivery approach. Each record must give person-hours per affected file, one-stream elapsed time per affected file, the observed number of parallel streams, productive hours per person in the same time unit, and the effort split by role.
+Benchmarks must cover comparable cryptography replacement across comparable languages, count an affected file in the same unit, and demonstrate the parallelism the plan assumes. The allocation supplies the charged paths to size; it is not a benchmark.
+Edit the applicable inputs and their evidence in `data/5-schedule-assumptions.csv` and run `python3 docs/blueprint/tools/estimate_schedule.py`. Synchronize the copied values in Document 5, the phase sequence and this summary as described in `tools/README.md`, then run `python3 docs/blueprint/tools/render.py all` and `python3 docs/blueprint/tools/validate.py`. An estimate computed from inputs is not itself a measurement.
+
+Fallbacks used
+==============
+The schedule retains the layout supplied by the roadmap attachment in place of the stock template. The attachment was used for format only; no figure came from it. The estimates use counts from the package and stated engineering judgment.
+The dependency-evidence run reported successful installs and trees for the 163-project Maven reactor and selected product, FIPS, Aurora, common-test and documentation profiles. No failed Maven tree requiring a direct-only fallback was recorded in the assembled dependency report.
+Nine unresolved versions identify three separately installed database driver edges, the deployed Java runtime and the unpinned OpenJDK 25 packages in the two container images, unpinned release tooling, a CI runner executable and the deployer's browser. Resolved examples from other Maven profiles are not evidence of the deployed driver build. Unknown version or capability evidence is not evidence of absent support.
+
+Material tool limits, check results and validation blockers
+===========================================================
+Current validation blockers
+
+- None. All 16 committed checks pass. Schedule values are planning estimates, and no inventory count or ID change was needed to compute them.
+
+Exception identifier format: In EXC-nn, nn is the minimum suffix width, as in FAM-nn and EXT-nn. All 320 existing exception IDs and their references are retained; no new namespace is needed.
+
+Footprint and gap checkpoint (historical; before family, capacity and interface remediation)
+
+- Footprint and allocation: The scoped checks passed, including 459 distinct pinned line citations and 12 finding-level assertions. The footprint had 237 distinct paths. There were 326 unique path/work-item pairs: 182 charged and 144 uncharged. The six affected-file sizing counts were: RUN 25, IAM 131, PER 8, IDA 7, CON 9 and OPR 2. The charged schedule rollups P1, P2, P3 and P4 were 1, 8, 31 and 142, for 182 total.
+- Agility chart: The regenerated SVG had nine units, eight current marks and six target marks. Documentation (DOC) had current agility UNKNOWN and no target.
+- PDFs: Documents 3 through 5 had 25, 12 and 27 A4 pages, respectively. They were rendered without warnings using Pandoc 3.1.11, WeasyPrint 62.3 and pydyf 0.10.0. Their layouts were checked, and their URI annotations were portable. That checkpoint retained the integrated Document 2 PDF. Text extraction passed on all four PDFs.
+- Snapshot checks: Structural checks passed across 54 artifacts, including Pandoc ASTs, chart inputs, SVG XML and strict CSV parsing. CycloneDX 1.6 schema, asset identity, occurrence and property checks passed for the 2,991 assets in this snapshot. Backlog coverage, ten acceptance IDs and five charged-file schedule counts reconciled. These were scoped and structural checks, not a new whole-package gate before delivery.
+
+Historical inventory blocker in the incoming checkpoints: The Documentation gap cited seven generated inputs that configure or request cryptography, but the checked CBOM had zero DOC asset rows and the DOC zero-asset coverage sentinel. The gap recorded DOC agility as UNKNOWN. The corrected inventory below added the missing rows: the merged CBOM has seven DOC assets and no DOC coverage row, and the whole-package check passed on it.
+
+Initial integration (2026-12-27, historical)
+
+The integration check at 7e801618560303d8f85847b7b5f6da43659ed0a9 passed 24 checks covering AAP section 0.9.3 on the 53 plan artifacts, before this summary was added. The follow-up at that snapshot confirmed those artifacts were byte-identical, validated this report's structure and history, and found 54 authorized additions with no changes to existing files, including either bug-triage SVG.
+
+- Inventory and coverage: 2,991 assets, including 1,022 PROD, plus one coverage row excluded from the totals. IDs, path and locator metadata, scope, classification and inference bases, score and band arithmetic, and agility fields passed. The 117-row coverage matrix reconciled to asset counts by owner. The former console hit attribution gap was closed.
+- Exchange data: CycloneDX 1.6 schema validation and the column-by-column CSV round trip passed. The dependency report had 882 rows; all 147 dependency-to-asset pairs agreed in both CSV directions and in JSON `provides`. Findings and protected-flow evidence joined to the inventory; class totals agreed across the four plans.
+- Planning data: Requirement, design and test joins, all ten countable acceptance criteria, both backlog coverage populations and work for every PROD UNKNOWN asset passed. Allocation had 328 unique path/work-item pairs: 182 charged paths, 146 uncharged repeat touches, and no paths without a work item. All six sizing totals reconciled. WI-432, WI-433 and WI-434 covered the managed FIPS and Santuario work on the root POM.
+- Text and schedule: The integrated check passed the writing rules, schedule order, rollups, formula dependencies and reconciliation with Document 5. The ordinal chart had nine milestone diamonds. The finish and effort SVGs showed 18 and 64 `to be verified` labels respectively, without elapsed-time or effort data bars. The effort panels contained 34, 14 and 16 of those labels.
+- Diagram and chart checks: The seven Mermaid diagrams and six Vega-Lite charts passed rendering and label checks. The scoped Vega-Lite 5.21.0 and Vega 5.33.0 checks rejected a missing-CSV warning even when the command returned zero. The production risk chart retained its 16 marks and agreed with the integration CBOM totals; the agility chart reconciled nine rows, eight current and six target marks. The sandboxed phase diagram passed backlog acyclicity and SVG-label checks.
+- PDF checks: The pinned renderer was Pandoc 3.1.11 with WeasyPrint 62.3 and pydyf 0.10.0. The integration review examined all 75 A4 page images and found no clipped tables or figures. The original stylesheets for Documents 3 and 4 were unavailable; those PDFs were compared with their Markdown by text and links, not by pixel equivalence. The independent text recheck confirmed all four PDFs and their trace.
+- Formatting: Maven Wrapper `-Pspotless spotless:apply` passed across 163 projects in a disposable export containing the 54 deliverables. Spotless only formats Java in this repository. It was not rerun for the earlier CAEP correction or for the current merge; neither changed Java.
+
+Family, capacity and backlog remediation (historical checkpoint)
+
+- Planning data: Requirement, design and test joins, all ten countable acceptance criteria, both backlog coverage populations and work for every PROD UNKNOWN asset passed static checks. This checkpoint had 172 replacement families, 219 capacity checks (87 fits, 129 unknown, 3 does not fit), and 666 backlog rows (441 work items, 225 exceptions). Allocation had 332 unique path/work-item pairs: 187 charged, 145 uncharged repeat touches, and no paths without a work item. All six sizing totals reconciled. WI-432, WI-433 and WI-434 covered the managed FIPS and Santuario work on the root POM.
+- Scoped finding and publisher checks: The static check covered 37 assigned findings, including individual verification of 13 previously missing family/consumer pairs and 27 not-applicable dispositions, and verification of all seven interim controls. The HTTP check returned 200 after following redirects for nine scoped publisher URLs. This establishes reachability, not protocol adoption or counterparty qualification.
+- PDF evidence: The pinned renderer was Pandoc 3.1.11 with WeasyPrint 62.3 and pydyf 0.10.0. At the integration checkpoint, the review examined 75 page images and found no clipped tables or figures. The original stylesheets for Documents 3 and 4 were unavailable at that checkpoint; those PDFs were compared with their Markdown by text and links, not by pixel equivalence. The family and capacity review checked corrected text, page footers, portable links and visible text bounds on 97 A4 pages (24, 32, 13 and 28 in Documents 2 through 5) across eleven contact sheets.
+
+Interface-register checkpoint (historical)
+
+The complete gate passed on the interface-register checkpoint before the merge. Its register had 197 records and 186 counted exchanges across 54 distinct counterparty keys. T-55 covered precisely those counted exchanges as a verification plan, not observed peer support. The 146 capacity checks included distinct HS512 introspection and SOAP logout consumers; open capacity and counterparty qualification remain delivery-plan gates.
+
+- The checkpoint gate checked all 54 artifacts, the CycloneDX 1.6 schema and 2,991-asset round trip, pinned interface locators, reference and dependency joins, class/coverage counts, backlog and acceptance populations, allocation and all 179 schedule basis rows, text and copied-sensitive-value patterns.
+- The pinned rendering checks passed for seven Mermaid diagrams, six Vega-Lite charts and the four PDFs. Documents 2 through 5 had 14, 25, 9 and 20 A4 pages respectively. All 68 page rasters were reviewed; the tables and figures were legible and the title footer and page number appeared on every page.
+- The pinned OpenID July and December CAEP references both returned HTTP 200. The register and its consumers distinguished these revisions from the pinned product's RS256-only stream override, which does not constrain the separate transmitter SPI signing default. The receiver adoption and evidence gates remained open.
+
+Interface-remediation integration (historical input to the incoming parent)
+
+The incoming parent's artifact gate passed the structural, content and rendering checks across 54 artifacts, including 197 register records, the exact T-55 set of 186 counted exchanges across 54 counterparty keys, the 2,991-asset CycloneDX schema and round trip, all 146 capacity rows, 182 charged paths and all 179 schedule basis rows. The 7 Mermaid and 6 Vega-Lite sources rendered with their pinned tools. The four rebuilt PDFs had 20, 31, 11 and 25 A4 pages respectively. Review covered all 87 page rasters, title footers and that snapshot's trace.
+
+This validated that snapshot's interface and artifact work, not exhaustive inventory completeness; the DOC generated-input inventory blocker noted above was still open there.
+
+Combined family, capacity and interface verification (historical incoming parent)
+
+That snapshot passed package checks for all 54 artifacts. Its tables contained 2,991 classified assets, 172 families, 197 interface rows and 223 capacity checks. T-55 covered exactly the 186 counted exchanges across 54 counterparty keys. LC-205 through LC-208 retained the SAML certificate checks; LC-304 through LC-307 added refresh and offline token introspection and direct SAML SOAP logout. The backlog had 441 work items and 225 exceptions, with one exception for each of 2,432 open-gate asset and family pairs. The six sizing rows, 187 charged paths and 179 schedule basis rows reconciled. Both the 37 assigned-finding checks and the PDF text and layout checks passed on that snapshot. The DOC inventory blocker above was still open there.
+
+Those PDFs totaled 102 A4 pages: 24 in Document 2, 36 in Document 3, 13 in Document 4 and 29 in Document 5. The inspection captured all 102 pages across twelve contact sheets.
+
+The incoming snapshot had 87 capacity checks that fit, 133 unknown and three that did not fit; open outcomes still require verification for migration acceptance.
+
+Corrected inventory checkpoint (historical outgoing parent)
+
+The inventory correction was checked separately against the pinned repository and the artifact joins below. These results describe that snapshot, not a new check of the merged package.
+
+- Inventory: 2,980 asset records, including 1,079 PROD. All nine owners have qualifying records, including seven DOC assets, so the previous zero-asset sentinel was removed. The static checks verified unique canonical tuples, pinned locators, schema fields, risk arithmetic and dependent joins.
+- Coverage: The 117 search-group rows credit each of the 2,980 canonical assets exactly once. The corrected groups distinguish measured source locations that earn credit from those that are evidence only. The hit and set-aside columns retain historical observations; the original per-hit ledger was not available for re-deriving those whole-group totals.
+- Exchange data: The CycloneDX 1.6 schema and full asset round trip passed. The 882 dependency rows and 157 dependency-to-asset pairs agree with the inventory inverse and JSON `provides`.
+- Planning data: The sample and proposed slice are unchanged. The corrected inventory joins 168 replacement families, 61 proposed requirements, 55 test definitions and 566 distinct work or exception rows. All required asset populations have work or exceptions as applicable. The 143 limit checks include the upstream client assertion, whose complete encoded size and peer limit are unknown. The outgoing parent ultimately recorded 324 allocation rows: 181 charged paths, 142 later touches and one uncharged exception-only path. Its P1/P2/P3/P4 charged amounts were 1/8/31/141, with 182 counted paths for sizing.
+- Rendering: Rendered seven Mermaid diagrams and six Vega-Lite charts with Mermaid CLI 11.4.2, Vega-Lite 5.21.0 and Vega 5.33.0. Rerendered all four PDFs using Pandoc 3.1.11, WeasyPrint 62.3 and pydyf 0.10.0. Page raster, table bounds and the worked-example asset were checked in all four PDFs, which had 26, 32, 13 and 28 A4 pages respectively.
+
+Incoming dependency checkpoint (historical)
+
+- Whole-package check: All 17 check groups covering AAP section 0.9.3 passed before the dependency reconciliation on the inherited package of 54 authorized additions, with no changes to existing files. That package retained 2,980 assets and reconciled 3,929 rows of dependency evidence and 159 dependency pairs, 174 replacement families, 197 interface rows, 224 capacity checks, and 452 work items and 242 exceptions. The 330 allocation records cover 186 uniquely charged paths, one exception-only path and 143 later touches, reconciling to 187 affected files. The citation check confirms that each cited path and line range exists at the analyzed commit, not that the text supports the claim.
+- PDF checks: The pinned renderer was Pandoc 3.1.11 with WeasyPrint 62.3 and pydyf 0.10.0, without warnings. The merged dependency evidence renders in 28, 37, 14 and 31 A4 pages respectively. All four use one page style and carry portable links. The checked-in charts and diagrams were retained when updating the evidence.
+
+Coverage reconciliation checkpoint (historical)
+
+- Inventory and planning: The merged inventory has 2,983 canonical assets, including 1,079 PROD, and retains the three distinct TEST WebAuthn browser requests added in this reconciliation. CycloneDX 1.6 schema validation and the 2,983-row CSV round trip passed. The 3,929 dependency records and 159 evidence pairs agree in both CSV directions and in JSON `provides`. The backlog reconciles 452 work items and 245 exceptions; both required vulnerable-asset populations and all 586 PROD UNKNOWN resolver memberships passed. Sizing, allocation and schedule counts were unchanged by this reconciliation.
+- Rendering and links: The affected class chart and all four PDFs were rendered with the pinned tools; the PROD risk SVG reproduced the landed bytes. The PDFs at that checkpoint contained 30, 38, 15 and 33 A4 pages, 116 in total. Visual inspection found no clipped tables or figures. The 320 link annotations match the Markdown; relative package targets and heading fragments resolve, and none carries a file URI.
+
+Merged package integration (historical, before the PDF refresh)
+
+- Asset numbering: Numbers were assigned once in canonical sort order after the last inventory change; 199 assets kept their number and 2,784 took a new one. The current section below lists every retired number.
+- Whole-package check: All 17 check groups covering AAP section 0.9.3 passed on the incoming merged package of 54 authorized additions, with no changes to existing files. That package reconciled 2,983 assets, 3,929 rows of dependency evidence and 159 dependency pairs, 174 replacement families, 197 interface rows, 224 capacity checks, and 452 work items and 252 exceptions. The citation check confirms that each cited path and line range exists at the analyzed commit, not that the text supports the claim.
+- Change-footprint reconciliation: The 336 allocation records cover 192 uniquely charged paths, one exception-only path and 143 later touches, reconciling to 193 affected files. The path-level replay accounts for every production path in the affected migration and resize work items. The updated Documents 3 and 5 were rendered and visually checked; the three schedule charts reproduced the tracked SVGs.
+- Coverage: The 117 search-group rows reconcile to all 2,983 canonical asset IDs. The pinned-source ledger has 36,370 exact candidates; 14,444 are reviewed, comprising 2,612 credit events and 11,832 confirmed set-asides. The 21,926 pending candidates do not count as reviewed or set aside. They include 14,612 code, 6,006 configuration, 858 provider-registration and 450 key-material candidates. These are not missing-asset counts. The regenerated ledger reproduced byte for byte; the twelve focused source and inventory checks passed. The original aggregate counts are historical and their individual events cannot be reconstructed from those aggregates alone.
+- Corrections made while merging: The agility table in Document 3 and the wave risk sums, work breakdown counts and wave prerequisite pairs in Document 5 were restated from the merged data; the wave order did not change. The merge also repaired a citation to a test path that does not exist and two security event entries that an earlier merge had garbled.
+- Gaps between the merged changes, now closed:
+  - 48 assets that the inventory correction added or regrouped had no interim exception while their family gate is open. Ten new exceptions and the extended existing ones cover them.
+  - 34 joins from assets or limit checks named an interface whose family list lacked that family. Each was settled from the pinned source: five assets and three limit checks named the wrong interface and were corrected, and the other interfaces gained the family. The register now has 911 exchange-family pairs.
+  - 92 of the 197 interfaces had no disposition in Document 5. Each interface now has exactly one, and the earlier rows for 14 interfaces were checked again against their current register text.
+  - 689 assets in `data/2-cbom.json` lacked all or part of the CycloneDX classification that the same algorithms carried before the inventory correction. The file was rebuilt with one mapping for all assets; that mapping reproduces the file from before the correction exactly.
+  - 44 dependency rows gave three packages (jakarta.mail-api 2.1.1, keycloak-crypto-default and keycloak-saml-wildfly-modules) a different PQC support value from other rows of the same exact version. Each package version now has one value, settled from the published artifact or the pinned source.
+  - Two corrections had each added interim exceptions for the seven generated deployment examples. One set remains, EXC-248 to EXC-250, with the controls and limits of both.
+- Security event signing: Documents 2 to 5, BR-C-015, FAM-11, PM-55, EXC-17 and WI-056 agree that Keycloak limits only a receiver override to RS256; without an override it uses the transmitter setting, then the built-in RS256 fallback.
+- PDF checks: The pinned renderer was Pandoc 3.1.11 with WeasyPrint 62.3 and pydyf 0.10.0, without warnings. At that integration checkpoint, Documents 2 through 5 had 28, 37, 11 and 40 A4 pages respectively. All four used one page style, carried portable links and matched a fresh render of their sources in text, links and page images. The review examined all 116 page images at reduced scale and found no clipped tables or figures. All 13 SVGs matched a fresh render byte for byte.
+
+Prior scoped PDF validation (before family and backlog reconciliation)
+
+- Page counts: At that checkpoint, Documents 2 through 5 had 28, 37, 14 and 39 A4 pages respectively, 118 in total.
+- Visual and render checks: The scoped review covers 53 pages: 14 from the prior refresh of unchanged Document 4 and 39 from the warning-free render of merged Document 5. Every page in both PDFs matched its fresh render in extracted text and pixels. The 54 and 44 unique portable URI targets in Documents 4 and 5, respectively, matched the Markdown sources.
+- Trace: The asset-to-work-item trace was checked across all four PDFs at that checkpoint. These scoped checks did not rerun the whole-package gate.
+
+Family and backlog reconciliation (historical)
+
+- The current tables reconcile 2,983 assets, 174 replacement families and 226 capacity checks. The backlog records 452 work items and 276 exceptions; 196 exceptions cover several assets and the exception register covers 2,588 distinct assets. The prior change-footprint and allocation counts are unchanged by the new capacity and exception dispositions.
+- Pinned Pandoc 3.1.11, WeasyPrint 62.3 and pydyf 0.10.0 rendered the four PDFs without warnings. They have 26, 39, 14 and 40 A4 pages respectively. The page review checked wrapping, repeated headers and complete figures, and verified portable link destinations. The production risk chart was regenerated from the corrected CBOM. These scoped checks did not rerun the whole-package gate.
+
+Inventory and search review (historical)
+
+- That review recorded 3,009 canonical assets, of which 1,095 are PROD, after adding 26 operations and mapping tuples. It joined 174 replacement families, 226 capacity checks, 452 work items and 276 exceptions, and 336 allocation rows with 192 charged paths.
+- The list of source addresses behind the earlier 36,370 candidates is not in the repository, so the review ran the searches again on the same pinned source and measured 53,070 events across 117 cells. The two totals are not a like-for-like comparison.
+- It gave 34,870 events an outcome and left 18,200 open in 67 cells, so it did not claim a complete inventory. The current review closes them.
+- Its PDFs had 26, 39, 14 and 40 A4 pages.
+
+Current source reconciliation
+
+- Search coverage: The searches now measure 53,099 events across 117 cells, and every event has an outcome: 3,366 credit one or more assets, 7,433 support one and 42,300 are references only. Two of the credits come from the supplemental reviews that added CB-IAM-5151 and CB-IDA-0134. The 18,200 events left open earlier were decided line by line against the pinned source. No candidate is open in any cell. A sample of the reference-only and evidence decisions was read again; the full set was not. `data/2-coverage.csv` groups the newly decided reference-only events under 20 short reasons.
+- Inventory: 3,742 canonical assets, including 1,301 PROD. Q-VULN-KX accounts for 66 PROD and 207 overall; UNKNOWN accounts for 802 PROD and 1,876 overall. CB-CON-0216 records the browser script that starts conditional passkey sign-in. The preceding inventory review had already moved 15 RSA key transport rows from Q-VULN-KX to UNKNOWN for an undetermined modulus: nine PROD and six TEST. CB-IAM-5200 stayed Q-VULN-KX because its fixture holds the 4,096-bit key that decrypts it. PostgreSQL verification is now recorded separately from inbound HTTPS configuration in the three generated Keycloak examples. The three new listener asset IDs (CB-DOC-0010, CB-DOC-0014 and CB-DOC-0016) do not reuse retired numbers.
+- Asset numbering: Numbers follow the canonical sort order within each owner code. They were first assigned to the full inventory, where 59 assets kept their number. Four Documentation assets were then renumbered to place the added listener assets in canonical order: 0007 to 0013, 0011 to 0014, 0009 to 0015 and 0012 to 0016. CB-IAM-5151 and CB-IDA-0134, added last, sort after CB-IAM-4370 and CB-IDA-0085, so every later asset of those owners took a new number in the same order: IAM 4371-5150 became 5152-5931 (add 781) and IDA 0086-0133 became 0135-0182 (add 49). CB-CON-0216 sorts after CB-CON-0212, so the last three Console assets moved behind it: 0213 to 0217, 0214 to 0218 and 0215 to 0219. CB-CON-0215, the trace asset at those historical checkpoints, was renumbered to CB-CON-0219. Retired numbers by owner: CON 0001-0073, 0075-0078, 0113-0151, 0213-0215; DOC 0006-0007, 0009, 0011-0012; GOV 0002-0028; IAM 0001-2510, 2512-3655, 4371-5150; IDA 0001-0084, 0086-0133; OPR 0001-0189; PER 0009-0083; RUN 0008-0317; TSA 0002-2746. Retired numbers are not reused. Find the asset behind a retired number by its path, algorithm, parameter size, purpose and role.
+- Dependency evidence: The dependency report contains 3,930 records, and its 441 asset-to-dependency pairs agree in both CSV directions and in CycloneDX `provides`. The review raised the pair count from 182 by adding verified links and removing incorrect ones; it recorded why reviewed rows stayed unlinked rather than inferring use from classpath presence, copies or alternate importers. The Admin CLI's resolved HttpCore edge accounts for the two JSSE builder assets separately from the HttpClient socket and trust strategy.
+- Planning joins: 187 replacement families and 919 exact inverse exchange-family pairs across 199 exchanges. The limit checks name 728 distinct family-exchange pairs, all present in the register. There are 490 work items and 320 exceptions; the exceptions name 3,283 distinct asset IDs. FAM-277 separates the signature on the OID4VP request object from the presentation families. The expected FAM-16 key-pair assets are CB-TSA-3246 and CB-TSA-3249. WI-492 adds a signer override per grant for outbound private-key client assertions, WI-493 to WI-495 qualify and migrate OID4VP request signing, and WI-496 resolves the RSA modulus for SAML key transport written by the upgrade and import paths. WI-497 supplies the IAM FAM-14 prerequisite for WI-236 in PH-3. EXT-128, EXT-130 and WI-478 are retired and their numbers are not reused. The dependency matrix uses direct work-item links and phase assignments. Persistence and cluster coordination (PER) is the representative component; FAM-03 Cluster certificates is the gated proof slice.
+- Footprint: 998 distinct paths include 204 counted paths. The 364 allocation rows reconcile to 204 charged paths and 160 additional uncharged touches, with no exception-only path. The Kubernetes Operator accounts for 3 counted paths, including the ServiceMonitor generator. The charged rollups for P1, P2, P3 and P4 are 6, 2, 47 and 149; the first project ends at M-03 with 8 of the 204 charged paths.
+- Scraper sequencing check: WI-077 qualifies scraper capability before WI-076 changes the generated HTTPS ServiceMonitor. WI-076 owns post-edit acceptance and the only charge for the generator path. The check verified the plan, not a live scrape.
+- Limits of this evidence: No asset with an open family gate is without an exception; the last two, the restart login cookie and the CIBA request identifier, are covered by EXC-313. The realm key fixture in `fgap-realm.json` had no work item and is now covered by WI-481. A line with several algorithms or operations is recorded as one asset per algorithm where the source names them, and by its principal operation otherwise. The source does not fix the RSA modulus or the provider at many sites, so those assets stay `UNKNOWN`; the production ones have parameter-resolution work.
+- RSA key transport classification: 95 rows (44 PROD, 51 TEST) moved from Q-VULN-KX to UNKNOWN because neither the source nor an applicable default determines their RSA modulus. A scheme identifier does not establish a key size. The TEST assets CB-TSA-2753 and CB-TSA-2754 remain Q-VULN-KX because their key exchange is ECDHE.
+- Interface and capacity recheck: 199 register rows include 186 counted exchanges across 54 distinct counterparty keys. The release verifier and checksum downloader, Azure provisioning input and SSH authentication remain uncounted. The strict and compatible test catalogues list the same 96 candidate exchanges and require a separate active approval for classical UMA compatibility. The preceding reconciliation independently rederived its changed SAML, cluster JSON, certificate chain and direct JWE checks.
+- Requirements and tests: 62 proposed requirements, 58 test definitions (eight unit, 40 interoperability, two performance and eight negative) and 63 parity rows, of which 30 are preserved and 33 are intended differences. Of the 316 capacity checks, 88 fit, 225 are unknown and 3 do not fit. The three that do not fit are the stock client-assertion limits, still recorded beside the proposed 5,000-character ceiling. The nine EXT-55 checks (LC-392 to LC-400) cover the encrypted SOAP reply; the deployed bounds and full encoded response sizes remain unknown.
+- Encrypted artifact response on EXT-55: Keycloak encrypts the assertion in its SOAP reply when the client requires it [services/src/main/java/org/keycloak/protocol/saml/SamlService.java:L1458-L1469], so the exchange now lists FAM-09, FAM-10 and FAM-29. Of the 49 PROD assets of these families on EXT-06, 37 also join EXT-55. The other 12 do not, because this reply cannot reach them: the builder keeps its 256-bit size and always sets a content algorithm, the recipient key is always RSA, and the realm key mapping serves only the broker. T-37, AC-05 and 11 backlog gates require the nine checks. No Keycloak or peer tests ran.
+
+Current package checks
+
+All 16 committed checks and all 126 unit tests passed in a fresh full-history checkout, with the toolchain setup and commands from `tools/README.md`, both as root and as an unprivileged user. One test needs root and is skipped for the other user. The replayed revision is this package as committed on top of a9f0a4f7d1, with Git trees 4b65fd03f23cfd6ecfcbc94fcc994098b266fa9e (`charts/`), 55eba66cc0f3a3d5896c0ba3ca67cb73e6491335 (`data/`) and 117f8939597c9c8a53494237a015533d8b7bfb61 (`tools/`). No file changed after the replay. The package has 108 files: the original 54, `data/5-schedule-assumptions.csv` and 53 under `tools/`. The inventory has 3,742 assets, 490 work items, 320 exceptions and 62 requirements, with unchanged IDs. CB-TSA-4328 to CB-TSA-4331 and the 802 PROD UNKNOWN assets retain their classifications. No Java files changed; Spotless configures only Java [pom.xml:L1612-L1626] and was not run for this revision. Measured results:
+
+- Asset rows: 3,742 assets have unique IDs in canonical order, one class each, and a path, locator, scope and basis. Scores, bands and agility levels follow their rules. The recorded fields settle the class of 3,628 assets. The check lists the other 114, unchanged from the pre-estimate package, for review against the source.
+- Coverage rows: every component and area has assets, so the inventory has no coverage row. The 117 cells of `data/2-coverage.csv` credit all 3,742 assets. The check does not establish that each credit belongs to the right search group.
+- CSV and JSON: `data/2-cbom.json` validates against the CycloneDX 1.6 schema. All 3,742 assets and 3,930 dependency records read back equal to the two CSV files, column by column.
+- Class counts: the class tables in Documents 2 to 5 equal the inventory.
+- Joins: every ID in every join field exists in its owning file. The two-sided joins are equal in both directions: 441 asset and dependency pairs, 919 exchange and family pairs, and 307 requirement and test pairs. The limit checks name 728 distinct family and exchange pairs, and the interface register holds all of them.
+- Backlog coverage: all 227 PROD assets in Q-VULN-KX, Q-VULN-SIG or CLASSICAL-WEAK, and all 1,020 quantum-vulnerable assets in any scope, have a work item or an exception. All 802 PROD UNKNOWN assets have a work item.
+- Acceptance criteria: AC-01 to AC-10 each state a population, a threshold and closing evidence.
+- Allocation: each of the 204 counted paths is charged once, and the totals equal `data/5-sizing.csv`.
+- Text rules: no violation of AAP section 0.9.2 was found in the documents, data files, diagrams or charts. The check matches patterns; it does not judge prose.
+- Schedule format: the four schedule sections of Document 5 hold the required tables in order. All 191 basis rows match their cells there by section, measure, approach, and milestone, domain or role. For both approaches, the P1 to P4 and program totals sum unrounded phase values for sized person-hours and elapsed hours. The corresponding staffing rollups take the maximum staffing among the staffed phases they cover. Each milestone finish accumulates elapsed hours through its phase. The charged-file counts equal the allocation.
+- Estimates: the assumptions table reproduces all 157 estimated rows. Every estimated row names existing assumptions, and its low value is at most its expected value, which is at most its high value. All 202 estimates in Document 5 carry the label `ESTIMATED`, in the Markdown and in the PDF. All four schedule figures display `ESTIMATED`. The three Vega-Lite figures show `planning estimate` as a legend entry; the Mermaid phase sequence (`5-phase-sequence`) shows the same label in a visible key box, with its words in separate SVG `tspan` elements. The ranges shown match the basis. No estimate stands outside the places set for it.
+- Rendering: Mermaid CLI 11.4.2 and Vega-Lite 5.21.0 with Vega 5.33.0 rendered all 13 SVGs, and Pandoc 3.1.11 with WeasyPrint 62.3 and pydyf 0.10.0 built the four PDFs, in a sandbox without network access and without rendering warnings. The SVGs and the PDFs match a fresh render byte for byte. Documents 2 through 5 have 29, 53, 25 and 56 A4 pages respectively (163 total). The renderer uses the rebuilt `tools/pdf-style.css` and checks page bounds, table widths, repeated headers and figure frames. The match shows that the files reproduce, not that they read well; the page review below covers that.
+- Unit tests: all 126 tests under `tools/tests/` pass with the pinned toolchain.
+- End-to-end trace: complete in all four PDFs; see Validation sample.
+- Citations: 9,119 of 9,119 distinct local locations resolve in the pinned source or the package. The check reports six external locations without opening them and does not judge evidentiary support. An earlier count of 9,378 came from a different script and is not comparable.
+- Write set: only paths under `docs/blueprint/` changed during the estimate refinement. Earlier planning data and Documents 2 to 4 in Markdown match the pre-estimate package.
+
+An independent recomputation of twelve schedule ranges from the assumptions and the allocation agrees with the basis, Document 5, its PDF and, where they are drawn, the figures. The ranges cover both approaches' totals, peak staffing, M-03 and one domain, plus a pod role and compression. In a disposable checkout, changing SA-14's expected input from 12.58 to 13 changed 34 schedule rows. The gate rejected the stale plan cells, summary figures, phase diagram source, three elapsed-time SVGs and Document 5 PDF. The person-hours figure was unaffected. In a second one, marking SA-13 `unknown` turned its 51 dependent rows to `to be verified` with that reason; after the copies were updated and rendered, all 16 checks passed.
+
+Page review: every page image of the four PDFs was viewed at 130 dots per inch, separately from the reproduction check. A page that a later change altered was viewed again.
+
+- Document 2: 29 of 29 pages. All tables and the three figures are complete and legible.
+- Document 3: 53 of 53 pages. All tables and the six figures are complete and legible.
+- Document 4: 25 of 25 pages. All tables are complete and legible. The document has no figure.
+- Document 5: 56 of 56 pages. All tables and the four figures are complete and legible. The latest phase sequence and table layout changes altered pages 13 to 20, which were viewed again; the other 48 page images are identical to those already viewed. The later change to the finish names in 5-milestone-sequence left this PDF byte-identical. Schedule tables that continue on the next page keep whole rows and repeat their header.
+- No text is cut off or covered. In narrow columns, some long words and source paths break inside the word.
+
+Printed label size of each figure, measured in the PDFs:
+
+- 2-crypto-context on Document 2 page 16: 5.92 points
+- 2-assets-by-class on Document 2 page 19: 7.5 to 9.75 points
+- 2-prod-risk-by-domain on Document 2 page 20: 8.25 to 12 points
+- 3-target-architecture on Document 3 page 2: 5.97 points
+- 3-certificate-signing-chain on Document 3 page 11: 6.52 points
+- 3-agility-scores on Document 3 page 29: 7.5 to 8.18 points
+- 3-dataflow-tokens-assertions on Document 3 page 32: 6.16 points
+- 3-dataflow-credentials-keys on Document 3 page 39: 6.74 points
+- 3-dataflow-transport on Document 3 page 44: 5.91 points
+- 5-phase-sequence on Document 5 page 13: 6.12 points
+- 5-milestone-sequence on Document 5 page 19: 6.41 to 9.32 points
+- 5-milestone-finish on Document 5 page 21: 8.25 to 9.75 points
+- 5-person-hours on Document 5 page 22: 7.62 to 11.09 points
+
+Further results:
+
+- Figures: the four schedule figures show the planning estimates. 5-milestone-finish and 5-person-hours draw each range as a line from low to high; 5-milestone-sequence and 5-phase-sequence print it. Each of the four has its own title and description for screen readers when opened alone. In 5-milestone-sequence, the accessible name of each finish gives its milestone, evidence status and value; a measured or unknown finish is not announced as a planning estimate. The other nine SVGs are byte-identical to the pre-estimate package.
+- Narrow screens: measured in the pinned Chromium in a window 375 CSS px wide. 5-milestone-finish, 5-milestone-sequence and 5-person-hours are each 375 px wide and fit without horizontal scrolling, with labels of 11 px or more. 5-phase-sequence is 372 px wide with 11 px labels; its keys, milestone cards and both estimate ranges fit without horizontal scrolling. All four also open at native size under phone emulation (375 by 812, touch); the last phase and sign-off gate in 5-phase-sequence need only vertical scrolling. In the same window the context diagram and both inventory charts fit, 3-agility-scores (712 px) scrolls, and the five diagrams of Document 3 shrink to labels of 5.05 to 5.86 px, so they need zooming in. Under phone emulation these nine figures, unchanged from the pre-estimate package, open zoomed out.
+- Connectors: in the phase sequence, the 10 solid program-order arrows and nine dotted dependency arrows remain distinct. The two `15 pairs` routes enter PH-5 on opposite sides. The PH-4.2 to PH-5 route bridges the only crossing; no label covers an arrowhead, another route or a box. For the six unchanged diagrams, the review recorded at df35af1a2d stands: no caption covers a connector it does not belong to, and every labeled arrow shows its line and arrowhead outside its label.
+- PDF links: the link check found 59 distinct sibling links by source document and target: 47 with section destinations and 12 that open the sibling document without a section. Each is a relative PDF URI; all named destinations resolve. Three were clicked in Chrome before the EXT-55 change: the DE-06 design trace, from a web server and from the local disk, the WebAuthn enrollment policy and the requirements traceability matrix.
+- WebAuthn enrollment: the policy has its own section in Document 3, and the enrollment links in Documents 2, 4 and 5 open it. Only cluster certificate text links to the proof slice section.
+- Signed artifact capacity: LC-371 to LC-391 add 21 FAM-08 checks for the signed SOAP artifact request and response on EXT-54, EXT-55 and EXT-56, seven per exchange. Fit is unknown for all 21, because the complete message sizes and deployed limits are not known. T-37 selects them, and T-55 defines separate EXT-05 cases for request-object verification, client signature verification and encryption.
+- Rollout text: In Document 5, the EXT-05 row restores the approved encryption-key selection and requires decryption of content already issued. The EXT-54 to EXT-56 row and the text below its table require fit for signed and encrypted artifact messages before cutover, and rollback of the encryption profile together with its keys. The EXT-57 row requires T-58 for the wallet's verification of the request object and T-34 for its fit.
+- These checks verify the planning artifacts, not a running Keycloak instance, a deployed peer or any proposed protocol, benchmark or migration result.
+
+Historical package checks (before the RSA key transport reconciliation)
+
+- Whole-package gate: Every check group covering AAP section 0.9.3 passed on the 54 files: ID joins in both directions, inventory and coverage arithmetic, the CycloneDX 1.6 schema and the round trip of 3,742 assets and 3,930 dependency records, class matrices, backlog and requirement coverage, acceptance criteria, allocation, sizing and schedule reconciliation, text, evidence-term and credential rules, all 13 chart renders, all four PDF renders and the complete trace. The citation check confirms that each path and line range exists at the analyzed commit, not that the text supports the claim.
+- PDF checks: Pandoc 3.1.11 and WeasyPrint 62.3 with pydyf 0.10.0 built all four documents without warnings. Documents 2 through 5 have 27, 51, 24 and 51 A4 pages, respectively, in one page style with portable package links. Review of every page image at reduced scale found no clipped table or figure.
+- Figure checks: The 13 SVGs match a fresh render of their sources byte for byte. The target architecture and the three protected-data flow figures print their text at 5.9 to 6.8 points. The token and transport figures were laid out again after the CIBA callback hop (TA38) and the main-listener metrics hop (TR36) widened them; no node, hop, key or label changed.
+- These checks verify the planning artifacts, not a running Keycloak instance, a deployed peer or any proposed protocol, benchmark or migration result.
+
+The schedule check reconciled 179 basis rows with the four schedule sections. Of those, 147 read `to be verified`: 10 benchmark inputs, 15 traditional GSI schedule values, 112 assisted-roadmap and comparison values, and 10 first-project pod values.
+
+Historical validation sample (same checkpoint)
+
+PASS: CB-CON-0219 > FAM-13 > DE-10 > FR-16 > WI-110.
+CB-CON-0219 is the first qualifying PROD asset with a work item in the proposed WebAuthn slice for Admin and Account Consoles. The PASS records the asset-to-work-item documentation join, not a proof-slice result.
+
+Rendered trace at that checkpoint: CB-CON-0219 appears in Document 2 on pages 17 and 26, Document 3 on pages 27, 48 and 49, Document 4 on page 21 and Document 5 on page 4. The trace verifies documentation, not proof-slice implementation or execution.
+
+Historical package checks (before target-design and flow-figure remediation)
+
+- Whole-package gate: Every check group covering AAP section 0.9.3 passed on that snapshot: ID joins in both directions, inventory and coverage arithmetic, the CycloneDX 1.6 schema and the 3,739-asset round trip, class matrices, backlog and requirement coverage, acceptance criteria, allocation, sizing and schedule reconciliation, text and credential rules, all 13 chart renders, all four PDF renders and the complete trace. FAM-265 to FAM-276 and the three listener assets were defined in that snapshot. The citation check confirmed that each path and line range exists at the analyzed commit, not that the text supports the claim.
+- PDF and SVG checks: Pandoc 3.1.11 and WeasyPrint 62.3 with pydyf 0.10.0 built 28, 40, 15 and 42 A4 pages without warnings. All four documents used one page style and portable package links. Review of every page image at reduced scale found no clipped table or figure. The 13 SVGs matched a fresh render of their sources.
+
+Target-design and flow-figure checkpoint (historical)
+
+- Pinned Pandoc 3.1.11 and WeasyPrint 62.3 with pydyf 0.10.0 regenerated Documents 3 and 5 without warnings, producing 44 and 38 A4 pages, respectively. Those pages were rasterized and reviewed for figure and table placement. Document 3's revised figures appear on pages 10, 26, 32 and 36, with 112 keyed entries across the certificate, claim, credential and transport figures and their tables.
+- The 54-artifact package check passed after the source changes. It verified class counts, CycloneDX schema and round trip, data joins, backlog and acceptance coverage, allocation and schedule counts, text and credential checks, 13 chart source renders, and the trace in all four PDFs. These checks did not start Keycloak or exercise a deployed peer.
+
+Business-rule and context checkpoint (historical)
+
+- Pinned Pandoc 3.1.11 and WeasyPrint 62.3 with pydyf 0.10.0 regenerated Document 2 without warnings, producing 29 A4 pages. All 29 page images were reviewed for complete tables and figures, and package link targets remained portable.
+
+- PDFs at that checkpoint: Documents 2 through 5 had 29, 45, 19 and 38 A4 pages, respectively. The integrated rebuilds used the pinned renderers without warnings and passed page raster checks.
+
+Implementation-plan checkpoint (historical)
+
+- The temporary per-change gate for the footprint and the whole-package gate each passed 47 checks; the footprint gate passed again after integration. These checks covered all 54 files, the 3,739-asset CycloneDX round trip and the CB-CON-0215 trace through all four PDFs. All 13 SVGs matched fresh renders by drawing and accessibility. Documents 3 and 5 matched fresh page text, geometry and appearance; visual checks of the integrated 44- and 45-page documents found no clipped tables or figures. Documents 2 and 4 kept their 29- and 19-page layouts; ordered text, figure coverage and local links matched. The portable link correction in Document 4 changed only link annotations, with no change to extracted text or page images.
+
+Inventory and interface join verification (historical, before the pilot sequencing was combined with it)
+
+This checkpoint has 3,741 assets, including 1,300 PROD and 748 PROD UNKNOWN. Two supplemental pinned-source reviews credit CB-IAM-5151 to IAM Java crypto calls and CB-IDA-0134 to IDA Keycloak wrappers; the coverage register now credits 3,741 assets from 53,090 reviewed events. Historical event dispositions were not reconstructed.
+The five scoped checks verified inbound SAML content decryption separately from key unwrap, the legacy adapter logout signer join, all four WebAuthn factory sign-in joins, and both directions of the EXT-87 Kerberos join. Deployed SAML and Kerberos parameters, peer support and LC-225 fit remain unknown.
+The package checks covered 54 artifacts, 3,741 CycloneDX 1.6 asset round trips, 441 dependency edges, 201 interface rows, the four class tables, backlog coverage and score ordering, 201 charged paths, ten acceptance criteria and 179 schedule basis rows. The 147 unresolved schedule values, the representative component and proposed proof slice did not change. No application or peer tests were run.
+Pinned tools regenerated all 13 charts and four PDFs in the validation workspace and checked 146 A4 page rasters and the four-PDF evidence trace. Document 3 shows TA14 on page 30, the TR35 bridge diagram on page 39, and the TR35 and TR19 evidence rows on page 42. TR35 separates the conditional outbound TLS provider evidence from the delegated Kerberos operation. PDF annotation checks verified 106 portable relative companion links and no absolute local file links, without changing page text or layout. The 317 exception rows cover 3,282 distinct assets. Spotless passed across the 163-project export; two Maven extension warnings about Surefire argLine came from unmodified product configuration.
+
+Separate pinned-source asset attribution (historical)
+
+This measurement credits the 3,739 canonical asset IDs before the supplemental reviews to one path owner and one search group each. Its IAM, IDA and CON suffixes are written in the current numbering. It uses the source at ce60841c614732531770409d53d214b48e085335 and the inventory at that checkpoint. The tracked aggregates of the original 53,088 search events do not retain the event-to-ID decisions. This measurement neither replays those events nor counts new hits or set-asides. Historical cell sizes were not inputs to the attribution.
+
+How to reproduce the credits:
+- Enumerate the pinned Git tree, check each canonical path against it and read text from its pinned blob. Use the longest matching owner path, including the service broker and console exceptions, not the accountable component. Check the owner against the ID prefix. Do not follow symlinks. At a line locator, inspect the statement or structured entry; at a key locator, walk the JSON or YAML fields and indices; at a service-entry locator, find the exact descriptor entry and its implementation path in the manifest; at a file locator, inspect the format or generated-file marker. An opaque store is identified by its pinned path and container format without opening it.
+- Use the 13 search groups as selectors, not mutually exclusive descriptions of an asset. An exact service registration, opaque container, file-level generated input, encoded key or certificate field, stored configuration or Liquibase operation, or dependency manifest entry takes its structural group before a line keyword. A bound release plugin or release-tool invocation goes to Build and release, not Dependencies. Credit real secret or certificate wiring to Kubernetes and containers, not every certificate reference in Operator code. Credit a stored inline key to Key material, not to the format that transports it. Credit a generated file as Opaque inputs only for its file-level record; a canonical setting inside it is classified by the setting.
+- For Maven, locate the XML element at the pinned line and inspect its enclosing declaration, plugin execution or consuming setting. A POM filename alone gives no Dependencies credit. Build and release covers the GPG sign bindings [boms/pom.xml:L90-L105; pom.xml:L1884-L1897], the Central publishing extension's checksum settings [boms/pom.xml:L122-L137; pom.xml:L1842-L1858] and the lifecycle-bound keytool goals that prepare test stores and certificates [testsuite/integration-arquillian/tests/base/pom.xml:L573-L642; testsuite/integration-arquillian/tests/pom.xml:L1740-L1809]. The Chrome certificate-error option is TLS and trust configuration: under testsuite/integration-arquillian/tests/, Surefire passes it to the Arquillian JavaScript browser [pom.xml:L219, L393-L395, L494; base/src/test/resources/arquillian.xml:L58-L80]. The Hot Rod default is Algorithm identifiers: the cache-auth profile selects the stylesheet, and the Maven transform passes the value to the SASL authentication mechanism, not to a TLS setting [testsuite/integration-arquillian/servers/pom.xml:L41; testsuite/integration-arquillian/servers/cache-server/infinispan/pom.xml:L47-L51, L162-L186; testsuite/integration-arquillian/servers/cache-server/infinispan/common/cache-authentication-enabled.xsl:L26, L34-L47].
+- For overlapping selectors on an executable statement, prefer the construct that applies the operation to a referenced algorithm name. In order: Kubernetes secret or certificate wiring, browser/Node crypto or WebAuthn call, direct Java crypto API or imported crypto library, Keycloak crypto helper or provider lookup, policy binding or override, TLS or trust setting, stored setting, then algorithm/parameter mapping or build-tool marker. A literal on a continuation line takes the owning call's group. If the canonical address has no selector token, follow the local declaration, caller, factory constant, implementation or manifest edge that supplies the operation. For example, CB-IAM-5312 returns a factory ID bound to a JWE constant (Algorithm identifiers); CB-CON-0183 calls the UUID import checked in the workspace lock (Browser and Node). CB-DOC-0005 and CB-DOC-0010 are separate canonical settings: outbound JDBC server verification is TLS and trust configuration, while the inbound certificate and key reference is Kubernetes and containers.
+
+Focused check results: All 3,739 IDs were credited once across 117 cells: 2,559 from the direct statement, 835 from source structure, 156 from verified local source context, 84 from opaque-container manifest entries, 76 from continued statements and 29 from linked source or manifests. These are mutually exclusive evidence categories. Specificity resolved 604 competing statement matches. The focused Maven check verified all 14 canonical POM credits: 12 Build and release, one TLS and trust configuration and one Algorithm identifiers. No ID in that inventory lacks a credit; this does not resolve unknown algorithms, show deployment state, or establish that the inventory has no omissions. No key or certificate contents, passwords or tokens were copied.
+
+Comparison with the historical assets_recorded column: 53 cells differ (26 higher and 27 lower), 64 match, and 53 current cells are zero. Owner totals and the overall total agree; positive deltas sum to 594 and negative deltas to -594. The largest changes are TSA Algorithm identifiers -184, IAM Algorithm identifiers -177, IAM Java crypto calls +144, and TSA Keycloak wrappers +109. These are differences between cell counts, not the number of historical IDs that moved. The historical CSV was not changed.
+
+Exact membership: Prefix each four-digit suffix with CB- and the unit code followed by a hyphen (for example, unit DOC and suffix 0010 give CB-DOC-0010). Ranges are inclusive; comma-separated values and ranges expand in ascending order. A dash means an empty cell. Current is the expanded suffix count; Delta is Current minus Historical. The owner and group columns cover the full nine-by-thirteen matrix, including zero cells.
+
+Unit | Search group | Current | Historical | Delta | Current ID suffixes
+RUN | Java crypto calls | 4 | 1 | +3 | 0406-0407,0445-0446
+RUN | Keycloak wrappers | 2 | 12 | -10 | 0342,0378
+RUN | Provider registration | 6 | 6 | +0 | 0392-0397
+RUN | Policy and overrides | 0 | 0 | +0 | -
+RUN | Algorithm identifiers | 16 | 20 | -4 | 0366,0369,0401-0405,0431-0437,0440,0463
+RUN | TLS and trust configuration | 125 | 114 | +11 | 0001-0007,0318-0341,0343-0365,0367-0368,0370-0377,0379-0391,0399-0400,0408-0430,0438-0439,0441-0444,0447-0462,0493
+RUN | Stored values | 11 | 11 | +0 | 0469-0470,0473,0475-0482
+RUN | Key material | 11 | 19 | -8 | 0464-0468,0471-0472,0474,0485,0488-0489
+RUN | Browser and Node | 0 | 0 | +0 | -
+RUN | Kubernetes and containers | 0 | 0 | +0 | -
+RUN | Dependencies | 0 | 0 | +0 | -
+RUN | Build and release | 0 | 0 | +0 | -
+RUN | Opaque inputs | 8 | 0 | +8 | 0398,0483-0484,0486-0487,0490-0492
+IAM | Java crypto calls | 322 | 178 | +144 | 3661-3662,3667-3669,3748-3749,3751,3762,3772-3777,3780-3781,3784-3785,3816-3817,3829,3833-3835,3848-3852,3858,3861,3864-3874,3878,3896,3924,3929,3939,3941-3945,3948-3949,3962,3973,3980,3985,4007-4008,4054-4060,4064-4073,4077-4079,4089-4109,4129-4130,4140-4150,4158-4165,4167-4175,4184-4197,4199,4203-4206,4213-4214,4219,4225-4249,4252-4254,4259-4271,4274-4277,4298-4300,4302,4304,4309-4310,4331,4334,4338-4341,4343-4347,4354-4359,4362-4370,5152-5154,5156-5162,5165-5166,5215-5218,5223,5235,5240,5245,5261-5262,5273,5276,5283,5290-5292,5366-5376,5400,5438,5447,5455-5456,5460-5461,5469-5471,5501-5506,5521,5523,5558,5584-5585,5589,5592-5594,5605-5607,5620,5658,5674,5685,5687,5849,5852,5856-5858,5861,5871-5872,5875-5878,5881,5883,5896,5898-5900
+IAM | Keycloak wrappers | 278 | 206 | +72 | 3763-3765,3767-3771,3778-3779,3782,3818-3821,3828,3830-3832,3839-3841,3853-3857,3859-3860,3875-3876,3882,3884-3887,3894,3897-3898,3900-3901,3903,3914-3916,3923,3925-3928,3930-3931,3938,3940,3953,3966-3968,3971-3972,3981-3982,3984,3986-3992,3994-3995,3997-3998,4003,4009-4016,4019,4025-4028,4117-4120,4124,4132-4133,4136-4139,4157,4215-4216,4221-4223,4281-4284,4286-4287,4289,4293,4301,4303,4311,4314,5224,5227,5237-5239,5241-5244,5250-5252,5258,5263-5272,5274-5275,5278,5281-5282,5284,5293-5295,5302-5303,5305,5319-5322,5329-5330,5337-5340,5356-5358,5380-5381,5384,5387-5388,5399,5402-5408,5411,5439,5448,5458-5459,5463-5465,5472,5475,5512-5519,5522,5524,5531,5533,5537-5539,5546-5552,5555-5557,5562,5564-5567,5571,5573-5574,5582-5583,5587-5588,5608,5635,5641-5647,5649-5651,5654-5657,5659-5663,5665-5666,5673,5683,5686,5831-5836,5838-5840,5843-5844,5851,5853-5855,5863-5864,5866-5870,5889-5891,5906,5929
+IAM | Provider registration | 151 | 151 | +0 | 3750,3911-3912,4115-4116,4198,4280,4316,5246-5249,5689-5827
+IAM | Policy and overrides | 38 | 47 | -9 | 3670-3671,3883,4114,4336-4337,5222,5253,5257,5259-5260,5277,5401,5526,5568-5570,5596,5598,5600-5601,5603-5604,5609,5612,5619,5628-5634,5636-5638,5640,5648
+IAM | Algorithm identifiers | 492 | 669 | -177 | 3673-3700,3707,3709,3711,3716,3718,3720,3722-3723,3725,3729,3736-3743,3745,3752-3754,3758-3761,3766,3783,3786-3815,3822-3827,3836-3838,3842-3847,3862-3863,3877,3880,3888-3893,3895,3899,3902,3904-3910,3913,3932-3937,3946-3947,3950-3952,3954-3961,3969-3970,3974-3977,3983,3993,3996,3999-4002,4004-4006,4017-4018,4022-4024,4061-4063,4074-4076,4080-4088,4110-4113,4121-4123,4125-4128,4134-4135,4151-4156,4166,4176-4183,4200,4207-4212,4220,4250-4251,4255-4258,4278-4279,4285,4288,4290-4292,4294-4297,4305,4307,4320,4342,4348-4353,4360-4361,5155,5167-5169,5177,5180,5184-5190,5193,5195-5196,5199-5206,5219-5221,5225-5226,5228-5234,5236,5254-5256,5279-5280,5296-5301,5304,5306-5318,5323-5328,5331-5336,5341-5355,5359-5365,5382-5383,5385-5386,5389-5398,5409-5410,5412-5437,5440-5446,5449-5454,5457,5462,5466-5468,5473-5474,5476-5489,5507-5511,5520,5525,5527-5530,5532,5534-5536,5540-5545,5553-5554,5559-5561,5563,5572,5575-5581,5586,5590-5591,5595,5597,5599,5602,5610-5611,5613-5618,5621-5627,5639,5652,5837,5841-5842,5845-5848,5850,5859-5860,5862,5865,5873-5874,5882,5884,5928,5930-5931
+IAM | TLS and trust configuration | 100 | 115 | -15 | 3656-3660,3663-3666,3672,3706,3708,3710,3714-3715,3717,3719,3721,3724,3726-3728,3744,3746-3747,3755-3757,3879,3881,4272-4273,4306,4308,4315,4317-4319,4321-4330,4332-4333,4335,5285-5289,5377-5379,5490-5500,5653,5664,5667-5672,5675-5682,5684,5688,5892-5895,5897,5901-5905,5907-5908
+IAM | Stored values | 9 | 9 | +0 | 4038,4040,4045-4049,5828-5829
+IAM | Key material | 99 | 119 | -20 | 3701-3702,3704-3705,3712-3713,3730-3735,3917-3922,3963-3965,3978-3979,4020-4021,4029-4037,4039,4041-4044,4050-4053,4131,4201-4202,4217-4218,4224,5163-5164,5170-5176,5178-5179,5181-5183,5191-5192,5194,5197-5198,5207-5214,5879-5880,5885-5888,5909-5916,5919-5927
+IAM | Browser and Node | 1 | 1 | +0 | 5830
+IAM | Kubernetes and containers | 0 | 0 | +0 | -
+IAM | Dependencies | 0 | 0 | +0 | -
+IAM | Build and release | 0 | 0 | +0 | -
+IAM | Opaque inputs | 5 | 0 | +5 | 3703,4312-4313,5917-5918
+PER | Java crypto calls | 6 | 2 | +4 | 0099,0102,0113,0124-0125,0133
+PER | Keycloak wrappers | 14 | 8 | +6 | 0001,0084-0088,0091-0092,0095-0098,0119-0120
+PER | Provider registration | 8 | 8 | +0 | 0103-0110
+PER | Policy and overrides | 3 | 2 | +1 | 0135-0137
+PER | Algorithm identifiers | 21 | 27 | -6 | 0002-0005,0089-0090,0101,0111-0112,0114-0118,0121-0123,0134,0138-0140
+PER | TLS and trust configuration | 6 | 11 | -5 | 0006-0008,0093-0094,0100
+PER | Stored values | 7 | 7 | +0 | 0126-0132
+PER | Key material | 0 | 0 | +0 | -
+PER | Browser and Node | 0 | 0 | +0 | -
+PER | Kubernetes and containers | 0 | 0 | +0 | -
+PER | Dependencies | 0 | 0 | +0 | -
+PER | Build and release | 0 | 0 | +0 | -
+PER | Opaque inputs | 0 | 0 | +0 | -
+IDA | Java crypto calls | 6 | 1 | +5 | 0143,0145-0147,0150-0151
+IDA | Keycloak wrappers | 15 | 13 | +2 | 0153-0156,0158,0160,0166,0168-0170,0172,0177,0180-0182
+IDA | Provider registration | 2 | 2 | +0 | 0137,0144
+IDA | Policy and overrides | 3 | 3 | +0 | 0164-0165,0167
+IDA | Algorithm identifiers | 14 | 16 | -2 | 0135-0136,0157,0159,0161-0163,0171,0173-0176,0178-0179
+IDA | TLS and trust configuration | 8 | 13 | -5 | 0085,0138-0142,0148-0149
+IDA | Stored values | 0 | 0 | +0 | -
+IDA | Key material | 0 | 1 | -1 | -
+IDA | Browser and Node | 0 | 0 | +0 | -
+IDA | Kubernetes and containers | 0 | 0 | +0 | -
+IDA | Dependencies | 0 | 0 | +0 | -
+IDA | Build and release | 0 | 0 | +0 | -
+IDA | Opaque inputs | 1 | 0 | +1 | 0152
+CON | Java crypto calls | 0 | 0 | +0 | -
+CON | Keycloak wrappers | 0 | 4 | -4 | -
+CON | Provider registration | 0 | 0 | +0 | -
+CON | Policy and overrides | 5 | 14 | -9 | 0087,0163-0164,0174,0178
+CON | Algorithm identifiers | 54 | 55 | -1 | 0085-0086,0088-0112,0155-0162,0166-0168,0171-0173,0177,0179-0181,0190-0194,0196,0207,0209-0210
+CON | TLS and trust configuration | 7 | 8 | -1 | 0152-0153,0165,0169-0170,0175,0186
+CON | Stored values | 0 | 0 | +0 | -
+CON | Key material | 11 | 11 | +0 | 0074,0079-0083,0182,0203-0206
+CON | Browser and Node | 21 | 7 | +14 | 0084,0154,0176,0183-0185,0187-0189,0195,0197-0202,0211-0212,0217-0219
+CON | Kubernetes and containers | 0 | 0 | +0 | -
+CON | Dependencies | 1 | 0 | +1 | 0208
+CON | Build and release | 0 | 0 | +0 | -
+CON | Opaque inputs | 0 | 0 | +0 | -
+OPR | Java crypto calls | 6 | 3 | +3 | 0191,0193,0195,0209,0219-0220
+OPR | Keycloak wrappers | 0 | 2 | -2 | -
+OPR | Provider registration | 0 | 0 | +0 | -
+OPR | Policy and overrides | 0 | 0 | +0 | -
+OPR | Algorithm identifiers | 8 | 11 | -3 | 0227,0229,0234,0236,0258,0261,0270,0272
+OPR | TLS and trust configuration | 15 | 16 | -1 | 0194,0196-0198,0202,0204,0210-0218
+OPR | Stored values | 9 | 6 | +3 | 0228,0241-0243,0259-0260,0273-0275
+OPR | Key material | 39 | 39 | +0 | 0207-0208,0222-0226,0230-0233,0235,0237-0240,0244-0257,0262-0269,0271
+OPR | Browser and Node | 0 | 0 | +0 | -
+OPR | Kubernetes and containers | 9 | 9 | +0 | 0190,0192,0199-0201,0203,0205-0206,0221
+OPR | Dependencies | 0 | 0 | +0 | -
+OPR | Build and release | 0 | 0 | +0 | -
+OPR | Opaque inputs | 0 | 0 | +0 | -
+TSA | Java crypto calls | 117 | 54 | +63 | 2755-2756,2759,2764,2780-2781,2783,2819-2820,2859,2927,2961,2963,2965,2967,2982,3013,3021,3028-3029,3077,3079,3082-3083,3088,3107,3127-3128,3130-3131,3147,3151,3158,3186-3187,3189-3190,3192,3197-3198,3201,3203-3204,3209,3211,3213,3230,3234,3245-3247,3249,3353,3386,3585-3586,3588-3589,3598-3603,3605,3607,3629,3777,3810-3811,3817-3818,3828,3838,3855,3876-3877,3879,3890,3892-3893,4055-4056,4135,4200,4203-4204,4206,4209-4214,4220-4221,4224,4226,4228,4235-4236,4239-4243,4419,4421,4423,4431-4432,4434,4444-4445,4456-4457,4459
+TSA | Keycloak wrappers | 205 | 96 | +109 | 2761-2763,2787-2790,2792-2795,2797,2799,2813-2814,2826,2833-2835,2840,2852-2853,2913-2914,2917-2918,2920-2921,2924-2925,2962,2964,2966,2968,2971,2974-2975,2978,2985-2986,3020,3030,3035-3037,3055-3056,3058-3064,3067,3071,3081,3089,3097,3101,3108,3145,3153,3157,3159-3160,3169,3171-3172,3195-3196,3199,3214,3216,3220,3222,3224-3227,3231-3233,3235,3239,3243,3250-3252,3254,3256,3354-3355,3357,3360-3361,3379-3380,3384-3385,3587,3594,3596-3597,3609,3619-3620,3627-3628,3630-3631,3634,3638,3645,3647,3759,3762-3765,3767-3769,3773-3776,3826-3827,3829-3830,3832-3833,3843-3844,3856-3860,3862,3864,3867-3868,3871-3874,3878,3888-3889,3891,3923-3924,3927-3928,3930,3933,3936,3945,3972-3973,3997,4002-4005,4032,4034,4046,4057,4060,4062,4065-4066,4073-4074,4080-4082,4102-4103,4106-4107,4117,4121,4124,4137,4152,4157,4178,4180-4181,4194-4198,4201,4208,4219,4222-4223,4231-4232
+TSA | Provider registration | 8 | 8 | +0 | 3612-3617,3793-3794
+TSA | Policy and overrides | 82 | 35 | +47 | 2748,2798,2821,2825,2841-2843,2854-2855,2910,2912,2926,2938,2945-2946,2956,2958,2969,2973,2987,3023,3031-3032,3069,3074,3076,3080,3084-3085,3122,3124,3310,3336,3338-3339,3350,3848,3865-3866,3869-3870,3875,3884-3885,3920,3922,3943-3944,3957-3958,3961,3963,3966-3967,3971,3979,3985,3987-3988,3993,3995-3996,4001,4006,4015,4022-4026,4029,4035-4036,4042,4047,4049-4051,4070,4153,4216,4233
+TSA | Algorithm identifiers | 672 | 856 | -184 | 0001,2747,2776,2785-2786,2791,2796,2800-2812,2815-2818,2823-2824,2827-2830,2836,2844-2851,2856-2858,2860-2909,2911,2915-2916,2919,2922-2923,2939,2942-2944,2947-2955,2957,2959-2960,2970,2972,2976-2977,2979,2988-3012,3014-3019,3022,3024-3027,3033-3034,3065-3066,3068,3072-3073,3075,3078,3086-3087,3090-3096,3098-3100,3102-3106,3109-3121,3123,3125-3126,3129,3132-3144,3146,3148-3150,3152,3154,3161-3168,3170,3173-3185,3188,3191,3193-3194,3200,3202,3205-3208,3212,3215,3217-3219,3221,3223,3228-3229,3236-3238,3240-3242,3244,3248,3253,3255,3257-3309,3311-3335,3337,3340-3349,3356,3358-3359,3375-3377,3382,3395-3396,3405-3406,3437,3440,3551-3552,3577-3582,3590-3593,3608,3611,3621-3624,3632,3635-3637,3641-3644,3648,3664,3718-3719,3734-3739,3748-3749,3761,3766,3770-3772,3778-3792,3795,3798,3801,3814-3816,3831,3842,3845-3847,3849-3854,3861,3863,3880-3881,3894-3919,3921,3929,3931-3932,3934-3935,3937-3942,3946-3956,3959-3960,3962,3964-3965,3968-3970,3974-3978,3980-3984,3986,3989-3992,3994,3998-4000,4007-4014,4016-4021,4027-4028,4030-4031,4033,4039,4048,4052-4054,4059,4061,4063,4072,4076-4078,4083-4101,4104-4105,4108-4116,4118-4119,4125-4134,4136,4138-4150,4154-4156,4158-4177,4179,4182-4193,4205,4207,4215,4217,4234,4237,4270,4272,4322-4325,4366,4426-4430,4436-4440,4458
+TSA | TLS and trust configuration | 154 | 189 | -35 | 2749-2754,2757-2758,2760,2765-2775,2777-2779,2782,2822,2930-2931,2934-2937,2940-2941,2980-2981,2983-2984,3038-3054,3057,3155-3156,3210,3362-3374,3378,3381,3383,3419,3583-3584,3595,3604,3606,3610,3618,3752-3753,3760,3796,3799,3806-3809,3812-3813,3819,3821-3825,3834-3837,3839-3841,3925-3926,4040-4041,4043-4045,4067,4071,4075,4079,4120,4122-4123,4151,4218,4225,4227,4229,4238,4257,4259,4261,4271,4273,4296,4319,4411-4413,4418,4420,4422,4433,4435,4441-4443,4446-4455
+TSA | Stored values | 184 | 179 | +5 | 3420-3422,3425-3427,3433-3436,3438-3439,3441-3443,3447-3451,3454-3462,3465-3467,3469-3479,3483-3492,3494-3496,3499-3502,3505-3508,3511-3512,3515-3517,3520-3522,3525-3528,3531-3535,3538-3545,3548-3550,3553-3564,3567,3569,3574,3650,3652,3654-3655,3657-3659,3661,3669,4058,4246-4248,4284,4287,4290,4293,4295,4297-4298,4300-4301,4335,4338-4339,4343-4352,4356-4365,4367-4378,4388-4389,4392-4394,4396-4402,4405-4410,4424-4425
+TSA | Key material | 210 | 284 | -74 | 2831-2832,2837-2839,2928-2929,2932-2933,3070,3351-3352,3388,3390-3393,3397-3404,3407-3418,3423-3424,3444-3446,3452-3453,3463-3464,3468,3480-3482,3493,3497-3498,3503-3504,3509-3510,3513-3514,3518-3519,3523-3524,3529-3530,3536-3537,3546-3547,3565-3566,3568,3572-3573,3625-3626,3633,3649,3651,3653,3656,3660,3670-3673,3675-3677,3679,3681-3682,3684-3687,3691-3695,3699-3703,3705-3711,3714-3715,3717,3720-3733,3740-3747,3750,3754-3758,3820,3882-3883,3886-3887,4037-4038,4064,4068-4069,4199,4202,4230,4244-4245,4263-4264,4282-4283,4285-4286,4288-4289,4291-4292,4294,4299,4302-4307,4312-4318,4326-4331,4336-4337,4340-4342,4353-4355,4379-4380,4382-4387,4390-4391,4395,4404
+TSA | Browser and Node | 3 | 3 | +0 | 3639-3640,3646
+TSA | Kubernetes and containers | 1 | 0 | +1 | 2784
+TSA | Dependencies | 0 | 10 | -10 | -
+TSA | Build and release | 8 | 0 | +8 | 3802-3805,4414-4417
+TSA | Opaque inputs | 70 | 0 | +70 | 3387,3389,3394,3428-3432,3570-3571,3575-3576,3662-3663,3665-3668,3674,3678,3680,3683,3688-3690,3696-3698,3704,3712-3713,3716,3751,3797,3800,4249-4256,4258,4260,4262,4265-4269,4274-4281,4308-4311,4320-4321,4332-4334,4381,4403
+DOC | Java crypto calls | 0 | 0 | +0 | -
+DOC | Keycloak wrappers | 0 | 0 | +0 | -
+DOC | Provider registration | 0 | 0 | +0 | -
+DOC | Policy and overrides | 0 | 0 | +0 | -
+DOC | Algorithm identifiers | 0 | 0 | +0 | -
+DOC | TLS and trust configuration | 3 | 3 | +0 | 0005,0013,0015
+DOC | Stored values | 0 | 0 | +0 | -
+DOC | Key material | 0 | 0 | +0 | -
+DOC | Browser and Node | 0 | 0 | +0 | -
+DOC | Kubernetes and containers | 3 | 0 | +3 | 0010,0014,0016
+DOC | Dependencies | 0 | 0 | +0 | -
+DOC | Build and release | 0 | 0 | +0 | -
+DOC | Opaque inputs | 4 | 7 | -3 | 0001-0004
+GOV | Java crypto calls | 2 | 2 | +0 | 0058-0059
+GOV | Keycloak wrappers | 0 | 0 | +0 | -
+GOV | Provider registration | 0 | 0 | +0 | -
+GOV | Policy and overrides | 0 | 0 | +0 | -
+GOV | Algorithm identifiers | 1 | 4 | -3 | 0032
+GOV | TLS and trust configuration | 27 | 24 | +3 | 0029-0031,0033-0055,0061
+GOV | Stored values | 0 | 0 | +0 | -
+GOV | Key material | 0 | 0 | +0 | -
+GOV | Browser and Node | 0 | 0 | +0 | -
+GOV | Kubernetes and containers | 0 | 0 | +0 | -
+GOV | Dependencies | 0 | 1 | -1 | -
+GOV | Build and release | 6 | 7 | -1 | 0001,0056-0057,0060,0064-0065
+GOV | Opaque inputs | 2 | 0 | +2 | 0062-0063
+
+End of separate attribution.
+
+The schedule contains assumption-based planning estimates, not an observed forecast or delivery commitment. The proof slice and its tests remain proposed; this documentation establishes no operational or peer test result.
+
+Pilot, schedule and parity checkpoint (historical)
+
+- WI-491 puts the server enrollment policy in PH-1 before WI-110; the broader WI-017 rollout remains in PH-5. The 360 allocation pairs reconcile to 201 unique charges and 159 later touches. P1 through P4 have 2, 8, 42 and 149 charged paths. The first project has 10 and closes at M-03.
+- All 17 phase and domain count rows cite the allocation and, where the count is nonzero, the exact charged work items. The 179 basis rows still contain 147 unresolved values. AC-09 covers all 61 parity rows with zero unlisted differences, explicitly including PM-72 and PM-73, and its complete text matches the delivered Document 5 PDF.
+- The package check passed syntax, asset and coverage, CycloneDX round trip, class counts, joins and backlog, acceptance, allocation, schedule, writing and sensitive-value checks, rendering, and the four-document trace. All 13 charts rendered with the pinned tools. The 152 delivered A4 pages were rasterized and checked for page text bounds and portable links. Document 5 has 53 pages; its fresh render matched delivered text and rasters, and the reviewed pages showed the pilot sequence, schedule and acceptance evidence without clipping. Spotless passed in a disposable export. No Keycloak service or product test ran.
+
+Validation sample
+=================
+CB-PER-0002 is the first qualifying PROD asset with a work item in the proposed FAM-03 Cluster certificates slice for Persistence and cluster coordination (PER). See Defined scope of delivery in Document 5 for the selection.
+Expected documentation trace: CB-PER-0002 > FAM-03 > DE-06 > FR-33 > WI-153.
+EXC-47 covers the asset while the PH-1 entry gate is open: a published TLS ML-DSA authentication profile and a runtime and library that support it.
+
+Current rendered trace: CB-PER-0002 appears in Document 2 on page 27, Document 3 on page 51, Document 4 on page 23 and Document 5 on page 5.
+The trace verifies the documentation, not proof-slice implementation or execution.
+
+Commits
+========
+AAP section 0.3.1 orders five commits: one each for Documents 2 to 5 with their companions, then `data/5-schedule-basis.csv` alone. This history departs from it. The 54 files were first added across 24 commits, not five, and later commits corrected them, which made 48 signed-off commits before the planning estimates and the files under `tools/` were added. Published history was not rewritten to regroup them.
+
+The 29 signed-off commits below already touched the blueprint before the full 54-file gate could pass. They do not follow the required five-commit delivery order. In particular, the CAEP correction touched Documents 2 and 5 and was not one of the five delivery commits. No pushed history was rewritten. Paths below are relative to docs/blueprint/ and reflect the branch history at the time of writing.
+
+Four signed-off commits after the pre-estimate package added the planning estimates (c36893839f), synchronized the figures and checks (ac8b6179ef), and corrected the printed layout (e5da5aab5d and 0788dc3a92). The blueprint history totaled 52 commits before 88a1706aff, its 53rd, first recorded measured results in this summary. The 54th, 299c885623, described every check and protected the published figures. The 55th, 5303668809, priced the assumptions from the charged paths, computed from unrounded values, isolated the renderer and tightened the checks; the full gate passed on its finished files before it was made. The 56th, ed4599846e, clarified how this summary explains the schedule. The 57th, 9830097eb0, clarified the schedule text of Document 5 and its roadmap layout. The 58th, 0550491dac, made the four schedule figures readable at any width. The 59th, 7dbb00473e, limited the parallel streams to the longest fixed work queues and tightened the checks. The 60th, a9f0a4f7d1, fitted the phase sequence figure on narrow screens. The refinement commits have no `Closes` line and do not regroup the earlier history.
+
+The first refinement commit, c36893839f, followed a partial gate that passed 14 of 14 checks. The `schedule_format` and `ESTIMATED` labeling checks and the estimate updates to both sequence figures were deferred.
+The later replay on ac8b6179ef passed the complete gate, 16 of 16 checks, after both checks were added and both sequence figures were updated. The next delivery must pass the full gate on the finished package before its first commit (AAP section 0.3.1).
+
+32cfb7db766f3c63d7a41e1e14508cad8736d772:
+  charts/3-certificate-signing-chain.mmd
+  charts/3-target-architecture.mmd
+  data/2-business-rules.csv
+
+bd839f80ce32c91842f232918f91133d0860845f:
+  charts/3-target-architecture.mmd
+  data/5-scope-census.csv
+
+59e1e600fb2cc1739690c8c8fb1b4bc2677531d8:
+  charts/3-target-architecture.svg
+
+4616d72b4cac1ee75c3e8fad021a9adef3b6d289:
+  charts/3-certificate-signing-chain.svg
+
+010b005db8b08071acda7c40a5de9620491a1fc2:
+  data/3-external-interfaces.csv
+
+6c0cf4132b095ab70d49448cb445b17d4aab014f:
+  data/2-dependency-crypto.csv
+
+ec742482d5dc9918a6cf88abad09db2b4f87d695:
+  data/3-external-interfaces.csv
+
+87cb93954f9f0513bb5c02786907392107124f0e:
+  charts/2-assets-by-class.vl.json
+  charts/2-crypto-context.mmd
+  charts/2-prod-risk-by-domain.vl.json
+  charts/3-dataflow-credentials-keys.mmd
+  charts/3-dataflow-tokens-assertions.mmd
+  charts/3-dataflow-transport.mmd
+  data/2-business-rules.csv
+  data/2-cbom.csv
+  data/2-cbom.json
+  data/2-coverage.csv
+  data/2-dependency-crypto.csv
+  data/2-findings.csv
+  data/3-limit-checks.csv
+
+f660ff3b64d3a9d19ea4b027b7dc3a8014e0b3c7:
+  charts/2-crypto-context.svg
+
+0668a6cfbd8d8b1aef2fb9ec1df5dd3d8ba0146a:
+  charts/2-assets-by-class.svg
+  charts/2-prod-risk-by-domain.svg
+  charts/3-dataflow-credentials-keys.svg
+  charts/3-dataflow-tokens-assertions.svg
+  charts/3-dataflow-transport.mmd
+  charts/3-dataflow-transport.svg
+  data/2-business-rules.csv
+  data/2-cbom.csv
+  data/2-cbom.json
+  data/3-replacement-map.csv
+
+72297027c26da1e23fd7f7f820d19d528d42cd2c:
+  data/3-external-interfaces.csv
+  data/3-limit-checks.csv
+  data/3-replacement-map.csv
+
+fe8e984e1a22b43c47a5832a2bd4178ab8ab169e:
+  charts/2-assets-by-class.svg
+  charts/2-prod-risk-by-domain.svg
+  data/2-cbom.csv
+  data/2-cbom.json
+  data/2-coverage.csv
+  data/2-dependency-crypto.csv
+  data/3-external-interfaces.csv
+  data/3-limit-checks.csv
+  data/3-replacement-map.csv
+
+e7b7ee44ed23521b4901535a46922363c962c905:
+  data/2-cbom.csv
+  data/2-cbom.json
+  data/3-external-interfaces.csv
+  data/3-limit-checks.csv
+  data/3-replacement-map.csv
+
+1868833382941df71ce1c4fae9cc697202630709:
+  data/3-change-footprint.csv
+  data/3-gap-analysis.csv
+  data/4-traceability.csv
+
+a67d94764e471936ab4bb702e5c39939cfe706de:
+  charts/2-assets-by-class.svg
+  charts/2-prod-risk-by-domain.svg
+  data/2-cbom.csv
+  data/2-cbom.json
+  data/2-coverage.csv
+  data/2-dependency-crypto.csv
+  data/3-gap-analysis.csv
+
+25ec90083503bd0b90befad7707d2e117876c558:
+  charts/3-agility-scores.vl.json
+  data/4-tests.csv
+  data/5-sizing.csv
+
+befdf9da1ed021ed2e005a4a7260dfa4124806d5:
+  charts/3-agility-scores.svg
+
+2931d03144c493328e4d45b0c990333d70e8162d:
+  data/4-parity.csv
+  data/5-backlog.csv
+
+3c788af8fa100686ea08fafab75b40b258ddec31:
+  charts/5-phase-sequence.mmd
+
+5fa28b95286680d9c8278cb736ee36825d33b67b:
+  2-business-rules-and-security.md
+  data/5-backlog.csv
+  data/5-footprint-allocation.csv
+
+3d8c3ae701e72dbba9eca6fc655fa896dceed8c2:
+  charts/5-phase-sequence.svg
+
+5b63484f355766ffff2b57920540fd46b764d10e:
+  data/5-schedule-basis.csv
+
+632fc9e1e92b6c7fb1c51180877e6c8166a5913d:
+  3-target-design.md
+
+3cec4f995886637bcb38e9fed8682d990264a446:
+  charts/5-milestone-sequence.vl.json
+
+30e30ef29fee1ce61de054c818f31085035e9d86:
+  4-requirements-and-acceptance.md
+  charts/5-milestone-finish.vl.json
+  charts/5-person-hours.vl.json
+
+c7b28b1da030a18b842e29a520b2c65bff051c10:
+  charts/5-milestone-finish.svg
+  charts/5-milestone-sequence.svg
+  charts/5-person-hours.svg
+
+90257a418dd214be4d726efb5f853ed88450ccf5:
+  5-implementation-plan.md
+
+7b40631c5e75b7a1702f4fdfc92025f43c627b18:
+  2-business-rules-and-security.pdf
+  3-target-design.pdf
+  4-requirements-and-acceptance.pdf
+  5-implementation-plan.pdf
+
+7e801618560303d8f85847b7b5f6da43659ed0a9:
+  2-business-rules-and-security.md
+  2-business-rules-and-security.pdf
+  5-implementation-plan.md
+  5-implementation-plan.pdf

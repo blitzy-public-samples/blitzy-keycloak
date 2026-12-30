@@ -1,0 +1,85 @@
+---
+config:
+  htmlLabels: false
+  fontFamily: 'Noto Sans, sans-serif'
+  theme: base
+  themeCSS: 'text { font-size: 18px; } .edgeLabel rect { opacity: 1 !important; }'
+  themeVariables:
+    fontSize: '18px'
+    primaryTextColor: '#172c40'
+    lineColor: '#40546b'
+    clusterBkg: '#f8fafc'
+    clusterBorder: '#94a3b8'
+    edgeLabelBackground: '#ffffff'
+  flowchart:
+    htmlLabels: false
+    useMaxWidth: false
+    diagramPadding: 5
+    nodeSpacing: 6
+    rankSpacing: 6
+    subGraphTitleMargin:
+      bottom: 9
+    padding: 4
+    wrappingWidth: 330
+---
+flowchart TB
+    accTitle: Where Keycloak uses cryptography
+    accDescr: Each CX key identifies representative assets. For keyed assets, dashed outlines and arrows indicate that the effective algorithm or parameters are unknown. Solid ones identify what the source states or defaults. The figure shows source capabilities, not deployment settings. At-rest protection inside the database is unknown. Nonproduction assets protect no user data.
+
+    subgraph Ingress["Sign-in and administration access"]
+        direction LR
+        people["Browsers and<br/>applications<br/>CX01 TLS<br/>CB-RUN-0322"]:::peer
+        operator["Keycloak<br/>Operator<br/>CX03 TLS<br/>CB-OPR-0195"]:::open
+        consoles["Admin and<br/>Account<br/>Consoles<br/>CON"]:::known
+        main["Keycloak<br/>main<br/>listener"]:::open
+        browserApi["Browser<br/>credential<br/>API: create<br/>passkey<br/>CX22<br/>EXT-02"]:::peer
+        people -.-> main
+        operator -.-> main
+        consoles -->|"EXT-42<br/>Calls"| main
+        consoles --> browserApi
+    end
+
+    SignIn["Sign-in credentials<br/>Passwords: non-FIPS default Argon2<br/>CX06 CB-IAM-4114<br/>One-time passwords: HMAC-SHA1<br/>by default (CX07 CB-IAM-5257)<br/>Passkeys: defaults include ES256<br/>CX08 CB-IAM-5259"]:::known
+    Messages["Issued tokens and messages<br/>Realm tokens: RS256 by default<br/>CX04 CB-IAM-5386<br/>SAML messages: default RSA-SHA256<br/>CX05 CB-IAM-5595<br/>Wallet credentials: SHA-256<br/>disclosures, CX09 CB-IAM-5228<br/>Security events: RS256 by default<br/>CX10 CB-IAM-5931"]:::known
+    Custody["Realm keys held by Keycloak<br/>Private keys: RSA 2048 by default<br/>CX11 CB-IAM-5401<br/>Secret keys: AES-256 generated<br/>CX12 CB-IAM-5435"]:::known
+    database["Database: at-rest protection unknown"]:::peer
+
+    subgraph Management["Management access"]
+        direction LR
+        monitor["Health and<br/>metrics clients<br/>CX02 TLS<br/>protocols<br/>CB-RUN-0329"]:::peer
+        management["Management<br/>listener<br/>Health and<br/>metrics are<br/>defaults when<br/>enabled"]:::open
+        monitor -.-> management
+    end
+
+    subgraph Outbound["Cluster and outbound clients"]
+        direction LR
+        clients["Clients"]:::open
+        cluster["Cluster peers (TLS)<br/>CX14 CB-PER-0099"]:::peer
+        cache["External cache (TLS)<br/>CX15 CB-PER-0102"]:::peer
+        directory["LDAP directory StartTLS<br/>CX16 CB-IDA-0140"]:::peer
+        partners["Applications and identity<br/>providers (HTTPS)<br/>CX17 CB-IAM-5284"]:::peer
+        mail["Mail relay (SMTP TLS)<br/>CX18 CB-IAM-5379"]:::peer
+        clients -.-> cluster
+        clients -.-> cache
+        clients -.-> directory
+        clients -.-> partners
+        clients -.-> mail
+    end
+
+    subgraph Nonproduction["Nonproduction evidence"]
+        direction TB
+        tests["Test fixtures<br/>RSA test key<br/>CX19<br/>CB-TSA-3750"]:::known
+        unknownFixtures["Release signing<br/>Algorithm not stated<br/>CX20 CB-GOV-0065<br/>Binary key stores<br/>Contents unknown<br/>CX21 CB-TSA-3689"]:::open
+    end
+
+    Ingress ----->|"Main listener checks"| SignIn
+    SignIn ----->|"Issue"| Messages
+    Messages ----->|"Key lookup only"| Custody
+    Custody -.....->|"CX13 JDBC storage<br/>CB-RUN-0360"| database
+    database ~~~ Management
+    Management ~~~ Outbound
+    Outbound ~~~ Nonproduction
+
+    classDef known fill:#e8f2ff,stroke:#27598a,color:#142f4c
+    classDef open fill:#e8f2ff,stroke:#27598a,stroke-dasharray:4 2,color:#142f4c
+    classDef peer fill:#ffffff,stroke:#52677c,color:#172c40

@@ -1,0 +1,92 @@
+@page {
+  size: A4;
+  margin: 15mm 15mm 17mm;
+  @bottom-left {
+    content: string(document-title);
+    font: 8pt "Noto Sans", sans-serif;
+    color: #475569;
+  }
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    font: 8pt "Noto Sans", sans-serif;
+    color: #475569;
+  }
+}
+
+body {
+  margin: 6pt;
+  font: 9.5pt/1.35 "Noto Sans", sans-serif;
+  color: #172337;
+  overflow-wrap: anywhere;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: #153256;
+  line-height: 1.35;
+  break-after: avoid;
+  margin: 1.15em 0 0.55em;
+}
+
+h1, h2 { font-size: 15pt; }
+h3 { font-size: 12pt; }
+h4, h5, h6 { font-size: 9.75pt; color: #172d42; }
+h1.title {
+  string-set: document-title content();
+  font-size: 21pt;
+  margin: 0 0 0.55em;
+  padding-top: 8pt;
+}
+
+p, ul, ol, dl { margin: 0.55em 0; }
+li > p { margin: 0.25em 0; }
+a { color: #164e80; }
+code, pre { font-family: "DejaVu Sans Mono", monospace; }
+pre { white-space: pre-wrap; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.65em 0 0.85em;
+  font-size: 8.25pt;
+  line-height: 1.35;
+}
+
+table:has(colgroup) { table-layout: fixed; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th, td {
+  border: 0.5pt solid #bfccd6;
+  padding: 4pt 4.5pt;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+th { background: #ecf2f7; text-align: left; }
+th p, td p { margin: 0; }
+caption { text-align: left; font-style: italic; }
+
+figure {
+  margin: 0.75em 0;
+  padding: 6pt;
+  border: 0.5pt solid #bfccd6;
+  text-align: center;
+  break-inside: avoid;
+}
+
+figure img {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  max-height: 590pt;
+  object-fit: contain;
+}
+
+/* Give the compact phase diagram enough height to keep its labels legible. */
+figure img[src="charts/5-phase-sequence.svg"] { max-height: 685pt; }
+
+/* Leave room for the first sequence rows beside the assisted schedule continuation. */
+figure img[src="charts/5-milestone-sequence.svg"] { width: 45%; }
+
+/* The person-hours figure takes its own page to keep wrapped rows legible. */
+figure img[src="charts/5-person-hours.svg"] { max-height: 680pt; }
+
+figcaption { margin-top: 5pt; font-style: italic; }

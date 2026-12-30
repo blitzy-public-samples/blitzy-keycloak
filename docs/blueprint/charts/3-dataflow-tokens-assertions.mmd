@@ -1,0 +1,117 @@
+---
+config:
+  htmlLabels: false
+  fontFamily: 'Noto Sans, sans-serif'
+  theme: base
+  themeCSS: ".edgeLabel rect { opacity: 1 !important; }"
+  themeVariables:
+    fontSize: "17px"
+    primaryColor: "#e8f1fc"
+    primaryBorderColor: "#64748b"
+    primaryTextColor: "#14233b"
+    lineColor: "#475569"
+    clusterBkg: "#f8fafc"
+    clusterBorder: "#94a3b8"
+    edgeLabelBackground: "#ffffff"
+  flowchart:
+    htmlLabels: false
+    nodeSpacing: 12
+    rankSpacing: 8
+    subGraphTitleMargin:
+      bottom: 8
+    padding: 6
+---
+flowchart TB
+    accTitle: Current flows for identity claims, security events and audit events
+    accDescr: Follow the keyed arrows from sender to consumer. The token response carries signed access, refresh and ID tokens when issued, and only the ID token may also be encrypted. The CIBA callback requires a signed bearer from the authentication channel. Browser legs with Keycloak use the main listener, directly or through a terminating proxy. The browser opens the application callback or logout iframe itself, and fragments stay in the browser. Authorization responses carry plain fields or a signed JARM response that is encrypted only when configured. OIDC broker code redemption uses a separate outbound connection. Dashed arrows show conditional routes or operations. The hop table identifies message and transport protection separately; the SSF signature applies to security event tokens, not audit logs.
+
+    subgraph Tokens["OIDC tokens and verification"]
+        direction LR
+        claims["Realm<br/>claims"] -->|TA01| signer["Keycloak<br/>token signer"]
+        signer -->|TA25 JWS| response["Token response<br/>Signed access, refresh<br/>and ID tokens"]
+        signer -.->|"TA02<br/>ID token JWE if set"| response
+        response -->|TA03| app["Application"]
+        client["Client<br/>application"] -.->|TA04 Assertion| verify["Keycloak<br/>client verifier"]
+        jwks["Realm JWKS"] -->|TA05 Keys| app
+    end
+
+    subgraph Frontchannel["OIDC authorization responses and front-channel logout"]
+        direction LR
+        frontMain["Keycloak<br/>Main listener"]
+        frontMain -.->|TA26 Query| queryBrowser["Browser<br/>Query redirect"]
+        queryBrowser -.->|TA27 Query callback| callback["Application<br/>callback"]
+        frontMain -.->|"TA31<br/>Form page"| formBrowser["Browser<br/>Form submission"]
+        formBrowser -.->|TA32 Form POST| callback
+        frontMain -.->|TA28 Fragment| fragmentBrowser["Browser<br/>Fragment redirect"]
+        fragmentBrowser -.->|"TA29 Callback<br/>without fragment"| callback
+        fragmentBrowser -.->|TA30 Local fragment| appBrowser["Application code<br/>in the browser"]
+        frontMain -.->|TA33 Logout page| logoutBrowser["Browser<br/>Logout page"]
+        logoutBrowser -.->|TA34 Iframe request| iframe["Application<br/>logout endpoint"]
+    end
+
+    subgraph Saml["SAML assertions"]
+        direction TB
+        issueSaml["Keycloak assertion<br/>Sign and encrypt per policy"] -->|TA06 Main listener| browserSp["Browser"]
+        browserSp -->|TA07 Assertion| sp["SAML service provider"]
+    end
+
+    subgraph BrokerOidc["OIDC identity brokering"]
+        direction TB
+        subgraph OidcStart["Authorization"]
+            direction LR
+            oidcBroker["Keycloak<br/>OIDC broker"] -->|TA08 Redirect| browserOidc["Browser"]
+            browserOidc -->|"TA09<br/>Authorization"| oidcIdp["Upstream OIDC<br/>authorization endpoint"]
+        end
+        subgraph OidcFinish["Callback and separate token exchange"]
+            direction LR
+            callbackIdp["Same upstream<br/>authorization<br/>endpoint"] -->|"TA35<br/>Redirect<br/>back"| callbackBrowser["Same<br/>browser"]
+            callbackBrowser -->|"TA36<br/>Callback"| brokerCallback["Keycloak OIDC<br/>broker<br/>Main listener and<br/>outbound client"]
+            brokerCallback -->|"TA37<br/>Redeem<br/>code"| tokenEndpoint["Upstream<br/>OIDC token<br/>endpoint"]
+            tokenEndpoint -->|"TA10<br/>Return<br/>tokens"| brokerCallback
+        end
+        OidcStart ~~~ OidcFinish
+    end
+
+    subgraph BrokerSaml["SAML identity brokering"]
+        direction TB
+        samlBroker["Keycloak<br/>SAML broker"] -->|TA11 Request| browserSaml["Browser"]
+        browserSaml -->|TA12 Request| samlIdp["Upstream<br/>SAML provider"]
+        samlIdp -->|TA13 Assertion| browserSaml
+        browserSaml -->|TA14 Assertion| samlBroker
+    end
+
+    subgraph Ciba["CIBA authentication result"]
+        direction TB
+        authChannel["Authentication channel"] -->|"TA38<br/>Callback bearer"| cibaCallback["Keycloak callback<br/>Main listener"]
+    end
+
+    subgraph Docker["Docker registry authorization"]
+        direction TB
+        dockerIssuer["Keycloak<br/>signs registry token"] -->|TA15 Token response| dockerClient["Docker client"]
+        dockerClient -->|TA16 Signed token| registry["Docker registry"]
+    end
+
+    subgraph Security["Security event tokens"]
+        direction TB
+        events["Selected<br/>Keycloak events"] -.->|"TA17 Convert<br/>and sign"| ssf["Keycloak<br/>SSF transmitter"]
+        ssf -.->|TA18 Push| push["SSF receiver"]
+        ssf -.->|TA19 Poll response| poll["SSF receiver"]
+    end
+
+    subgraph Audit["Audit events"]
+        direction TB
+        auditEvents["Keycloak<br/>user and<br/>admin events"] -.->|TA20 Log records| logger["Keycloak<br/>event logger"]
+        logger -.->|TA21 OTLP logs| collector["Telemetry<br/>collector"]
+        logger -.->|TA22 Syslog| syslog["Log<br/>receiver"]
+        auditEvents -.->|TA23 Persist| auditStore["Keycloak<br/>event store"]
+        auditStore -.->|TA24 JDBC| db["Database"]
+    end
+
+    Docker ~~~ Saml
+    Saml ~~~ Ciba
+    Tokens ~~~ Frontchannel
+    Frontchannel ~~~ BrokerOidc
+    BrokerOidc ~~~ Audit & BrokerSaml & Security
+
+    classDef outside fill:#fff7e6,stroke:#a16207,color:#37230e
+    class app,client,queryBrowser,fragmentBrowser,formBrowser,logoutBrowser,callback,appBrowser,iframe,browserSp,sp,browserOidc,oidcIdp,browserSaml,samlIdp,authChannel,dockerClient,registry,push,poll,collector,syslog,db outside

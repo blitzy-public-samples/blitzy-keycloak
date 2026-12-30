@@ -1,0 +1,71 @@
+---
+config:
+  htmlLabels: false
+  theme: base
+  themeCSS: ".edgeLabel rect { opacity: 1 !important; }"
+  themeVariables:
+    primaryColor: "#e8f1fc"
+    primaryBorderColor: "#64748b"
+    clusterBkg: "#f8fafc"
+    clusterBorder: "#94a3b8"
+    edgeLabelBackground: "#ffffff"
+  flowchart:
+    htmlLabels: false
+    nodeSpacing: 24
+    rankSpacing: 20
+    padding: 8
+    wrappingWidth: 365
+---
+flowchart TB
+    accTitle: Proposed certificate and realm signing chains
+    accDescr: The remote TLS client verifies Keycloak's server chain. The Keycloak listener verifies the client chain for mutual TLS; for X.509 sign-in, Keycloak applies local trust and requests applicable CRL or OCSP status. Cluster peers verify mutual TLS; applications verify realm tokens using a separate public key set.
+
+    subgraph Certificates["Certificate authenticity (DE-05, DE-06, DE-12)"]
+        direction TB
+        issuer["Issuing authority<br/>SLH-DSA-SHA2-128s only for<br/>approved long-lived roots with<br/>compatible consumers"]
+        issuance["X.509 certificate issuance<br/>Proposed ML-DSA-65<br/>Requires authority, library and consumer support"]
+        anchors["Local Keycloak trust anchors<br/>No CA enrollment exchange"]
+        listener["Keycloak TLS listener<br/>Verifies client chain for mutual TLS"]
+        client["Remote TLS client<br/>Verifies server chain and identity"]
+        clientCredential["Remote mTLS client<br/>Presents its own credential"]
+        verifier["Keycloak X.509 sign-in verifier<br/>Reads the TLS peer chain"]
+        statusVerifier["Same Keycloak X.509 verifier<br/>Accept ML-DSA-65 and SLH-DSA-SHA2-128s<br/>alongside approved classical authority<br/>signatures, then restrict by policy"]
+        crlPublisher["CRL publisher"]
+        ocspResponder["OCSP responder<br/>SHA-256 CertID only if accepted"]
+        construction["Default-provider certificate construction<br/>Not proof of TLS, FIPS or peer support"]
+        cluster["Cluster certificate SPI<br/>Proposed ML-DSA-65"]
+        clusterPeer["Cluster peers<br/>Trust old and new before switching<br/>in both handshake roles<br/>No overlap: coordinated cutover<br/>with rollback ready"]
+
+        issuer -->|"CS01 · FAM-16: Issue"| issuance
+        anchors -.->|"CS02 · EXT-43: Provision local trust"| verifier
+        issuance -->|"CS03 · FAM-02: Install server chain"| listener
+        listener -->|"CS04 · FAM-02: Present server chain"| client
+        clientCredential -->|"CS13 · EXT-140: Present client chain"| listener
+        listener -->|"CS14 · EXT-141: Read TLS peer chain"| verifier
+        construction -.->|"CS05 · FAM-36: Construction only"| cluster
+        cluster <-->|"CS06 · FAM-03: Mutual TLS rollout"| clusterPeer
+        verifier -->|"CS15: Fetch CRL"| crlPublisher
+        crlPublisher -->|"CS07 · FAM-25: Signed CRL"| statusVerifier
+        verifier -->|"CS08 · FAM-26: Request OCSP"| ocspResponder
+        ocspResponder -->|"CS16 · FAM-25: Signed status"| statusVerifier
+    end
+
+    tlsBoundary["CS04 / CS06: ML-DSA TLS authentication<br/>is not yet a published standard.<br/>Requires a published profile, compatible<br/>runtime and peers, and validated<br/>provider support where FIPS applies.<br/>DE-04 / FAM-01: Hybrid key exchange<br/>protects session confidentiality,<br/>not certificate or token authenticity."]
+
+    subgraph Realm["Realm token authenticity (DE-07, DE-11)"]
+        direction TB
+        keys["Realm rotation: classical and<br/>proposed ML-DSA-65 keys coexist"]
+        signer["Realm token signer<br/>Registered algorithm and matching active key"]
+        jwks["Realm JWKS<br/>Publication does not enable signing"]
+        app["OIDC relying party<br/>Require client algorithm support<br/>Verify using the matching public key"]
+
+        keys -->|"CS09 · FAM-14: Select active key"| signer
+        signer -->|"CS10 · FAM-04: One signature per token"| app
+        keys -->|"CS11 · FAM-14: Publish public keys"| jwks
+        jwks -->|"CS12: Serve public keys"| app
+    end
+
+    Certificates ~~~ tlsBoundary ~~~ Realm
+
+    classDef context fill:#f1f5f9,stroke:#64748b,color:#172b4d
+    class tlsBoundary context

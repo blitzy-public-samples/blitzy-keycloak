@@ -1,0 +1,176 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "title": {
+    "text": "Milestone finish comparison",
+    "subtitle": [
+      "Cumulative elapsed hours",
+      "ESTIMATED: thin lines show low to high.",
+      "* marks a gate. Both share one scale."
+    ],
+    "anchor": "start"
+  },
+  "description": "Compares cumulative milestone finishes in elapsed hours, with and without Blitzy. Thin lines show planning estimate ranges, and an asterisk marks a gate.",
+  "width": 365,
+  "height": {"step": 3},
+  "data": {
+    "url": "../data/5-schedule-basis.csv",
+    "format": {"type": "csv", "parse": {"value": "string"}}
+  },
+  "transform": [
+    {"filter": {"field": "section", "equal": "Blitzy transformation roadmap"}},
+    {"filter": {"field": "item", "equal": "Milestone finish comparison"}},
+    {"filter": {"field": "measure", "equal": "finish"}},
+    {"filter": {"field": "approach", "oneOf": ["without", "with"]}},
+    {"calculate": "toNumber(datum.step_end)", "as": "sequence_step"},
+    {"calculate": "datum.rollup_row === 'P2' ? datum.sequence_step : null", "as": "sample_step"},
+    {"joinaggregate": [
+      {"op": "max", "field": "sample_step", "as": "first_project_step"},
+      {"op": "max", "field": "sequence_step", "as": "last_step"}
+    ]},
+    {"calculate": "datum.approach === 'without' ? 'Without Blitzy' : 'With Blitzy'", "as": "approach_label"},
+    {"calculate": "(datum.sequence_step === datum.first_project_step ? ' (first project)' : '') + (datum.sequence_step === datum.last_step ? ' (full codebase)' : '')", "as": "milestone_suffix"},
+    {"calculate": "datum.milestone_id + datum.milestone_suffix", "as": "milestone_label"},
+    {"calculate": "datum.approach === 'without' ? 78 : 224", "as": "column_start"},
+    {"calculate": "datum.evidence_term === 'ESTIMATED' && datum.value !== 'to be verified' ? datum.expected : datum.value", "as": "display_value"},
+    {"calculate": "datum.value !== 'to be verified' && isString(datum.display_value) && trim(datum.display_value) !== '' ? toNumber(datum.display_value) : null", "as": "finish"},
+    {"calculate": "indexof(['measured', 'inferred', 'proposed', 'ESTIMATED'], datum.evidence_term) >= 0 && indexof(['elapsed hour', 'elapsed hours'], datum.unit) >= 0 && isNumber(datum.finish) && isFinite(datum.finish) && datum.finish >= 0", "as": "has_finish"},
+    {"calculate": "datum.evidence_term === 'ESTIMATED' && isString(datum.low) && trim(datum.low) !== '' ? toNumber(datum.low) : null", "as": "range_low"},
+    {"calculate": "datum.evidence_term === 'ESTIMATED' && isString(datum.high) && trim(datum.high) !== '' ? toNumber(datum.high) : null", "as": "range_high"},
+    {"calculate": "datum.has_finish && isValid(datum.range_low) && isFinite(datum.range_high) && datum.range_low >= 0 && datum.range_low <= datum.finish && datum.finish <= datum.range_high", "as": "has_range"},
+    {"calculate": "datum.has_finish ? (datum.has_range ? datum.range_high : datum.finish) : null", "as": "extent_hours"},
+    {"joinaggregate": [{"op": "max", "field": "extent_hours", "as": "max_finish_hours"}]},
+    {"calculate": "datum.max_finish_hours > 0 ? 133 / datum.max_finish_hours : 0", "as": "span_scale"},
+    {"calculate": "datum.column_start + datum.finish * datum.span_scale", "as": "column_finish"},
+    {"calculate": "datum.column_start + datum.range_low * datum.span_scale", "as": "column_low"},
+    {"calculate": "datum.column_start + datum.range_high * datum.span_scale", "as": "column_high"},
+    {"calculate": "datum.has_range ? datum.display_value + ' (' + datum.low + ' to ' + datum.high + ')' : datum.display_value", "as": "number_label"},
+    {"calculate": "datum.approach === 'without' ? 144 : 139", "as": "label_budget"},
+    {"calculate": "datum.has_range ? 6.4 * length(datum.display_value) - 3.2 * length(replace(datum.display_value, /[^.]/g, '')) : 0", "as": "expected_width"},
+    {"calculate": "datum.has_range ? 26 + 6.4 * length(datum.low + datum.high) - 3.2 * length(replace(datum.low + datum.high, /[^.]/g, '')) : 0", "as": "range_width"},
+    {"calculate": "!datum.has_range || datum.expected_width + 3.2 + datum.range_width <= datum.label_budget ? datum.number_label : datum.display_value + '\\n(' + datum.low + (datum.range_width <= datum.label_budget ? ' to ' : ' to\\n') + datum.high + ')'", "as": "fitted_label"},
+    {"calculate": "datum.conditional === 'yes' ? 1 : 0", "as": "gated_row"},
+    {"calculate": "max(length(split(datum.fitted_label, '\\n')), datum.milestone_suffix ? 2 : 1)", "as": "lines"},
+    {"joinaggregate": [{"op": "max", "field": "lines", "as": "row_lines"}, {"op": "max", "field": "gated_row", "as": "gated"}], "groupby": ["sequence_step"]},
+    {"calculate": "datum.milestone_id + (datum.gated ? '*' : '') + replace(datum.milestone_suffix, ' (', '\\n(')", "as": "milestone_display"},
+    {"calculate": "datum.milestone_id + ':0'", "as": "layout_key"},
+    {"calculate": "datum.evidence_term === 'ESTIMATED' ? 'planning estimate' : datum.evidence_term", "as": "bar_style"},
+    {"calculate": "datum.basis_id + ', ' + datum.item + ', ' + datum.milestone_label + ', ' + datum.approach_label + ': ' + datum.number_label + ' ' + datum.unit + ', ' + datum.evidence_term", "as": "mark_description"}
+  ],
+  "encoding": {
+    "color": {
+      "field": "approach",
+      "type": "nominal",
+      "scale": {"domain": ["without", "with"], "range": ["#8A5000", "#1D4E89"]},
+      "legend": null
+    }
+  },
+  "layer": [
+    {
+      "name": "comparison_layout",
+      "transform": [
+        {"filter": {"field": "approach", "equal": "without"}},
+        {"calculate": "sequence(0, 5 + 4 * (datum.row_lines - 1))", "as": "layout_steps"},
+        {"flatten": ["layout_steps"], "as": ["layout_step"]},
+        {"calculate": "datum.milestone_id + ':' + datum.layout_step", "as": "layout_slot"},
+        {"calculate": "datum.sequence_step * 16 + datum.layout_step", "as": "layout_order"}
+      ],
+      "mark": {"type": "point", "opacity": 0, "aria": false},
+      "encoding": {
+        "y": {"field": "layout_slot", "type": "nominal", "scale": {"type": "band", "padding": 0},
+              "sort": {"field": "layout_order", "op": "min", "order": "ascending"}, "axis": null}
+      }
+    },
+    {
+      "name": "comparison_keys",
+      "transform": [{"filter": {"field": "approach", "equal": "without"}}],
+      "mark": {"type": "text", "font": "Liberation Sans, Arial, sans-serif", "fontSize": 11, "align": "left", "baseline": "top", "lineBreak": "\n", "lineHeight": 12, "clip": true},
+      "encoding": {
+        "x": {"value": 0},
+        "y": {"value": {"expr": "scale('y', datum.layout_key)"}},
+        "color": {"value": "#172335"},
+        "text": {"field": "milestone_display", "type": "nominal"}
+      }
+    },
+    {
+      "encoding": {"y": {"value": {"expr": "scale('y', datum.layout_key) + 9 + 12 * (datum.row_lines - 1)"}}},
+      "layer": [
+        {
+          "name": "comparison_ranges",
+          "transform": [{"filter": "datum.has_range && datum.range_high > datum.range_low"}],
+          "mark": {"type": "rule", "aria": false, "strokeWidth": 1, "yOffset": 6},
+          "encoding": {
+            "x": {"value": {"expr": "datum.column_low"}},
+            "x2": {"value": {"expr": "datum.column_high"}},
+            "color": {"value": "#46556a"}
+          }
+        },
+        {
+          "name": "comparison_bars",
+          "transform": [{"filter": "datum.has_finish && datum.finish > 0"}],
+          "mark": {"type": "rule", "aria": false, "strokeCap": "butt", "yOffset": 3.5},
+          "encoding": {
+            "x": {"value": {"expr": "datum.column_start"}},
+            "x2": {"value": {"expr": "datum.column_finish"}},
+            "strokeDash": {
+              "field": "approach",
+              "type": "nominal",
+              "scale": {"domain": ["without", "with"], "range": [[1, 1], []]},
+              "legend": null
+            },
+            "strokeWidth": {"condition": {"test": "datum.evidence_term === 'ESTIMATED'", "value": 3}, "value": 5},
+            "opacity": {
+              "field": "bar_style",
+              "type": "ordinal",
+              "sort": null,
+              "scale": {"type": "ordinal", "domain": {"unionWith": ["planning estimate"]}, "range": [0.7, 1, 1, 1]},
+              "legend": {"title": null, "orient": "bottom", "columns": 2, "symbolType": "stroke", "symbolStrokeColor": "#46556a", "symbolStrokeWidth": {"expr": "datum.value === 'planning estimate' ? 3 : 5"}, "symbolSize": 350}
+            }
+          }
+        },
+        {
+          "name": "comparison_values",
+          "transform": [{"filter": "datum.has_finish || datum.value === 'to be verified'"}],
+          "mark": {"type": "text", "font": "Liberation Sans, Arial, sans-serif", "align": "left", "baseline": "top", "fontSize": 11, "lineBreak": "\n", "lineHeight": 12, "clip": true},
+          "encoding": {
+            "x": {"value": {"expr": "datum.column_start"}},
+            "y": {"value": {"expr": "scale('y', datum.layout_key)"}},
+            "text": {"field": "fitted_label", "type": "nominal"},
+            "description": {"field": "mark_description"},
+            "tooltip": [
+              {"field": "basis_id", "title": "Schedule basis row"},
+              {"field": "milestone_label", "type": "nominal", "title": "Milestone"},
+              {"field": "approach_label", "title": "Approach"},
+              {"field": "display_value", "type": "nominal", "title": "Finish"},
+              {"field": "unit", "type": "nominal", "title": "Unit"},
+              {"field": "low", "type": "nominal", "title": "Low"},
+              {"field": "high", "type": "nominal", "title": "High"},
+              {"field": "evidence_term", "title": "Evidence status"},
+              {"field": "conditional", "type": "nominal", "title": "Conditional"}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "comparison_headings",
+      "transform": [{"aggregate": [], "groupby": ["approach_label", "column_start"]}],
+      "mark": {"type": "text", "align": "left", "baseline": "bottom", "fontWeight": "bold"},
+      "encoding": {
+        "x": {"value": {"expr": "datum.column_start"}},
+        "y": {"value": -2},
+        "color": {"value": "#172335"},
+        "text": {"field": "approach_label", "type": "nominal"},
+        "description": {"field": "approach_label"}
+      }
+    }
+  ],
+  "config": {
+    "background": "white",
+    "font": "sans-serif",
+    "view": {"stroke": null},
+    "title": {"subtitleFontSize": 11},
+    "axis": {"labelFontSize": 12},
+    "text": {"fontSize": 12},
+    "legend": {"labelFontSize": 11}
+  }
+}

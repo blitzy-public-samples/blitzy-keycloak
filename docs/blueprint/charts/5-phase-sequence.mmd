@@ -1,0 +1,66 @@
+---
+config:
+  htmlLabels: false
+  theme: neutral
+  themeVariables:
+    fontFamily: Liberation Sans
+    fontSize: 11px
+  themeCSS: |
+    .label text, .edgeLabel text { font-size: 11px; }
+    .edgeLabel rect { opacity: 1 !important; }
+    .phase .text-inner-tspan.phase-finish { fill: #5b2182 !important; }
+    .flowchart-link.edge-pattern-dotted, .dotted-key { stroke-dasharray: 2,3; stroke-linecap: round; }
+  flowchart:
+    htmlLabels: false
+    wrappingWidth: 208
+    padding: 3
+    diagramPadding: 4
+---
+flowchart TD
+    accTitle: Proposed migration phases and gates
+    accDescr: Solid arrows show program order. Dotted arrows show direct work dependencies that skip phases. Labels count direct work-item pairs. Purple text marks estimated milestone finishes. Exception review is a sign-off gate, not migration work.
+
+    P1["PH-1 Proof slice · M-01<br/>G1: Published TLS ML-DSA authentication profile and supporting runtime<br/>WI-166 resolves parameters, WI-154 qualifies the gate, then WI-153 proposes the cluster proof<br/>ESTIMATED finish of M-01, elapsed hours: without Blitzy 90.78 (54.18 to 156.54); with Blitzy 75.48 (48.18 to 138)"]
+    P2["PH-2 Persistence first pass · M-02<br/>G2: Record cluster peer authentication, fit, parity and rollback evidence<br/>ESTIMATED finish of M-02, elapsed hours: without Blitzy 90.78 (54.18 to 156.54); with Blitzy 75.48 (48.18 to 138)"]
+    P3["PH-3 Persistence remainder · M-03<br/>G3: Record first-pass dispositions<br/>WI-497 stages a passive realm key for WI-236 cache refresh<br/>ESTIMATED finish of M-03, elapsed hours: without Blitzy 121.04 (63.21 to 208.72); with Blitzy 100.64 (56.21 to 184)"]
+    P41["PH-4.1 Protocols and identity · M-04<br/>G4.1: Record Persistence sample parity, fit and rollback<br/>ESTIMATED finish of M-04, elapsed hours: without Blitzy 650.59 (168.56 to 1121.87); with Blitzy 540.94 (149.89 to 989)"]
+    P42["PH-4.2 Server platform · M-05<br/>G4.2: Record protocols and identity wave evidence before Quarkus runtime work<br/>ESTIMATED finish of M-05, elapsed hours: without Blitzy 711.11 (186.62 to 1226.23); with Blitzy 591.26 (165.95 to 1081)"]
+    P43["PH-4.3 User interfaces · M-06<br/>G4.3: Record server platform wave evidence<br/>ESTIMATED finish of M-06, elapsed hours: without Blitzy 786.76 (231.77 to 1356.68); with Blitzy 654.16 (206.1 to 1196)"]
+    P44["PH-4.4 Identity integration · M-07<br/>G4.4: Record user interfaces wave evidence<br/>ESTIMATED finish of M-07, elapsed hours: without Blitzy 832.15 (258.86 to 1434.95); with Blitzy 691.9 (230.19 to 1265)"]
+    P45["PH-4.5 Cluster operations · M-08<br/>G4.5: Record identity integration wave evidence<br/>ESTIMATED finish of M-08, elapsed hours: without Blitzy 832.15 (258.86 to 1434.95); with Blitzy 691.9 (230.19 to 1265)"]
+    P5["PH-5 Cross-cutting · M-09<br/>G5: Use wave evidence and verify certificate, custody and interoperability gates<br/>ESTIMATED finish of M-09, elapsed hours: without Blitzy 3086.52 (707.35 to 5322.36); with Blitzy 1629.11 (529.31 to 4692)"]
+    P6["PH-6 Completion · M-10<br/>G6: Require replacement, capacity, parity, rollback and dependency clearance before retirement<br/>ESTIMATED finish of M-10, elapsed hours: without Blitzy 3086.52 (707.35 to 5322.36); with Blitzy 1629.11 (529.31 to 4692)"]
+    Review["G7: Reconcile census, final CBOM and exceptions<br/>Accept only when all release criteria pass"]
+    SolidKey["Solid arrows: Program order"]
+    Estimate["planning estimate"]
+    DottedKey["Dotted arrows: Direct dependencies that skip phases"]
+    PairKey["Pairs: Direct work-item pairs"]
+
+    P1 --> P2
+    P2 -->|16 pairs| P3
+    P3 --> P41
+    P41 -->|1 pair| P42
+    P42 --> P43
+    P43 --> P44
+    P44 --> P45
+    P45 -->|3 pairs| P5
+    P5 -->|3 pairs| P6
+    P6 --> Review
+    P2 -. 2 pairs .-> P41
+    P3 -. 1 pair .-> P5
+    P41 -. 1 pair .-> P44
+    P41 -. 38 pairs .-> P5
+    P42 -. 6 pairs .-> P5
+    P42 -. 1 pair .-> P6
+    P43 -. 15 pairs .-> P5
+    P43 -. 1 pair .-> P6
+    P44 -. 15 pairs .-> P5
+
+    classDef phase fill:#eff6ff,stroke:#315980,color:#162e47
+    classDef gate fill:#fff5df,stroke:#946a22,color:#482f0a
+    classDef estimate fill:#f7f0ff,stroke:#5b2182,color:#5b2182
+    classDef routeKey fill:#fff,stroke:#fff,color:#162e47
+    class P1,P2,P3,P41,P42,P43,P44,P45,P5,P6 phase
+    class Review gate
+    class Estimate estimate
+    class SolidKey,DottedKey,PairKey routeKey

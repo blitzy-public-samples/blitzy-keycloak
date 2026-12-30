@@ -1,0 +1,14 @@
+{
+  "name": "keycloak-blueprint-renderers",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": "^18.19 || >=20.0"
+  },
+  "dependencies": {
+    "@mermaid-js/mermaid-cli": "11.4.2",
+    "puppeteer": "23.11.1",
+    "vega": "5.33.0",
+    "vega-lite": "5.21.0"
+  }
+}
