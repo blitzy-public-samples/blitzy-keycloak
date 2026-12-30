@@ -29,7 +29,9 @@
     {"filter": "datum.ordinal_step"},
     {"calculate": "!datum.finish.with_finish || datum.finish.unit !== 'elapsed hours' || !datum.finish.value || datum.finish.value === 'to be verified'", "as": "finish_unresolved"},
     {"calculate": "!datum.finish_unresolved && datum.finish.evidence_term === 'ESTIMATED'", "as": "is_estimate"},
-    {"calculate": "datum.finish_unresolved ? 'to be verified' : datum.is_estimate ? 'ESTIMATED finish ' + datum.finish.expected + ' (' + datum.finish.low + ' to ' + datum.finish.high + ')' : 'Finish ' + datum.finish.value", "as": "finish_label"},
+    {"calculate": "datum.finish_unresolved ? 'to be verified' : datum.is_estimate ? datum.finish.expected + ' (' + datum.finish.low + ' to ' + datum.finish.high + ')' : datum.finish.value", "as": "finish_value"},
+    {"calculate": "datum.finish_unresolved ? datum.finish_value : (datum.is_estimate ? 'ESTIMATED finish ' : 'Finish ') + datum.finish_value", "as": "finish_label"},
+    {"calculate": "datum.milestone_id + ', finish with Blitzy: ' + (datum.finish_unresolved ? 'unknown, ' + datum.finish_value : (datum.is_estimate ? 'ESTIMATED (planning estimate)' : datum.finish.evidence_term) + ', ' + datum.finish_value + ' elapsed hours')", "as": "finish_description"},
     {"calculate": "'planning estimate'", "as": "estimate_key"},
     {"calculate": "datum.rollup_row + '  ' + split(datum.assumption, '. ')[0]", "as": "phase"},
     {"calculate": "datum.rollup_row === 'P2' ? datum.step_end : null", "as": "sample_step"},
@@ -93,6 +95,7 @@
           "mark": {"type": "text", "align": "left", "baseline": "top", "dx": 54, "dy": 7},
           "encoding": {
             "text": {"field": "finish_label", "type": "nominal"},
+            "description": {"field": "finish_description", "type": "nominal"},
             "color": {
               "condition": {
                 "test": "datum.is_estimate",

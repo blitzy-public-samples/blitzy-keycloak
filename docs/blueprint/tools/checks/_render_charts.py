@@ -43,6 +43,7 @@ OPAQUE_NAMES = {"black", "white", "red", "green", "blue", "gray", "grey"}
 UNRESOLVED = "to be verified"
 ROADMAP = "Blitzy transformation roadmap"
 FINISH = "Milestone finish comparison"
+ORDINAL_FINISH_SEPARATOR = ", finish with Blitzy: "
 APPROACH = {"without": "Without Blitzy", "with": "With Blitzy"}
 EFFORT_PANELS = {
     "Person-hours by phase and domain": "Person-hours by phase and domain",
@@ -479,10 +480,12 @@ def sequence_marks(root, rows, errors):
     compare(errors, "visible ordinal step", {row["step_start"] for row in steps},
             surface_labels(root, "role-axis-label"))
     shown = []
+    expected_steps = {milestone: step for step, milestone in diamonds}
     for node in marks(root, "layer_1_layer_3", "text"):
-        step, milestone = aria(node, "step_end", "Milestone")
-        if nearest(positions, coordinate(node, 1), 14) != step:
-            errors.append(f"finish label at the wrong sequence step for {milestone}")
+        milestone, separator, _ = node.get("aria-label", "").partition(ORDINAL_FINISH_SEPARATOR)
+        step = nearest(positions, coordinate(node, 1), 14)
+        if not separator or step != expected_steps.get(milestone):
+            errors.append(f"finish label at the wrong sequence step for {milestone!r}")
         shown.append((step, milestone, APPROACH["with"], display_evidence(text(node))))
     compare(errors, "visible sequence finish (step, milestone, approach, evidence)", labels, shown)
     if not steps:

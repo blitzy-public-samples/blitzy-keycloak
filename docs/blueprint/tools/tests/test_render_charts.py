@@ -6,10 +6,12 @@ import os
 import re
 import shutil
 import unittest
+from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree as ET
 
+from checks import estimates
 from checks._render_charts import check_chart, comparison_slot, coordinate
 from estimate_schedule import main as regenerate_estimates
 from render import RenderError, check_svg_bounds, render_svg, toolchain_path
@@ -276,10 +278,92 @@ class ChartEvidenceTest(unittest.TestCase):
         with self.assertRaisesRegex(RenderError, rf"{profile}\): {basis}, .*crosses its label lane"):
             check_svg_bounds(toolchain_path(), collision, [modified])
 
+    def test_ordinal_source_requires_a_keyed_finish_description(self):
+        source = source_for("5-milestone-sequence").read_text(encoding="utf-8")
+        for variant, diagnostic in (
+            ("missing channel", "accessible name"),
+            ("hidden mark", "accessible name"),
+            ("constant estimate", "finish_description: must project the keyed basis"),
+        ):
+            with self.subTest(variant=variant):
+                spec = json.loads(source)
+                layer = next(layer for layer, encoding in estimates.vega_layers(spec)
+                             if encoding.get("text", {}).get("field") == "finish_label")
+                if variant == "missing channel":
+                    layer["encoding"].pop("description")
+                elif variant == "hidden mark":
+                    layer["mark"]["aria"] = False
+                else:
+                    projection = next(step for step in spec["transform"] if step.get("as") == "finish_description")
+                    projection["calculate"] = "'planning estimate'"
+                with self.assertRaisesRegex(ValueError, diagnostic):
+                    estimates.check_vega_source(spec, ordinal=True, effort=False)
+
+    @unittest.skipUnless(os.environ.get("BLUEPRINT_TOOLCHAIN"), "requires the pinned Vega toolchain")
+    def test_ordinal_finishes_announce_their_own_evidence(self):
+        stem = "5-milestone-sequence"
+        rows = schedule_with_unresolved("SB-051")
+        fixture = {row["basis_id"]: row for row in rows}
+        fixture["SB-048"].update(value="75.48", low="", expected="", high="", evidence_term="measured", assumption_ids="")
+        fixture["SB-054"].update(value="100.64", expected="100.64", low="56.21", high="184", evidence_term="ESTIMATED")
+        source = self.stage_source(stem, rows)
+        output = self.work / f"{stem}.svg"
+        render_svg(self.work, source, output, toolchain_path(), self.work)
+        svg = ET.parse(output)
+        root = svg.getroot()
+        group, = estimates.svg_elements(root, "layer_1_layer_3_marks")
+        marks = {node.get("aria-label", "").partition(",")[0]: node for node in group}
+        expected = {
+            "M-01": ("measured, 75.48 elapsed hours", "Finish 75.48", "#334155"),
+            "M-02": ("unknown, to be verified", "to be verified", "#334155"),
+            "M-03": ("ESTIMATED (planning estimate), 100.64 (56.21 to 184) elapsed hours",
+                     "ESTIMATED finish 100.64 (56.21 to 184)", "#5b2182"),
+        }
+        for milestone, (detail, label, fill) in expected.items():
+            with self.subTest(milestone=milestone):
+                node = marks[milestone]
+                self.assertEqual(node.get("aria-label"), f"{milestone}, finish with Blitzy: {detail}")
+                self.assertEqual(visible_text(node), label)
+                self.assertEqual(node.get("fill"), fill)
+        self.assertEqual([visible_text(node) for node in estimates.svg_elements(root, "role-legend-label")],
+                         ["planning estimate"])
+        self.assertEqual(check_chart(output, source, rows), [])
+
+        style = estimates.check_vega_source(json.loads(source.read_text(encoding="utf-8")), ordinal=True, effort=False)
+        finishes = {(row["milestone_id"], row["approach"]): row for row in rows if row["item"] == estimates.FINISH_ITEM}
+
+        def estimate_errors(tree):
+            errors = []
+            estimates.check_vega_svg(tree.getroot(), finishes, [], style, True, False, output.name, errors)
+            return "\n".join(errors)
+
+        self.assertEqual(estimate_errors(svg), "")
+        name = marks["M-01"].get("aria-label")
+        for variant, attribute, changed, diagnostic, bad_position in (
+            ("legend field", "aria-label", f"estimate_key: planning estimate; {name}", "accessible finish name", False),
+            ("wrong status", "aria-label", name.replace("measured", "ESTIMATED (planning estimate)"),
+             "accessible finish name", False),
+            ("wrong amount", "aria-label", name.replace("75.48", "75.49"), "accessible finish name", False),
+            ("wrong milestone", "aria-label", name.replace("M-01", "M-02"), "accessible finish name", True),
+            ("moved mark", "transform", marks["M-02"].get("transform"), "accessible finish name", True),
+            ("wrong color", "fill", "#5b2182", "does not use its evidence status style", False),
+            ("wrong visible label", None, "Finish 75.49", "expected visible finish", False),
+        ):
+            with self.subTest(variant=variant):
+                modified = deepcopy(svg)
+                first = next(node for node in modified.iter(TEXT) if node.get("aria-label") == name)
+                if attribute is None:
+                    first.text = changed
+                else:
+                    first.set(attribute, changed)
+                self.assertIn(diagnostic, estimate_errors(modified))
+                if bad_position:
+                    self.assertIn("wrong sequence step", "\n".join(self.check_tree(modified, source, rows)))
+
     def test_unresolved_vega_labels_cannot_move_between_keys(self):
         cases = (
-            ("5-milestone-sequence", "SB-048", "Milestone: M-01; Finish with Blitzy:",
-             "Milestone: M-02; Finish with Blitzy:", "visible sequence finish", "M-01"),
+            ("5-milestone-sequence", "SB-048", "M-01, finish with Blitzy:",
+             "M-02, finish with Blitzy:", "visible sequence finish", "M-01"),
             ("5-milestone-finish", "SB-047", "SB-047, ", "SB-048, ", "visible comparison value", "Without Blitzy"),
             ("5-person-hours", "SB-098", "SB-098, ", "SB-101, ", "visible comparison value", "Cluster operations"),
         )
@@ -292,17 +376,20 @@ class ChartEvidenceTest(unittest.TestCase):
                                  for token in (wanted, other))
                 original = visible_text(first)
                 replace_text(first, UNRESOLVED)
-                if stem != "5-milestone-sequence":
-                    def panel_group(name):
+                if stem == "5-milestone-sequence":
+                    first.set("aria-label", f"{wanted} unknown, {UNRESOLVED}")
+                    first.set("fill", "#334155")
+                else:
+                    def panel_group(panel, name):
                         return next(group for group in panel if f"comparison_{name}_marks" in group.get("class", "").split())
 
                     value_layer = next(group for group in svg.iter() if first in group)
                     panel = next(group for group in svg.iter() if value_layer in group)
-                    columns = {visible_text(node): coordinate(node, 0) for node in panel_group("headings")}
-                    positions = {visible_text(node): coordinate(node, 1) for node in panel_group("keys")}
+                    columns = {visible_text(node): coordinate(node, 0) for node in panel_group(panel, "headings")}
+                    positions = {visible_text(node): coordinate(node, 1) for node in panel_group(panel, "keys")}
                     slot = comparison_slot(first, positions, columns)
                     for kind in ("bars", "ranges"):
-                        group = panel_group(kind)
+                        group = panel_group(panel, kind)
                         for node in list(group):
                             if comparison_slot(node, positions, columns, range_start=kind == "ranges") == slot:
                                 group.remove(node)

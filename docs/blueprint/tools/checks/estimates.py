@@ -15,10 +15,12 @@ from _render_phase import HEADING, finish_row_start, finish_style_mask, ink_leng
 from _render_roster import pdf_inventory
 from checks._pdf_extract import PDF_EXTRACTION_TIMEOUT, PdfExtractionTimeout, page_text
 from checks._render_charts import (
+    ORDINAL_FINISH_SEPARATOR,
     comparison_slot,
     effort_label,
     finish_labels,
     heading_columns,
+    nearest,
 )
 
 TITLE = "Schedule estimate reproduction, traceability and labels"
@@ -147,7 +149,6 @@ PHASE_FINISH = re.compile(rf"(?:(?P<status>{STATUS}) )?finish of (?P<mid>M-\d{{2
 PHASE_TINT = re.compile(
     r"\.phase\s+\.text-inner-tspan\.phase-finish\s*\{\s*fill:\s*([^;}!]+)\s*!important\s*;?\s*\}"
 )
-ORDINAL_ARIA = re.compile(r"(?:[^;]+; )*Milestone: (M-\d{2}); Finish with Blitzy: (.+)")
 
 
 def csv_rows(root, filename, fields):
@@ -853,7 +854,14 @@ def check_ordinal_source(transforms, calculations, layers):
         "finish_priority": "datum.with_finish ? 1 : 0",
         "finish_unresolved": "!datum.finish.with_finish || datum.finish.unit !== 'elapsed hours' || !datum.finish.value || datum.finish.value === 'to be verified'",
         "is_estimate": "!datum.finish_unresolved && datum.finish.evidence_term === 'ESTIMATED'",
-        "finish_label": "datum.finish_unresolved ? 'to be verified' : datum.is_estimate ? 'ESTIMATED finish ' + datum.finish.expected + ' (' + datum.finish.low + ' to ' + datum.finish.high + ')' : 'Finish ' + datum.finish.value",
+        "finish_value": ("datum.finish_unresolved ? 'to be verified' : datum.is_estimate ? datum.finish.expected + "
+                         "' (' + datum.finish.low + ' to ' + datum.finish.high + ')' : datum.finish.value"),
+        "finish_label": ("datum.finish_unresolved ? datum.finish_value : "
+                         "(datum.is_estimate ? 'ESTIMATED finish ' : 'Finish ') + datum.finish_value"),
+        "finish_description": (f"datum.milestone_id + '{ORDINAL_FINISH_SEPARATOR}' + "
+                               "(datum.finish_unresolved ? 'unknown, ' + datum.finish_value : "
+                               "(datum.is_estimate ? 'ESTIMATED (planning estimate)' : datum.finish.evidence_term) + "
+                               "', ' + datum.finish_value + ' elapsed hours')"),
         "estimate_key": "'planning estimate'",
     })
     if [step["filter"] for step in transforms if "filter" in step] != [
@@ -865,8 +873,12 @@ def check_ordinal_source(transforms, calculations, layers):
     gate_dash = span.get("strokeDash", {}).get("condition", {})
     if gate_dash.get("test") != "datum.conditional === 'yes'" or not gate_dash.get("value"):
         raise ValueError("ordinal phase spans must distinguish gates")
-    if layers[4][0]["transform"] is not None:
+    finish_mark = layers[4][0]
+    if finish_mark["transform"] is not None:
         raise ValueError("ordinal finish labels must use the milestone join without a layer override")
+    if (finish.get("description") != {"field": "finish_description", "type": "nominal"} or
+            finish_mark.get("aria") is False or "description" in finish_mark):
+        raise ValueError("ordinal finish text must encode its milestone, evidence status and value in its accessible name")
     color = finish.get("color", {})
     condition = color.get("condition", {})
     styles = scale_values(condition)
@@ -1079,33 +1091,42 @@ def check_ordinal_svg(tree, finishes, style, visibility, path, errors):
     if [group.get("class", "").split()[0] for group in groups] != ["mark-rule", "mark-symbol", *(["mark-text"] * 5)]:
         errors.append(f"{path}:1: unexpected ordinal mark layers")
         return
-    anchors = {chart_xy(node)[1]: svg_text(node) for node in groups[2] if visibility.shows(node)}
+    anchors = {svg_text(node): chart_xy(node)[1] for node in groups[2] if visibility.shows(node)}
     seen = Counter()
     for index, group in enumerate(groups):
         for mark in group:
             text = svg_text(mark)
-            aria = normalized(mark.get("aria-label", ""))
+            aria = mark.get("aria-label", "")
             if index != 4:
-                if (schedule_text(text) or re.fullmatch(NUMBER, text) or "Finish with Blitzy:" in aria or
-                        (mark.tag == SVG + "text" and not aria)):
+                if (schedule_text(text) or re.fullmatch(NUMBER, text) or "finish with blitzy:" in aria.lower() or
+                        (mark.tag == SVG + "text" and not aria.strip())):
                     errors.append(f"{path}:1: unexpected unkeyed ordinal schedule mark: {text!r}")
                 continue
-            match = ORDINAL_ARIA.fullmatch(aria)
-            if not match or mark.tag != SVG + "text" or not visibility.shows(mark):
+            if mark.tag != SVG + "text" or not visibility.shows(mark):
                 errors.append(f"{path}:1: missing visible, milestone-keyed assisted finish for {text!r}")
                 continue
-            milestone, label = match.groups()
+            milestone = nearest(anchors, chart_xy(mark)[1], 14)
             row = finishes.get((milestone, "with"))
             seen[milestone] += 1
             loc = f"{path}:1: {milestone} with Blitzy"
             if not row:
                 errors.append(f"{loc}: unexpected finish")
                 continue
-            estimate = row["evidence_term"] == STATUS
-            prefix = "ESTIMATED finish " if estimate else ""
-            if (text != label or not text.startswith(prefix) or not chart_value_agrees(text[len(prefix):], row) or
-                    not anchors or anchors[min(anchors, key=lambda y: abs(y - chart_xy(mark)[1]))] != milestone):
-                errors.append(f"{loc}: {row['basis_id']}: expected {prefix + chart_value(row)!r} on its milestone, found {text!r}")
+            unresolved = row["value"] == UNRESOLVED_MARK
+            estimate = not unresolved and row["evidence_term"] == STATUS
+            value = chart_value(row) if estimate else row["value"]
+            if unresolved:
+                label, detail = UNRESOLVED_MARK, f"unknown, {UNRESOLVED_MARK}"
+            else:
+                label = ("ESTIMATED finish " if estimate else "Finish ") + value
+                status = f"{STATUS} ({LEGEND})" if estimate else row["evidence_term"]
+                detail = f"{status}, {value} elapsed hours"
+            name = f"{milestone}{ORDINAL_FINISH_SEPARATOR}{detail}"
+            if text != label or not comparison_value_agrees(value, row):
+                errors.append(f"{loc}: {row['basis_id']}: expected visible finish {label!r}, found {text!r}")
+            if (aria != name or "aria-labelledby" in mark.attrib or mark.get("role") != "graphics-symbol" or
+                    any(node.get("aria-hidden") == "true" for node in (mark, group))):
+                errors.append(f"{loc}: {row['basis_id']}: expected accessible finish name {name!r}, found {aria!r}")
             style_key = "fill" if estimate else "other"
             if style and paint(visibility.property(mark, "fill", "black", inherited=True)) != style[style_key]:
                 errors.append(f"{loc}: {row['basis_id']}: finish text does not use its evidence status style")
