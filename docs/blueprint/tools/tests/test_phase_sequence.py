@@ -17,11 +17,11 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "charts" / f"{STEM}.mmd"
 
 
-def check_standalone_viewports(toolchain, work, svg, *, fits_phone=False):
+def check_standalone_viewports(toolchain, work, svg, *, last_card=None):
     # setContent (used by the bounds check) does not exercise standalone SVG's mobile viewport.
     script = r"""
 const assert = require('node:assert/strict');
-const [puppeteer, executablePath, url, layout] = process.argv.slice(1);
+const [puppeteer, executablePath, url, lastCard] = process.argv.slice(1);
 (async () => {
     const browser = await require(puppeteer).launch({executablePath, headless: 'shell', pipe: true});
     try {
@@ -29,31 +29,43 @@ const [puppeteer, executablePath, url, layout] = process.argv.slice(1);
         await page.setOfflineMode(true);
         await page.setJavaScriptEnabled(false);
         for (const [width, height, mobile] of [[768, 1024, false], [1920, 1080, false], [1280, 900, false],
-                                               [375, 812, true]]) {
+                                               [375, 812, false], [375, 812, true]]) {
             await page.setViewport({width, height, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1});
-            if (mobile) await page.reload();
-            else await page.goto(url);
-            const {scale, font, widthToPan, heightToPan} = await page.evaluate(async () => {
+            await page.goto(url);
+            const {scale, font, widthToPan, heightToPan, clipped, keyClearance} = await page.evaluate(async phase => {
                 await document.fonts.ready;
                 const viewport = visualViewport;
                 const svg = document.documentElement;
-                const sizes = Array.from(svg.querySelectorAll('text')).filter(text => text.textContent.trim())
-                    .map(text => {
-                        const {a, b} = text.getScreenCTM();
-                        return parseFloat(getComputedStyle(text).fontSize) * Math.hypot(a, b) * viewport.scale;
-                    });
-                return {scale: viewport.scale, font: Math.min(...sizes),
-                        widthToPan: svg.width.baseVal.value - viewport.width,
-                        heightToPan: svg.height.baseVal.value - viewport.height};
-            });
+                const labels = Array.from(svg.querySelectorAll('text')).filter(text => text.textContent.trim());
+                const sizes = labels.map(text => {
+                    const {a, b} = text.getScreenCTM();
+                    return parseFloat(getComputedStyle(text).fontSize) * Math.hypot(a, b) * viewport.scale;
+                });
+                const outside = labels.find(label => {
+                    const {left, right} = label.getBoundingClientRect();
+                    return left < 0 || right > viewport.width;
+                });
+                const pageWidth = Math.max(svg.width.baseVal.value, document.scrollingElement.scrollWidth);
+                const keyClearance = phase ? (() => {
+                    const badge = svg.querySelector('.estimate .label-container').getBoundingClientRect();
+                    const keys = Array.from(svg.querySelectorAll('.routeKey .label-container'));
+                    return Math.min(...keys.map(key => {
+                        const box = key.getBoundingClientRect();
+                        return Math.max(badge.left - box.right, box.left - badge.right,
+                                        badge.top - box.bottom, box.top - badge.bottom);
+                    }));
+                })() : null;
+                return {scale: viewport.scale, font: Math.min(...sizes), widthToPan: pageWidth - viewport.width,
+                        heightToPan: svg.height.baseVal.value - viewport.height, clipped: outside?.textContent,
+                        keyClearance};
+            }, Boolean(lastCard));
             assert.equal(scale, 1, `${width}×${height}: standalone SVG must open at native scale`);
-            assert.ok(font >= 11, `${width}×${height}: minimum effective font is ${font}px`);
-            if (!mobile) continue;
-            if (layout === 'fits') {
-                assert.ok(widthToPan <= 0, `mobile visual viewport crops ${widthToPan}px of the figure width`);
-                continue;
-            }
-            assert.ok(widthToPan > 0 && heightToPan > 0, 'mobile visual viewport should crop the native SVG');
+            assert.ok(Number.isFinite(font) && font >= 11, `${width}×${height}: minimum effective font is ${font}px`);
+            assert.ok(widthToPan <= 0, `${width}×${height}: viewport crops ${widthToPan}px of the figure width`);
+            assert.equal(clipped, undefined, `${width}×${height}: label outside the viewport: ${clipped}`);
+            if (lastCard) assert.ok(keyClearance >= 1.5, 'dependency key must not overpaint the estimate border');
+            if (!mobile || !lastCard) continue;
+            assert.ok(heightToPan > 0, 'the phone should scroll vertically through the chart');
             const {touchscreen} = page;
             async function swipe(x, y, dx, dy) {
                 await touchscreen.touchStart(x, y);
@@ -64,10 +76,19 @@ const [puppeteer, executablePath, url, layout] = process.argv.slice(1);
                 await touchscreen.touchEnd();
             }
             await swipe(345, 415, -315, 0);
-            await page.waitForFunction(max => visualViewport.pageLeft >= max - 2, {timeout: 4000}, widthToPan);
             await swipe(200, 750, 0, -680);
             await page.waitForFunction(max => visualViewport.pageTop >= max - 2, {timeout: 4000}, heightToPan);
-            assert.equal(await page.evaluate(() => visualViewport.scale), 1, 'touch panning must not change zoom');
+            const {pageLeft, finalScale, lastVisible} = await page.evaluate(milestone => {
+                const viewport = visualViewport;
+                const card = Array.from(document.querySelectorAll('.phase')).at(-1);
+                const {left, top, right, bottom} = card.getBoundingClientRect();
+                return {pageLeft: viewport.pageLeft, finalScale: viewport.scale,
+                        lastVisible: card.textContent.includes(milestone) && left >= 0 && top >= 0 &&
+                                     right <= viewport.width && bottom <= viewport.height};
+            }, lastCard);
+            assert.equal(pageLeft, 0, 'vertical touch scrolling must not require horizontal panning');
+            assert.equal(finalScale, 1, 'touch scrolling must not change zoom');
+            assert.ok(lastVisible, `${lastCard} must fit entirely in the phone viewport after scrolling`);
         }
     } finally {
         await browser.close();
@@ -78,8 +99,12 @@ const [puppeteer, executablePath, url, layout] = process.argv.slice(1);
     stage_file(TOOLS / "_render_fonts.conf", inputs / "fonts.conf")
     stage_file(svg, inputs / svg.name)
     run_render(["/usr/bin/node", "-e", script, "/toolchain/render-js/node_modules/puppeteer", BROWSER,
-                f"file:///input/{svg.name}", "fits" if fits_phone else "pans"], toolchain, inputs, work / "output-viewports",
+                f"file:///input/{svg.name}", last_card or ""], toolchain, inputs, work / "output-viewports",
                name="Standalone SVG viewports")
+
+
+def with_wrap_width(text, width):
+    return text if width is None else re.sub(r"(?<=wrappingWidth: )\d+", str(width), text, count=1)
 
 
 def schedule_finishes():
@@ -113,26 +138,29 @@ class PhaseSequenceTest(unittest.TestCase):
     @unittest.skipUnless(os.environ.get("BLUEPRINT_TOOLCHAIN"), "set BLUEPRINT_TOOLCHAIN for pinned phase renders")
     def test_pinned_native_chart_preserves_routes_and_finish_roles(self):
         schedule, finishes = schedule_finishes()
-        for width in (348, 250):
+        for width in (None, 176):
             with self.subTest(wrap_width=width), TemporaryDirectory(prefix="phase-sequence-") as temporary:
                 work = Path(temporary)
                 source = work / SOURCE.name
-                source.write_text(SOURCE.read_text(encoding="utf-8").replace("wrappingWidth: 348", f"wrappingWidth: {width}"),
-                                  encoding="utf-8")
+                source.write_text(with_wrap_width(SOURCE.read_text(encoding="utf-8"), width), encoding="utf-8")
                 output = work / f"{STEM}.svg"
                 toolchain = toolchain_path()
                 render_svg(ROOT, source, output, toolchain, work)
                 check_svg_bounds(toolchain, work, [output])
-                if width == 348:
-                    check_standalone_viewports(toolchain, work, output)
+                if width is None:
+                    check_standalone_viewports(toolchain, work, output, last_card="M-10")
                 self.assertEqual(check_chart(output, source, schedule), [])
                 publication_errors = []
                 text_rules._svg(output, f"charts/{output.name}", publication_errors)
                 self.assertEqual(publication_errors, [])
                 tree = ET.parse(output).getroot()
                 self.assertEqual(tree.get("viewBox"), f'0 0 {tree.get("width")} {tree.get("height")}')
-                self.assertGreater(int(tree.get("width")), 375)
+                self.assertLessEqual(int(tree.get("width")), 375)
                 self.assertNotIn("max-width", tree.get("style", ""))
+                for tag, attribute in (("title", "aria-labelledby"), ("desc", "aria-describedby")):
+                    element, = tree.findall(SVG + tag)
+                    self.assertTrue(element.text.strip())
+                    self.assertEqual(tree.get(attribute), element.get("id"))
                 self.assertEqual(len(by_class(tree, "phase")), 10)
                 keys = surface_labels(tree, "routeKey")
                 self.assertCountEqual(keys, ["Solid arrows: Program order", "Dotted arrows: Direct dependencies that skip phases",
@@ -141,6 +169,7 @@ class PhaseSequenceTest(unittest.TestCase):
                 self.assertTrue(surface_labels(tree, "gate")[0].startswith("G7:"))
                 edges = {path.get("data-id"): path for path in by_class(tree, "flowchart-link")}
                 self.assertEqual(len(edges), 19)
+                self.assertEqual(len({path.get("d") for path in edges.values()}), 19)
                 self.assertTrue(all(path.get("marker-end") for path in edges.values()))
                 self.assertEqual(sum("edge-pattern-dotted" in path.get("class").split() for path in edges.values()), 9)
                 self.assertEqual(sum(bool(surface_labels(group)) for group in by_class(tree, "edgeLabel")), 13)
@@ -150,7 +179,13 @@ class PhaseSequenceTest(unittest.TestCase):
                 self.assertTrue(all(path.get("d").count("M") == 1 for path in edges.values()))
                 self.assert_labels_clear_arrowheads(tree, edges.values())
                 ends = [float(edges[edge].get("d").rsplit("H", 1)[1]) for edge in ("L_P43_P5_0", "L_P44_P5_0")]
-                self.assertGreater(ends[1] - ends[0], 250)
+                phase_five = next(node for node in by_class(tree, "phase") if " · M-09" in surface_labels(node)[0])
+                rect, = by_class(phase_five, "label-container")
+                center = float(phase_five.get("transform").split(",", 1)[0].removeprefix("translate("))
+                left = center + float(rect.get("x"))
+                right = left + float(rect.get("width"))
+                self.assertLess(ends[0], left)
+                self.assertGreater(ends[1], right)
                 errors = []
                 estimates.check_phase_source(source.read_text(encoding="utf-8"), finishes, source, errors)
                 estimates.check_phase_svg(tree, finishes, output, errors)
@@ -206,11 +241,11 @@ class PhaseSequenceTest(unittest.TestCase):
             # The semicolon belongs to the first approach, so it stays neutral if that approach is unavailable.
             tint = {"M-01": "", "M-02": f"ESTIMATED {header} {labels[1]}", "M-03": f"ESTIMATED {header} {labels[0]};"}
             expected[milestone] = actual, tint[milestone]
-        for width in (348, 250):
+        for width in (None, 176):
             with self.subTest(wrap_width=width), TemporaryDirectory(prefix="phase-evidence-") as temporary:
                 work = Path(temporary)
                 source = work / SOURCE.name
-                content = source_text.replace("wrappingWidth: 348", f"wrappingWidth: {width}")
+                content = with_wrap_width(source_text, width)
                 source.write_text(content, encoding="utf-8")
                 output = work / f"{STEM}.svg"
                 render_svg(ROOT, source, output, toolchain_path(), work)

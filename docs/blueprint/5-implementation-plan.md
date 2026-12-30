@@ -313,7 +313,7 @@ All schedule estimates in this document are planning estimates from stated assum
 ![Proposed phase sequence with estimated milestone finishes for both approaches (source: data/5-schedule-basis.csv:Milestone finish comparison); solid arrows show program order, dotted arrows show direct dependencies that skip phases, and arrow labels count direct work-item pairs](charts/5-phase-sequence.svg)
 
 | Phase | Entry gate | Milestone, exit gate and closing evidence |
-| --------------------- | ---------------------------------- | --------------------------------------------- |
+| --------------- | --------------------------------------- | ---------------------------------------------- |
 | PH-1 Proof slice | G1: Require the published TLS ML-DSA authentication profile and the exact supporting runtime, TLS provider, library and peer combination; use WI-166 and WI-154 before changing certificate presentation in WI-153. | M-01: Require T-12 for fresh mutual TLS in both roles, validated chains, membership and cache operation; record trust refusal, capacity and paired rollback (AC-01, AC-05, AC-09, AC-10). |
 | PH-2 Sample first pass | G2: Record proof-slice evidence at M-01. | M-02: Record PER Band 1 and parameter-resolution dispositions, distinguishing gated items and approved exceptions from passed changes (AC-01, AC-03, AC-08). |
 | PH-3 Sample remainder | G3: Record first-pass dispositions. | M-03: Record PER parity, complete-message capacity, partner evidence where applicable and rollback; complete WI-497 before WI-236 within the phase and keep open gates separate from passes (AC-04, AC-05, AC-09, AC-10). |
@@ -345,7 +345,7 @@ The backlog supplies these direct dependencies between phases; each listed prere
 The links carry work evidence across phases without changing their sequential order.
 
 | Prerequisite phase | Consuming phase | Direct work-item pairs |
-| ------------------ | --------------- | ---------------------------------------------------------------------------------- |
+| --------------- | ------------- | ------------------------------------------------------------------------ |
 | PH-2 | PH-3 | WI-091 to WI-085 and WI-087; WI-179 to WI-172 and WI-173; WI-194 to WI-186 and WI-187; WI-210 to WI-169 and WI-170; WI-244 to WI-232 and WI-236; WI-319 to WI-272 and WI-275; WI-408 to WI-393; WI-459 to WI-203; WI-496 to WI-201 and WI-206. |
 | PH-2 | PH-4.1 | WI-458 to WI-167; WI-459 to WI-188. |
 | PH-3 | PH-5 | WI-236 to WI-142. |
@@ -371,7 +371,7 @@ The schedule estimates are based on stated assumptions; see the [planning estima
 Both approaches use the same proposed footprint, phase order and acceptance evidence, with one affected file charged once as the unit of extrapolation.
 
 | Constraint or benchmark | Specification and extrapolation implication |
-| ---------------------- | ------------------------------------------------------------------------------ |
+| ----------------------- | ----------------------------------------------------------------------------- |
 | Codebase and data estate | See [Defined scope of delivery](#defined-scope-of-delivery) for the measured estate and the delivery boundaries. |
 | Benchmark | The productivity rates for both approaches reflect engineering judgment about the shared charged-file footprint and the work and reviews required at the phase exits [data/5-footprint-allocation.csv:charged, path] [data/5-schedule-assumptions.csv:SA-01 to SA-31]. |
 | Target technical stack | The server compiles for Java 21 [pom.xml:L33-L41]; the server and Operator image recipes select OpenJDK 25 headless without pinning a patch or establishing what a deployment runs [quarkus/container/Dockerfile:L19-L28] [operator/Dockerfile:L1-L9]; the Admin and Account Consoles use TypeScript/TSX and the pnpm workspace build [js/package.json:L5-L17] [js/apps/admin-ui/src/main.tsx:file] [js/apps/account-ui/src/main.tsx:file]; proposed changes cover Java and Quarkus provider, registry and policy layers, console browser scripts, and protocol and custody boundaries [3-target-design.md:Target-state architecture]. |
@@ -467,7 +467,7 @@ Each P1 to P4 row shows the highest phase FTE in that row, and the total shows t
 Both exclude phases without charged files.
 
 | Phase | Timeline with staffing | Person-hours | Execution and verification |
-| --------------- | ------------------------------- | --------------- | --------------------------------------- |
+| --------------- | ------------------------------- | ----------------- | ------------------------------------- |
 | P1 Proof slice | Elapsed: ESTIMATED 75.48 (48.18 to 138) h; staffing: ESTIMATED 1.64 (0.43 to 5.37) FTE | ESTIMATED 93.06 (51.42 to 168.12) | PH-1 through M-01: qualify the TLS authentication profile and exact implementations; verify the new chain, membership, cache operation and rollback. |
 | P2 Representative component | Elapsed: ESTIMATED 25.16 (8.03 to 46) h; staffing: ESTIMATED 1.64 (0.43 to 10.74) FTE | ESTIMATED 31.02 (17.14 to 56.04) | PH-2 and PH-3 through M-03: resolve PER parameters and priority work, apply remaining treatments and verify capacity, parity and rollback. |
 | P3 Domain waves | Elapsed: ESTIMATED 591.26 (173.98 to 1,081) h; staffing: ESTIMATED 1.64 (0.43 to 16.11) FTE | ESTIMATED 728.97 (402.79 to 1,316.94) | PH-4.1 to PH-4.5 through M-08: migrate domain work and capture prerequisites. |

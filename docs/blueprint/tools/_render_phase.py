@@ -20,7 +20,7 @@ HEADING = re.compile(r"^PH-[\d.]+ .+? · (M-\d{2})\b")
 FINISH = re.compile(r"(?:(?P<status>ESTIMATED) )?finish of (?P<mid>M-\d{2}), elapsed hours: ")
 UNAVAILABLE = "to be verified"
 PORT_SPACING = 19
-BRIDGE_RADIUS = 5
+BRIDGE_RADIUS = 3
 ARROW_TIP = 3.2  # Mermaid's 8 px marker extends 4 viewBox units beyond refX.
 
 
@@ -167,7 +167,7 @@ def layout_phase_sequence(tree):
     # Reserve an unobstructed label gutter before the first bypass track.
     label_width = max(dimension(only_element(label_groups[edges[edge].get("data-id")], "background"), "width")
                       for edge in dotted)
-    gutter, step, margin = math.ceil(label_width) + 12, 14, 10
+    gutter, step, margin = math.ceil(label_width) + 9, 6, 5
     outer = gutter + step * max(slot for _, slot in track_numbers.values())
     card = max(widths[name] for name in ORDER)
     left = outer + margin
@@ -176,13 +176,19 @@ def layout_phase_sequence(tree):
     tracks = {edge: (side, sides[side] + side * (gutter + step * slot))
               for edge, (side, slot) in track_numbers.items()}
 
+    # Stack the dependency keys and put the estimate beside the short solid key,
+    # not beyond the longest key. Size each row from its actual labels.
     y = margin
     key_centers = {}
-    for name in KEYS:
-        key_centers[name] = y + heights[name] / 2
-        position(nodes[name], margin + 34 + widths[name] / 2, key_centers[name])
-        y += heights[name]
-    legend_x = margin + 34 + max(widths[name] for name in KEYS) + 14
+    key_left = margin + 34
+    legend_x = key_left + widths["SolidKey"] + 10
+    for index, name in enumerate(KEYS):
+        if index:
+            y += 2  # Keep adjacent key strokes from painting over each other.
+        row_height = max(heights[name], heights["Estimate"]) if name == "SolidKey" else heights[name]
+        key_centers[name] = y + row_height / 2
+        position(nodes[name], key_left + widths[name] / 2, key_centers[name])
+        y += row_height
     position(nodes["Estimate"], legend_x + widths["Estimate"] / 2, key_centers["SolidKey"])
     marker = edges[solid[0]].get("marker-end")
     if not marker or any(path.get("marker-end") != marker for path in edges.values()):
@@ -193,10 +199,12 @@ def layout_phase_sequence(tree):
         ET.SubElement(key, SVG + "path", {"class": style, "d": f"M{margin},{mid:g} h25",
                                          "marker-end": marker, "fill": "none", "stroke": "#666"})
 
+    order_labels = {edge: label_groups[edges[edge].get("data-id")] for edge in solid}
+    order_label_bounds = {edge: by_class(label, "background") for edge, label in order_labels.items()}
     ports = defaultdict(dict)
     top, bottom = {}, {}
-    y += 10
-    for name in ORDER:
+    y += 6
+    for name, following in pairwise((*ORDER, None)):
         rects[name].set("width", f"{card:g}")
         rects[name].set("x", f"{-card / 2:g}")
         top[name], bottom[name] = y, y + heights[name]
@@ -212,28 +220,29 @@ def layout_phase_sequence(tree):
                 if not top[name] + 5 < port < bottom[name] - 5:
                     raise ValueError(f"{STEM}: insufficient room for distinct dependency ports at {name}")
                 ports[edge][name] = port
-        y = bottom[name] + 21
+        text_bg = order_label_bounds.get((name, following))
+        y = bottom[name] + (dimension(text_bg[0], "height") + 6 if text_bg else 12)
 
     for edge in solid:
         start, end = edge
         path = edges[edge]
         path.set("d", f"M{center:g},{bottom[start]:g} V {top[end] - ARROW_TIP:g}")
-        label = label_groups[path.get("data-id")]
-        if text_bg := by_class(label, "background"):
+        if text_bg := order_label_bounds[edge]:
             width = dimension(text_bg[0], "width")
-            position(label, center + width / 2 + 7, (bottom[start] + top[end]) / 2)
+            position(order_labels[edge], center + width / 2 + 7, (bottom[start] + top[end]) / 2)
 
     track_paths(only_element(root, "edgePaths"), edges, tracks,
                 {edge: (ports[edge][edge[0]], ports[edge][edge[1]]) for edge in dotted}, sides)
     for edge in dotted:
         side, _ = tracks[edge]
         label = label_groups[edges[edge].get("data-id")]
-        # Sit outside the arrowhead of a route that enters the card just above this one.
-        position(label, sides[side] + side * (gutter / 2 + 3), ports[edge][edge[0]] - 9)
+        # Bias the label toward the bypass tracks, clear of adjacent arrowheads.
+        position(label, sides[side] + side * (gutter / 2 + 3.5), ports[edge][edge[0]] - 9)
     for path in edges.values():
         path.attrib.pop("data-points", None)
 
-    width = math.ceil(max(2 * left + card, legend_x + widths["Estimate"] + margin))
+    legend_right = max(key_left + max(widths[name] for name in KEYS), legend_x + widths["Estimate"])
+    width = math.ceil(max(2 * left + card, legend_right + margin))
     height = math.ceil(bottom["Review"] + margin)
     root.attrib.update(width=str(width), height=str(height), viewBox=f"0 0 {width} {height}",
                        style="background-color: white;")

@@ -80,6 +80,9 @@ figure img {
   object-fit: contain;
 }
 
+/* Give the compact phase diagram enough height to keep its labels legible. */
+figure img[src="charts/5-phase-sequence.svg"] { max-height: 685pt; }
+
 /* Leave room for the first sequence rows beside the assisted schedule continuation. */
 figure img[src="charts/5-milestone-sequence.svg"] { width: 45%; }
 

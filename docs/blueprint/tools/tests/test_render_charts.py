@@ -197,7 +197,7 @@ class ChartEvidenceTest(unittest.TestCase):
     def test_chart_figures_open_at_native_scale_on_a_phone(self):
         for stem in ("5-milestone-finish", "5-milestone-sequence", "5-person-hours"):
             with self.subTest(stem=stem), TemporaryDirectory(prefix="chart-viewports-") as temporary:
-                check_standalone_viewports(toolchain_path(), Path(temporary), CHARTS / f"{stem}.svg", fits_phone=True)
+                check_standalone_viewports(toolchain_path(), Path(temporary), CHARTS / f"{stem}.svg")
 
     def test_comparison_columns_follow_the_visible_key(self):
         shown, swapped = "Without Blitzy", "With Blitzy"
