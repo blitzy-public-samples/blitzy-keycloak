@@ -9,6 +9,7 @@
     ],
     "anchor": "start"
   },
+  "description": "Compares cumulative milestone finishes in elapsed hours, with and without Blitzy. Thin lines show planning estimate ranges, and an asterisk marks a gate.",
   "width": 365,
   "height": {"step": 3},
   "data": {

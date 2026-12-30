@@ -315,12 +315,13 @@ def _component_target(path):
 
 
 def run_worker(command, *, toolchain, inputs, output, name, timeout=300, env=None,
-               artifact=None) -> subprocess.CompletedProcess[str]:
+               artifact=None, components=_COMPONENTS) -> subprocess.CompletedProcess[str]:
     """Run with read-only inputs and a size-limited, private /output tmpfs.
 
-    On success, only the requested artifact filename, if given, is copied to the
-    caller-owned empty output directory. Timeouts, isolation and resource limit
-    failures raise RenderError; exit statuses and bounded diagnostics return.
+    Only the selected toolchain components are mounted. On success, the requested
+    artifact, if any, is copied to the caller-owned empty output directory.
+    Timeouts, isolation and resource limit failures raise RenderError; exit
+    statuses and bounded diagnostics return.
     """
     if sys.platform != "linux" or not hasattr(os, "pidfd_open") or not hasattr(signal, "pidfd_send_signal"):
         raise RenderError(f"{name}: render isolation requires Linux with pidfd support")
@@ -329,6 +330,9 @@ def run_worker(command, *, toolchain, inputs, output, name, timeout=300, env=Non
     if (artifact is not None and (not isinstance(artifact, str) or '/' in artifact
                                   or '\0' in artifact or artifact in {'', '.', '..'})):
         raise RenderError(f'{name}: worker artifact must be a single filename')
+    components = tuple(components)
+    if any(component not in _COMPONENTS for component in components):
+        raise RenderError(f'{name}: unknown toolchain component')
     root = os.geteuid() == 0
     try:
         with ExitStack() as stack:
@@ -344,7 +348,7 @@ def run_worker(command, *, toolchain, inputs, output, name, timeout=300, env=Non
             mounts = [("--ro-bind-fd", input_fd, "/input")]
             if root:
                 _check_root_readable(input_fd, inputs)
-            for name_part in _COMPONENTS:
+            for name_part in components:
                 path = toolchain / name_part
                 try:
                     path.lstat()

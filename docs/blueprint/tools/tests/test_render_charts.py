@@ -1,6 +1,7 @@
 """Exercise chart evidence using the delivered package and private SVG mutations."""
 
 import csv
+import json
 import os
 import re
 import shutil
@@ -152,6 +153,45 @@ class ChartEvidenceTest(unittest.TestCase):
                 errors = self.check_tree(svg, source_for(stem), rows)
                 self.assertTrue(any(diagnostic in error and (target == "label" or "expected 1, found 0" in error)
                                     for error in errors), errors)
+
+    def test_schedule_svg_roots_name_the_chart_without_hiding_data_marks(self):
+        cases = (
+            ("5-milestone-finish", "comparison_values_marks"),
+            ("5-milestone-sequence", "layer_1_layer_3_marks"),
+            ("5-person-hours", "comparison_values_marks"),
+        )
+        toolchain = toolchain_path() if os.environ.get("BLUEPRINT_TOOLCHAIN") else None
+        for stem, mark_class in cases:
+            with self.subTest(chart=stem):
+                source = source_for(stem)
+                spec = json.loads(source.read_text(encoding="utf-8"))
+                expected = (("title", "aria-labelledby", spec["title"]["text"]),
+                            ("desc", "aria-describedby", spec.get("description")))
+                outputs = [CHARTS / f"{stem}.svg"]
+                if toolchain:
+                    fresh = self.work / outputs[0].name
+                    render_svg(BLUEPRINT, source, fresh, toolchain, self.work)
+                    outputs.append(fresh)
+                for output in outputs:
+                    with self.subTest(output=output):
+                        root = ET.parse(output).getroot()
+                        self.assertEqual(root.get("role"), "graphics-document document")
+                        self.assertNotEqual(root.get("aria-hidden"), "true")
+                        for tag, attribute, text in expected:
+                            ref = f"chart-{tag}-{stem}"
+                            self.assertEqual(root.get(attribute), ref)
+                            node, = root.findall(SVG + tag)
+                            self.assertEqual(node.get("id"), ref)
+                            self.assertEqual(sum(e.get("id") == ref for e in root.iter()), 1)
+                            self.assertTrue(text and text.strip())
+                            self.assertEqual(node.text, text)
+                        marks = [mark for group in root.iter() if mark_class in group.get("class", "").split()
+                                 for mark in group]
+                        self.assertTrue(marks)
+                        for mark in marks:
+                            self.assertEqual(mark.get("role"), "graphics-symbol")
+                            self.assertTrue(mark.get("aria-label"))
+                            self.assertNotEqual(mark.get("aria-hidden"), "true")
 
     @unittest.skipUnless(os.environ.get("BLUEPRINT_TOOLCHAIN"), "set BLUEPRINT_TOOLCHAIN for the pinned browser")
     def test_chart_figures_open_at_native_scale_on_a_phone(self):

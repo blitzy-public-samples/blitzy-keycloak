@@ -133,11 +133,36 @@ def keep_native_scale(svg):
     ElementTree.register_namespace("", SVG[1:-1])
 
 
+def name_schedule_svg(svg, source, stem):
+    """Name a standalone chart without treating its data marks as a single image."""
+    spec = json.loads(source.read_text(encoding="utf-8"))
+    title = spec.get("title")
+    if isinstance(title, dict):
+        title = title.get("text")
+    if isinstance(title, list) and all(isinstance(line, str) for line in title):
+        title = " ".join(title)
+    description = spec.get("description")
+    if not all(isinstance(text, str) and text.strip() for text in (title, description)):
+        raise RenderError(f"{source.name}: schedule chart needs a visible title and a description")
+
+    svg.set("role", "graphics-document document")
+    for index, (tag, attribute, text) in enumerate((
+        ("title", "aria-labelledby", title),
+        ("desc", "aria-describedby", description),
+    )):
+        element_id = f"chart-{tag}-{stem}"
+        element = ElementTree.Element(SVG + tag, id=element_id)
+        element.text = text.strip()
+        svg.insert(index, element)
+        svg.set(attribute, element_id)
+
+
 def render_svg(root, source, output, toolchain, work):
     inputs = stage_dir(work / f"chart-{output.stem}")
     stage_file(TOOLS / "_render_fonts.conf", inputs / "fonts.conf")
     charts = stage_dir(inputs / "charts")
-    stage_file(source, charts / source.name)
+    staged_source = charts / source.name
+    stage_file(source, staged_source)
     if source.name.endswith(".vl.json"):
         csv = VEGA_CSV[output.stem]
         data = stage_dir(inputs / "data")
@@ -161,6 +186,8 @@ def render_svg(root, source, output, toolchain, work):
         raise RenderError(f"{source.name}: SVG contains foreignObject; set both htmlLabels options to false")
     if output.stem == _render_phase.STEM:
         _render_phase.layout_phase_sequence(tree)
+    elif output.stem in SCHEDULE_FIGURES:
+        name_schedule_svg(svg, staged_source, output.stem)
     if output.stem in SCHEDULE_FIGURES:
         keep_native_scale(svg)
         tree.write(output, encoding="utf-8")

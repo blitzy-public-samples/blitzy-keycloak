@@ -1,13 +1,18 @@
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "description": "Person-hours for sized file work by phase and domain, with separate detail for smaller phases and technical governance.",
+  "description": "Compares estimated person-hours by phase and domain, with and without Blitzy. Separate panels show smaller phases and technical governance, which is not sized file work.",
   "title": {
     "text": "Sized codebase person-hours",
     "subtitle": [
       "ESTIMATED: thin lines show low to high.",
       "* marks a gate. Scales vary by panel.",
       "Smaller phases repeat phase totals.",
-      "Technical governance is not sized work."
+      "Technical governance is not sized work.",
+      "Omitted pairs have zero sized effort.",
+      "PH-3 / Protocols and identity:",
+      "Zero sized effort in both approaches.",
+      "WI-497: see Technical governance",
+      "(SB-132, SB-133)."
     ],
     "anchor": "start",
     "offset": 4

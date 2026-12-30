@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -154,6 +155,22 @@ class ClassTests(unittest.TestCase):
                 else:
                     self.assertEqual(failures, [])
                     self.assertIn("raw RSA key metadata without an identified consumer: 1 unchanged", output.getvalue())
+
+    def test_unchanged_row_review_requires_the_pinned_git_blob(self):
+        spec = asset_rows.DELIVERED_INVENTORY
+        data = asset_rows.git_blob(spec)
+        commit, git_path = spec.split(":", 1)
+        for unavailable in (f"{'0' * 40}:{git_path}", f"{commit}:{git_path}.missing"):
+            with self.subTest(spec=unavailable), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                path = root / asset_rows.CBOM
+                path.parent.mkdir()
+                path.write_bytes(data)
+                with patch.object(asset_rows, "DELIVERED_INVENTORY", unavailable):
+                    failures = asset_rows.run(root)
+                self.assertEqual(len(failures), 1)
+                self.assertIn("cannot review unchanged rows against the protected package", failures[0])
+                self.assertIn(f"cannot read Git evidence {unavailable}", failures[0])
 
 
 class EvidenceStatusTests(unittest.TestCase):

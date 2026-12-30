@@ -11,7 +11,7 @@
     "anchor": "start",
     "offset": 18
   },
-  "description": "Proposed phase spans by inclusive sequence step, with milestone finish estimates for the Blitzy approach. Each diamond closes a phase. The first project ends when the representative component is complete.",
+  "description": "Numbered steps show phase order, and dashed spans mark phases that depend on a gate. Diamonds mark milestones, with estimated finishes in elapsed hours for the Blitzy approach.",
   "data": {
     "url": "../data/5-schedule-basis.csv",
     "format": {

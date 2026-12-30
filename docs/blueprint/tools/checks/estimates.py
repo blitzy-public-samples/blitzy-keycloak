@@ -2,16 +2,18 @@
 
 import csv
 import json
-import os
 import re
 import subprocess
 import sys
 from collections import Counter
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
+from time import monotonic
 from xml.etree import ElementTree
 
 from _render_phase import HEADING, finish_row_start, finish_style_mask, ink_length
+from _render_roster import pdf_inventory
+from checks._pdf_extract import PDF_EXTRACTION_TIMEOUT, PdfExtractionTimeout, page_text
 from checks._render_charts import (
     comparison_slot,
     effort_label,
@@ -146,30 +148,6 @@ PHASE_TINT = re.compile(
     r"\.phase\s+\.text-inner-tspan\.phase-finish\s*\{\s*fill:\s*([^;}!]+)\s*!important\s*;?\s*\}"
 )
 ORDINAL_ARIA = re.compile(r"(?:[^;]+; )*Milestone: (M-\d{2}); Finish with Blitzy: (.+)")
-PDF_READER = """
-import json
-import sys
-from pypdfium2 import PdfDocument
-
-documents = {}
-for path in sys.argv[1:]:
-    pages = []
-    doc = PdfDocument(path)
-    try:
-        for page in doc:
-            try:
-                text = page.get_textpage()
-                try:
-                    pages.append(text.get_text_bounded())
-                finally:
-                    text.close()
-            finally:
-                page.close()
-    finally:
-        doc.close()
-    documents[path] = pages
-print(json.dumps(documents))
-"""
 
 
 def csv_rows(root, filename, fields):
@@ -1765,32 +1743,30 @@ def check_pdf_section(text, start, end, section, lines, errors):
 
 
 def check_pdf(root, publication, errors):
-    location = os.environ.get("BLUEPRINT_TOOLCHAIN")
-    tool = Path(location).expanduser().resolve() / "venv/bin/python" if location else None
-    if not tool or not tool.is_file():
-        errors.append(f"{PDF}:1: missing $BLUEPRINT_TOOLCHAIN/venv/bin/python for PDF text validation")
-        return
-    production = root / PDF
-    siblings = sorted(root.glob("*.pdf"))
-    paths = [str(production), *(str(p) for p in siblings if p != production)]
-    try:
-        result = subprocess.run([str(tool), "-c", PDF_READER, *paths],
-                                capture_output=True, encoding="utf-8", check=True, timeout=30)
-        documents = json.loads(result.stdout)
-    except subprocess.CalledProcessError as exc:
-        last = (exc.stderr or str(exc)).strip().splitlines()[-1]
-        errors.append(f"{PDF}:1: unable to extract PDF text: {last}")
-        return
-    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
-        errors.append(f"{PDF}:1: unable to extract PDF text: {exc}")
-        return
-    for path in paths[1:]:
-        for page, text in enumerate(documents[path], 1):
+    paths, failures = pdf_inventory(root)
+    errors.extend(failures)
+    deadline = monotonic() + PDF_EXTRACTION_TIMEOUT
+    pages = None
+    for path in sorted(paths, key=lambda path: (path.name != PDF, path.name)):
+        try:
+            extracted = page_text(path, deadline=deadline)
+        except PdfExtractionTimeout as exc:
+            errors.append(str(exc))
+            return
+        except ValueError as exc:
+            errors.append(str(exc))
+            continue
+        if path.name == PDF:
+            pages = extracted
+            continue
+        for page, text in enumerate(extracted, 1):
             if PLACEMENT.search(normalized(text)) or BARE_RANGE.search(normalized(text)):
-                errors.append(f"{Path(path).name}:page {page}: schedule estimate outside permitted locations")
+                errors.append(f"{path.name}:page {page}: schedule estimate outside permitted locations")
+    if pages is None:
+        return
     sections, figures, reference = publication
     # PDFium extracts discretionary hyphens and may join adjacent table cells.
-    text = "\n\f\n".join("\n".join(page.splitlines()) for page in documents[str(production)])
+    text = "\n\f\n".join("\n".join(page.splitlines()) for page in pages)
     text = PDF_FOOTER.sub("", text).translate(str.maketrans({"\u00ad": "", "\x02": "-", "’": "'", "“": '"', "”": '"'}))
     figure_spans, captions = pdf_figure_spans(root, text, figures, errors)
     disclosure = re.compile(r"\s+".join(map(re.escape, DISCLOSURE.split())))

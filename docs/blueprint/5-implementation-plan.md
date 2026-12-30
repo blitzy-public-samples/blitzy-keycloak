@@ -376,7 +376,7 @@ Both approaches use the same proposed footprint, phase order and acceptance evid
 | Benchmark | The productivity rates for both approaches reflect engineering judgment about the shared charged-file footprint and the work and reviews required at the phase exits [data/5-footprint-allocation.csv:charged, path] [data/5-schedule-assumptions.csv:SA-01 to SA-31]. |
 | Target technical stack | The server compiles for Java 21 [pom.xml:L33-L41]; the server and Operator image recipes select OpenJDK 25 headless without pinning a patch or establishing what a deployment runs [quarkus/container/Dockerfile:L19-L28] [operator/Dockerfile:L1-L9]; the Admin and Account Consoles use TypeScript/TSX and the pnpm workspace build [js/package.json:L5-L17] [js/apps/admin-ui/src/main.tsx:file] [js/apps/account-ui/src/main.tsx:file]; proposed changes cover Java and Quarkus provider, registry and policy layers, console browser scripts, and protocol and custody boundaries [3-target-design.md:Target-state architecture]. |
 | Codebase scope boundary | P1: 6, P2: 2, P3: 47, P4: 149; total: 204 proposed charged files shared by both approaches [data/5-schedule-basis.csv:SB-011 to SB-015]. |
-| Throughput and velocity basis | **Without Blitzy**<br>Person-hours per affected file: ESTIMATED 18.06 (9.57 to 31.11); one-stream elapsed hours per affected file: ESTIMATED 15.13 (9.03 to 26.09)<br>Parallel streams: PH-1 to PH-2: ESTIMATED 1 (1 to 1); PH-3: ESTIMATED 1 (1 to 2); PH-4.1: ESTIMATED 2 (1 to 4); PH-4.2: ESTIMATED 1 (1 to 2); PH-4.3: ESTIMATED 2 (1 to 3); PH-4.4 to PH-4.5: ESTIMATED 2 (1 to 2); PH-5 to PH-6: ESTIMATED 2 (1 to 4)<br>Productive person-hours per person per elapsed hour: ESTIMATED 0.75 (0.65 to 0.85)<br>Effort split by role (share of person-hours): Security architecture: ESTIMATED 0.14 (0.1 to 0.16); Persistence and cluster engineering: ESTIMATED 0.4 (0.35 to 0.4); IAM and provider engineering: ESTIMATED 0.18 (0.16 to 0.2); Verification engineering: ESTIMATED 0.28 (0.28 to 0.35)<br>**With Blitzy**<br>Person-hours per affected file: ESTIMATED 15.51 (8.57 to 28.02); one-stream elapsed hours per affected file: ESTIMATED 12.58 (8.03 to 23)<br>Parallel streams: PH-1 to PH-2: ESTIMATED 1 (1 to 1); PH-3: ESTIMATED 1 (1 to 2); PH-4.1: ESTIMATED 2 (1 to 4); PH-4.2: ESTIMATED 1 (1 to 2); PH-4.3: ESTIMATED 2 (1 to 3); PH-4.4 to PH-4.5: ESTIMATED 2 (1 to 2); PH-5 to PH-6: ESTIMATED 3 (1 to 5)<br>Productive person-hours per person per elapsed hour: ESTIMATED 0.75 (0.65 to 0.85)<br>Effort split by role (share of person-hours): Security architecture: ESTIMATED 0.12 (0.09375 to 0.140625); Persistence and cluster engineering: ESTIMATED 0.36 (0.34375 to 0.375); IAM and provider engineering: ESTIMATED 0.184 (0.15625 to 0.1875); Verification engineering: ESTIMATED 0.336 (0.328125 to 0.375) [data/5-schedule-assumptions.csv:SA-01 to SA-11, SA-13 to SA-23, SA-26 to SA-31] [data/5-schedule-basis.csv:SB-001 to SB-010]. |
+| Throughput and velocity basis | **Without Blitzy**<br>Person-hours per affected file: ESTIMATED 18.06 (9.57 to 31.11); one-stream elapsed hours per affected file: ESTIMATED 15.13 (9.03 to 26.09)<br>Parallel streams: PH-1 to PH-2: ESTIMATED 1 (1 to 1); PH-3: ESTIMATED 1 (1 to 2); PH-4.1: ESTIMATED 1 (1 to 3); PH-4.2: ESTIMATED 1 (1 to 2); PH-4.3: ESTIMATED 1 (1 to 1); PH-4.4 to PH-4.5: ESTIMATED 1 (1 to 1); PH-5 to PH-6: ESTIMATED 1 (1 to 3)<br>Productive person-hours per person per elapsed hour: ESTIMATED 0.75 (0.65 to 0.85)<br>Effort split by role (share of person-hours): Security architecture: ESTIMATED 0.14 (0.1 to 0.16); Persistence and cluster engineering: ESTIMATED 0.4 (0.35 to 0.4); IAM and provider engineering: ESTIMATED 0.18 (0.16 to 0.2); Verification engineering: ESTIMATED 0.28 (0.28 to 0.35)<br>**With Blitzy**<br>Person-hours per affected file: ESTIMATED 15.51 (8.57 to 28.02); one-stream elapsed hours per affected file: ESTIMATED 12.58 (8.03 to 23)<br>Parallel streams: PH-1 to PH-2: ESTIMATED 1 (1 to 1); PH-3: ESTIMATED 1 (1 to 2); PH-4.1: ESTIMATED 1 (1 to 3); PH-4.2: ESTIMATED 1 (1 to 2); PH-4.3: ESTIMATED 1 (1 to 1); PH-4.4 to PH-4.5: ESTIMATED 1 (1 to 1); PH-5 to PH-6: ESTIMATED 2 (1 to 4)<br>Productive person-hours per person per elapsed hour: ESTIMATED 0.75 (0.65 to 0.85)<br>Effort split by role (share of person-hours): Security architecture: ESTIMATED 0.12 (0.09375 to 0.140625); Persistence and cluster engineering: ESTIMATED 0.36 (0.34375 to 0.375); IAM and provider engineering: ESTIMATED 0.184 (0.15625 to 0.1875); Verification engineering: ESTIMATED 0.336 (0.328125 to 0.375) [data/5-schedule-assumptions.csv:SA-01 to SA-11, SA-13 to SA-23, SA-26 to SA-31] [data/5-schedule-basis.csv:SB-001 to SB-010]. |
 
 For the target technical stack, the Keycloak guide recommends OpenJDK 21 for FIPS 140-2 compliance, including custom container images [docs/guides/server/fips.adoc:L12-L15].
 The guide records integration testing on OpenJDK 25, but states that the underlying Bouncy Castle FIPS module is not officially validated on that runtime [docs/guides/server/fips.adoc:L12-L15].
@@ -388,24 +388,28 @@ Gated work starts only after its gate is satisfied, and time spent waiting for a
 
 Phase person-hours are the per-file effort multiplied by that phase's charged files.
 Phase elapsed time is the one-stream elapsed time per file multiplied by those files and divided by the assumed parallel streams; milestone finishes sum elapsed phase values in order.
+With uneven fixed queues, effective streams are at most the charged files divided by the longest queue, rounded down; overlap requires ready work and independent review [data/5-schedule-assumptions.csv:SA-04, SA-06, SA-16, SA-18, SA-27, SA-28, SA-30, SA-31].
 Phase staffing in full-time equivalents (FTE) is phase person-hours divided by the product of phase elapsed hours and productive hours per person per elapsed hour [data/5-schedule-basis.csv:SB-016 to SB-045].
 Staffing for each P1 to P4 row is the highest phase FTE in that row, and staffing for the total is the highest phase FTE across the program.
 Both exclude phases without charged files.
-Calculations use the productivity rates as stored in the assumptions table, without rounding intermediate results.
-The sum of the displayed parts can differ from the displayed total in the last digit.
+Calculations use the stored productivity rates and do not round intermediate results.
+Published hours and FTE have up to two decimal places, and compression four (two as a percentage).
+Low values round down, high values up and expected values to the nearest, with ties to even.
+Expected role hours round down to hundredths; the hundredths left over go to the largest remainders, with ties in role-table order, so that roles sum to the pod total.
+Other displayed totals can differ from the sum of their parts.
 
 ::: {style="break-inside: avoid;"}
 
-The table ranks the largest swings in total person-hours or total elapsed time when one assumption moves from low to high and the others stay at expected [data/5-schedule-assumptions.csv:SA-01, SA-13, SA-02, SA-06, SA-18, SA-14] [data/5-schedule-basis.csv:SB-028, SB-029, SB-043, SB-044].
+The table ranks the largest swings in total person-hours or total elapsed time when one assumption moves from low to high and the others stay at expected [data/5-schedule-assumptions.csv:SA-01, SA-13, SA-02, SA-14, SA-06, SA-18] [data/5-schedule-basis.csv:SB-028, SB-029, SB-043, SB-044].
 
 | Assumption ID | Assumption | Approach | Change in total |
 | ------------- | -------------------------------- | ---------------- | ----------------------------- |
 | SA-01 | Effort per affected file | Without Blitzy | ESTIMATED 4,394.16 person-hours |
 | SA-13 | Effort per affected file | With Blitzy | ESTIMATED 3,967.8 person-hours |
-| SA-02 | One-stream elapsed time per affected file | Without Blitzy | ESTIMATED 1,842.48 elapsed hours |
-| SA-06 | Parallel streams for PH-5 and PH-6 | Without Blitzy | ESTIMATED 1,690.78 elapsed hours |
-| SA-18 | Parallel streams for PH-5 and PH-6 | With Blitzy | ESTIMATED 1,499.54 elapsed hours |
-| SA-14 | One-stream elapsed time per affected file | With Blitzy | ESTIMATED 1,245 elapsed hours |
+| SA-02 | One-stream elapsed time per affected file | Without Blitzy | ESTIMATED 3,480.24 elapsed hours |
+| SA-14 | One-stream elapsed time per affected file | With Blitzy | ESTIMATED 1,938.62 elapsed hours |
+| SA-06 | Parallel streams for PH-5 and PH-6 | Without Blitzy | ESTIMATED 1,502.91 elapsed hours |
+| SA-18 | Parallel streams for PH-5 and PH-6 | With Blitzy | ESTIMATED 1,405.82 elapsed hours |
 
 Replace the effort and elapsed time per affected file first with observations from comparable work, then confirm the independent cross-cutting queues and reviewer capacity for both approaches.
 
@@ -440,9 +444,9 @@ Both exclude phases without charged files.
 | ------------------ | -------------------------------- | ------------------ | -------------------------------- |
 | P1 Proof slice | Elapsed: ESTIMATED 90.78 (54.18 to 156.54) h; staffing: ESTIMATED 1.59 (0.43 to 5.31) FTE | ESTIMATED 108.36 (57.42 to 186.66) | PH-1 through M-01: cluster certificate SPI, fresh bidirectional mutual TLS, membership and cache evidence. |
 | P2 Representative component | Elapsed: ESTIMATED 30.26 (9.03 to 52.18) h; staffing: ESTIMATED 1.59 (0.43 to 10.61) FTE | ESTIMATED 36.12 (19.14 to 62.22) | PH-2 and PH-3 through M-03: PER dispositions, capacity, parity and rollback. |
-| P3 Domain waves | Elapsed: ESTIMATED 385.82 (125.66 to 1,226.23) h; staffing: ESTIMATED 3.18 (0.43 to 21.21) FTE | ESTIMATED 848.82 (449.79 to 1,462.17) | PH-4.1 to PH-4.5 through M-08: component treatments and partner gates. |
-| P4 Cross-cutting and completion | Elapsed: ESTIMATED 1,127.18 (336.36 to 3,887.41) h; staffing: ESTIMATED 3.18 (0.43 to 21.21) FTE | ESTIMATED 2,690.94 (1,425.93 to 4,635.39) | PH-5 and PH-6 through M-10: joint migration, defaults and final reconciliation. |
-| Total | Elapsed: ESTIMATED 1,634.04 (525.24 to 5,322.36) h; peak staffing: ESTIMATED 3.18 (0.43 to 21.21) FTE | ESTIMATED 3,684.24 (1,952.28 to 6,346.44) | Full codebase through M-10. |
+| P3 Domain waves | Elapsed: ESTIMATED 711.11 (195.65 to 1,226.23) h; staffing: ESTIMATED 1.59 (0.43 to 15.91) FTE | ESTIMATED 848.82 (449.79 to 1,462.17) | PH-4.1 to PH-4.5 through M-08: component treatments and partner gates. |
+| P4 Cross-cutting and completion | Elapsed: ESTIMATED 2,254.37 (448.49 to 3,887.41) h; staffing: ESTIMATED 1.59 (0.43 to 15.91) FTE | ESTIMATED 2,690.94 (1,425.93 to 4,635.39) | PH-5 and PH-6 through M-10: joint migration, defaults and final reconciliation. |
+| Total | Elapsed: ESTIMATED 3,086.52 (707.35 to 5,322.36) h; peak staffing: ESTIMATED 1.59 (0.43 to 15.91) FTE | ESTIMATED 3,684.24 (1,952.28 to 6,346.44) | Full codebase through M-10. |
 
 :::
 
@@ -466,9 +470,9 @@ Both exclude phases without charged files.
 | --------------- | ------------------------------- | --------------- | --------------------------------------- |
 | P1 Proof slice | Elapsed: ESTIMATED 75.48 (48.18 to 138) h; staffing: ESTIMATED 1.64 (0.43 to 5.37) FTE | ESTIMATED 93.06 (51.42 to 168.12) | PH-1 through M-01: qualify the TLS authentication profile and exact implementations; verify the new chain, membership, cache operation and rollback. |
 | P2 Representative component | Elapsed: ESTIMATED 25.16 (8.03 to 46) h; staffing: ESTIMATED 1.64 (0.43 to 10.74) FTE | ESTIMATED 31.02 (17.14 to 56.04) | PH-2 and PH-3 through M-03: resolve PER parameters and priority work, apply remaining treatments and verify capacity, parity and rollback. |
-| P3 Domain waves | Elapsed: ESTIMATED 320.79 (111.75 to 1,081) h; staffing: ESTIMATED 3.29 (0.43 to 21.48) FTE | ESTIMATED 728.97 (402.79 to 1,316.94) | PH-4.1 to PH-4.5 through M-08: migrate domain work and capture prerequisites. |
-| P4 Cross-cutting and completion | Elapsed: ESTIMATED 624.81 (239.29 to 3,427) h; staffing: ESTIMATED 4.93 (0.43 to 26.85) FTE | ESTIMATED 2,310.99 (1,276.93 to 4,174.98) | PH-5 and PH-6 through M-10: verify trust and peer gates, retire defaults and reconcile. |
-| Total | Elapsed: ESTIMATED 1,046.24 (407.25 to 4,692) h; peak staffing: ESTIMATED 4.93 (0.43 to 26.85) FTE | ESTIMATED 3,164.04 (1,748.28 to 5,716.08) | Full codebase through M-10 against the same acceptance evidence. |
+| P3 Domain waves | Elapsed: ESTIMATED 591.26 (173.98 to 1,081) h; staffing: ESTIMATED 1.64 (0.43 to 16.11) FTE | ESTIMATED 728.97 (402.79 to 1,316.94) | PH-4.1 to PH-4.5 through M-08: migrate domain work and capture prerequisites. |
+| P4 Cross-cutting and completion | Elapsed: ESTIMATED 937.21 (299.11 to 3,427) h; staffing: ESTIMATED 3.29 (0.43 to 21.48) FTE | ESTIMATED 2,310.99 (1,276.93 to 4,174.98) | PH-5 and PH-6 through M-10: verify trust and peer gates, retire defaults and reconcile. |
+| Total | Elapsed: ESTIMATED 1,629.11 (529.31 to 4,692) h; peak staffing: ESTIMATED 3.29 (0.43 to 21.48) FTE | ESTIMATED 3,164.04 (1,748.28 to 5,716.08) | Full codebase through M-10 against the same acceptance evidence. |
 
 ### Program milestones by sequence step
 
@@ -501,13 +505,13 @@ Finishes are cumulative elapsed hours through each milestone [data/5-schedule-ba
 | M-01 | 1 | Proof slice | ESTIMATED 75.48 (48.18 to 138) h | ESTIMATED 90.78 (54.18 to 156.54) h | After G1, record the cluster exchange in [Proposed proof slice](#proposed-proof-slice): fresh mutual TLS in both roles, validated new chain, expected membership and cache operation, with trust refusal, capacity and rollback evidence. |
 | M-02 | 2 | Sample first pass | ESTIMATED 75.48 (48.18 to 138) h | ESTIMATED 90.78 (54.18 to 156.54) h | Record PER Band 1 and parameter-resolution dispositions and remaining scoped gates. |
 | M-03 | 3 | Sample remainder | ESTIMATED 100.64 (56.21 to 184) h | ESTIMATED 121.04 (63.21 to 208.72) h | PH-3: Close the first project with PER parity (T-47), complete-message capacity and rollback (T-32); record applicable hybrid, rotation and partner results, with pending work and exceptions separate from passes. |
-| M-04 | 4 | Protocols and identity | ESTIMATED 320.79 (126.47 to 989) h | ESTIMATED 385.82 (142.22 to 1,121.87) h | PH-4.1: Record protocol and credential treatments and prerequisites for PH-5; record complete encoded message sizes, effective limits and fit at applicable boundaries, with approved scoped exceptions and pending work separate from passes. |
-| M-05 | 5 | Server platform | ESTIMATED 371.11 (142.53 to 1,081) h | ESTIMATED 446.34 (160.28 to 1,226.23) h | PH-4.2: Record Quarkus runtime and connector treatments, agreed compatibility, release prerequisites and rollback evidence; record approved scoped exceptions and pending work separately from passes. |
-| M-06 | 6 | User interfaces | ESTIMATED 402.56 (155.91 to 1,196) h | ESTIMATED 484.16 (175.33 to 1,356.68) h | Record console hardening, supported policy and key-administration checks, and user-visible parity. |
-| M-07 | 7 | Identity integration | ESTIMATED 421.43 (167.96 to 1,265) h | ESTIMATED 506.86 (188.87 to 1,434.95) h | Record work dispositions and directory and broker peer prerequisites. |
-| M-08 | 8 | Cluster operations | ESTIMATED 421.43 (167.96 to 1,265) h | ESTIMATED 506.86 (188.87 to 1,434.95) h | Record work dispositions and Operator prerequisites. |
-| M-09 | 9 | Cross-cutting | ESTIMATED 1,046.24 (407.25 to 4,692) h | ESTIMATED 1,634.04 (525.24 to 5,322.36) h | Record profile, provider, certificate, custody, capacity and per-peer outcomes without passing open gates; qualify each FIPS WebAuthn rollout profile separately from the scoped non-FIPS enrollment. |
-| M-10 | 10 | Completion | ESTIMATED 1,046.24 (407.25 to 4,692) h | ESTIMATED 1,634.04 (525.24 to 5,322.36) h | PH-6/G7: Use T-48 to reconcile the pinned release census, search coverage, class evidence and baseline and new asset dispositions to the closing CBOM and exception register, with no unexplained omissions; review agility and retirement evidence and close or renew exceptions, keeping only active approved scopes; withhold release if any criterion is unmet, including a missing AC-04 counterparty pass or a failed or unknown AC-05 limit, neither of which an exception can satisfy. |
+| M-04 | 4 | Protocols and identity | ESTIMATED 540.94 (149.89 to 989) h | ESTIMATED 650.59 (168.56 to 1,121.87) h | PH-4.1: Record protocol and credential treatments and prerequisites for PH-5; record complete encoded message sizes, effective limits and fit at applicable boundaries, with approved scoped exceptions and pending work separate from passes. |
+| M-05 | 5 | Server platform | ESTIMATED 591.26 (165.95 to 1,081) h | ESTIMATED 711.11 (186.62 to 1,226.23) h | PH-4.2: Record Quarkus runtime and connector treatments, agreed compatibility, release prerequisites and rollback evidence; record approved scoped exceptions and pending work separately from passes. |
+| M-06 | 6 | User interfaces | ESTIMATED 654.16 (206.1 to 1,196) h | ESTIMATED 786.76 (231.77 to 1,356.68) h | Record console hardening, supported policy and key-administration checks, and user-visible parity. |
+| M-07 | 7 | Identity integration | ESTIMATED 691.9 (230.19 to 1,265) h | ESTIMATED 832.15 (258.86 to 1,434.95) h | Record work dispositions and directory and broker peer prerequisites. |
+| M-08 | 8 | Cluster operations | ESTIMATED 691.9 (230.19 to 1,265) h | ESTIMATED 832.15 (258.86 to 1,434.95) h | Record work dispositions and Operator prerequisites. |
+| M-09 | 9 | Cross-cutting | ESTIMATED 1,629.11 (529.31 to 4,692) h | ESTIMATED 3,086.52 (707.35 to 5,322.36) h | Record profile, provider, certificate, custody, capacity and per-peer outcomes without passing open gates; qualify each FIPS WebAuthn rollout profile separately from the scoped non-FIPS enrollment. |
+| M-10 | 10 | Completion | ESTIMATED 1,629.11 (529.31 to 4,692) h | ESTIMATED 3,086.52 (707.35 to 5,322.36) h | PH-6/G7: Use T-48 to reconcile the pinned release census, search coverage, class evidence and baseline and new asset dispositions to the closing CBOM and exception register, with no unexplained omissions; review agility and retirement evidence and close or renew exceptions, keeping only active approved scopes; withhold release if any criterion is unmet, including a missing AC-04 counterparty pass or a failed or unknown AC-05 limit, neither of which an exception can satisfy. |
 
 :::
 
@@ -524,13 +528,13 @@ The chart and table report cumulative finishes in elapsed hours [data/5-schedule
 | M-01 | ESTIMATED 90.78 (54.18 to 156.54) h | ESTIMATED 75.48 (48.18 to 138) h |
 | M-02 | ESTIMATED 90.78 (54.18 to 156.54) h | ESTIMATED 75.48 (48.18 to 138) h |
 | M-03 | ESTIMATED 121.04 (63.21 to 208.72) h | ESTIMATED 100.64 (56.21 to 184) h |
-| M-04 | ESTIMATED 385.82 (142.22 to 1,121.87) h | ESTIMATED 320.79 (126.47 to 989) h |
-| M-05 | ESTIMATED 446.34 (160.28 to 1,226.23) h | ESTIMATED 371.11 (142.53 to 1,081) h |
-| M-06 | ESTIMATED 484.16 (175.33 to 1,356.68) h | ESTIMATED 402.56 (155.91 to 1,196) h |
-| M-07 | ESTIMATED 506.86 (188.87 to 1,434.95) h | ESTIMATED 421.43 (167.96 to 1,265) h |
-| M-08 | ESTIMATED 506.86 (188.87 to 1,434.95) h | ESTIMATED 421.43 (167.96 to 1,265) h |
-| M-09 | ESTIMATED 1,634.04 (525.24 to 5,322.36) h | ESTIMATED 1,046.24 (407.25 to 4,692) h |
-| M-10 | ESTIMATED 1,634.04 (525.24 to 5,322.36) h | ESTIMATED 1,046.24 (407.25 to 4,692) h |
+| M-04 | ESTIMATED 650.59 (168.56 to 1,121.87) h | ESTIMATED 540.94 (149.89 to 989) h |
+| M-05 | ESTIMATED 711.11 (186.62 to 1,226.23) h | ESTIMATED 591.26 (165.95 to 1,081) h |
+| M-06 | ESTIMATED 786.76 (231.77 to 1,356.68) h | ESTIMATED 654.16 (206.1 to 1,196) h |
+| M-07 | ESTIMATED 832.15 (258.86 to 1,434.95) h | ESTIMATED 691.9 (230.19 to 1,265) h |
+| M-08 | ESTIMATED 832.15 (258.86 to 1,434.95) h | ESTIMATED 691.9 (230.19 to 1,265) h |
+| M-09 | ESTIMATED 3,086.52 (707.35 to 5,322.36) h | ESTIMATED 1,629.11 (529.31 to 4,692) h |
+| M-10 | ESTIMATED 3,086.52 (707.35 to 5,322.36) h | ESTIMATED 1,629.11 (529.31 to 4,692) h |
 
 :::
 
@@ -539,6 +543,8 @@ The chart and table report cumulative finishes in elapsed hours [data/5-schedule
 The main chart panel and the phase-and-domain table show sized person-hours [data/5-schedule-basis.csv:Person-hours by phase and domain].
 The smaller phases repeat phase totals rather than adding to them [data/5-schedule-basis.csv:Smaller phases].
 In the sized schedule, zero effort or elapsed time means the phase charges no new file, not that it requires no work [data/5-schedule-basis.csv:SB-079, SB-094, SB-109 to SB-123].
+Phase and domain pairs that the chart and table omit have zero sized effort because they charge no files.
+This includes PH-3 / Protocols and identity (WI-497) in both approaches; see [Technical governance](#technical-governance) for the separate estimates [data/5-backlog.csv:WI-497] [data/5-schedule-basis.csv:SB-132, SB-133].
 The symbol `*` marks a conditional row in the chart and tables.
 
 ![ESTIMATED person-hours by phase and domain: bars show expected effort, and lines show the low-to-high ranges, including detail panels for smaller phases and technical governance](charts/5-person-hours.svg)
@@ -607,9 +613,9 @@ Negative compression means the value with Blitzy is higher.
 | ---------------------- | ------------------------ | ------------------------ | ------------------------------ |
 | Benchmark slice | ESTIMATED 15.13 (9.03 to 26.09) h | ESTIMATED 12.58 (8.03 to 23) h | ESTIMATED 16.85% (-154.71% to 69.23%) |
 | First project | ESTIMATED 121.04 (63.21 to 208.72) h | ESTIMATED 100.64 (56.21 to 184) h | ESTIMATED 16.85% (-191.1% to 73.07%) |
-| Full codebase | ESTIMATED 1,634.04 (525.24 to 5,322.36) h | ESTIMATED 1,046.24 (407.25 to 4,692) h | ESTIMATED 35.97% (-793.3% to 92.35%) |
+| Full codebase | ESTIMATED 3,086.52 (707.35 to 5,322.36) h | ESTIMATED 1,629.11 (529.31 to 4,692) h | ESTIMATED 47.22% (-563.33% to 90.06%) |
 | Total sized engineering hours | ESTIMATED 3,684.24 (1,952.28 to 6,346.44) person-hours | ESTIMATED 3,164.04 (1,748.28 to 5,716.08) person-hours | ESTIMATED 14.12% (-192.79% to 72.46%) |
-| Peak engineering staffing | ESTIMATED 3.18 (0.43 to 21.21) FTE | ESTIMATED 4.93 (0.43 to 26.85) FTE | ESTIMATED -54.93% (-6,120% to 97.94%) |
+| Peak engineering staffing | ESTIMATED 1.59 (0.43 to 15.91) FTE | ESTIMATED 3.29 (0.43 to 21.48) FTE | ESTIMATED -106.58% (-4,876% to 97.25%) |
 
 ## First project scope
 

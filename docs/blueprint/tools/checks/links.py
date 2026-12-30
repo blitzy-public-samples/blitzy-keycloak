@@ -4,9 +4,12 @@ import json
 import os
 import re
 import subprocess
-from ctypes import byref, c_int, create_string_buffer
+from collections import defaultdict
+from contextlib import ExitStack
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+
+from checks._pdf_extract import staged_pdf
 
 TITLE = "Markdown and PDF links"
 RULES, DESIGN, REQUIREMENTS, PLAN = (
@@ -220,80 +223,9 @@ def markdown(pandoc, root, errors):
     return siblings
 
 
-def check_pdf_action_structure(path, errors):
-    from pypdf import PdfReader
-    from pypdf.generic import ArrayObject, DictionaryObject, NullObject, StreamObject
-
-    # PDFium exposes the primary action, not its dictionary or chained actions.
-    with path.open("rb") as stream:
-        for number, page in enumerate(PdfReader(stream, strict=True).pages, 1):
-            if "/Annots" not in page:
-                continue
-            annotations = page["/Annots"]
-            if isinstance(annotations, NullObject):
-                continue
-            if not isinstance(annotations, ArrayObject):
-                raise ValueError(f"page {number}: invalid PDF annotation list")
-            for index, reference in enumerate(annotations, 1):
-                annotation = reference.get_object()
-                if not isinstance(annotation, DictionaryObject) or isinstance(annotation, StreamObject):
-                    raise ValueError(f"page {number}:annotation {index}: invalid PDF annotation dictionary")
-                if "/Subtype" not in annotation or annotation["/Subtype"] != "/Link":
-                    continue
-                location = f"{path.name}:page {number}:annotation {index}"
-                if "/AA" in annotation:
-                    errors.append(f"{location}: additional PDF link actions (/AA) are not supported")
-                if "/A" not in annotation:
-                    continue
-                action = annotation["/A"]
-                if isinstance(action, NullObject):
-                    continue
-                if not isinstance(action, DictionaryObject) or isinstance(action, StreamObject):
-                    errors.append(f"{location}: PDF link /A must be a single action dictionary")
-                elif "/Next" in action:
-                    errors.append(f"{location}: chained PDF link actions (/Next) are not supported")
-
-
-def action_address(getter, *args):
-    size = getter(*args, None, 0)
-    if size <= 1:
-        raise ValueError("link action has no target")
-    buffer = create_string_buffer(size)
-    if getter(*args, buffer, size) != size:
-        raise ValueError("cannot read link action target")
-    return buffer.raw[:-1].decode("utf-8")
-
-
-def valid_destination(document, raw, destination):
-    return destination and 0 <= raw.FPDFDest_GetDestPageIndex(document, destination) < len(document)
-
-
-def pdf_links(document, raw, source, errors):
-    for number, page in enumerate(document, 1):
-        try:
-            position, link = c_int(), raw.FPDF_LINK()
-            while raw.FPDFLink_Enumerate(page, byref(position), byref(link)):
-                action = raw.FPDFLink_GetAction(link)
-                kind = raw.FPDFAction_GetType(action) if action else None
-                try:
-                    if kind == raw.PDFACTION_URI:
-                        yield number, False, action_address(raw.FPDFAction_GetURIPath, document, action)
-                    elif kind in (raw.PDFACTION_REMOTEGOTO, raw.PDFACTION_LAUNCH):
-                        yield number, True, action_address(raw.FPDFAction_GetFilePath, action)
-                    elif kind is None or kind == raw.PDFACTION_GOTO:
-                        if not valid_destination(document, raw, raw.FPDFLink_GetDest(document, link)):
-                            raise ValueError("internal PDF destination does not exist")
-                    else:
-                        raise ValueError(f"unsupported PDF link action (PDFium type {kind})")
-                except ValueError as exc:
-                    errors.append(f"{source}:page {number}: {exc}")
-        finally:
-            page.close()
-
-
-def pdf_siblings(root, source, documents, raw, errors):
+def pdf_siblings(root, source, links, destinations, errors):
     siblings = {}
-    for page, file_spec, address in pdf_links(documents[source], raw, source, errors):
+    for page, file_spec, address in links:
         location = f"{source}:page {page}"
         try:
             resolved = resolve_target(root, source, address, file_spec=file_spec)
@@ -309,11 +241,7 @@ def pdf_siblings(root, source, documents, raw, errors):
                 raise ValueError(f"sibling target must be a portable relative URI: {address!r}")
             fragment = sibling_fragment(uri, address)
             if fragment:
-                target_pdf = documents.get(target)
-                if target_pdf is None or not valid_destination(
-                    target_pdf, raw, raw.FPDF_GetNamedDestByName(target_pdf, fragment.encode())
-                ):
-                    errors.append(f"{location}: named destination does not exist: {address!r}")
+                destinations[target].append((fragment, location, address))
             if target != source:
                 siblings[(target, fragment)] = page
         except (OSError, ValueError) as exc:
@@ -350,55 +278,64 @@ def check_summary(root, counts, errors):
                       "(total, section, whole document)")
 
 
+def check_named_destinations(documents, destinations, errors):
+    for target, references in destinations.items():
+        if target not in documents:
+            continue  # Its extraction already failed; there is no trustworthy destination evidence.
+        names = sorted({fragment for fragment, _, _ in references})
+        try:
+            available = documents[target].named_destinations(names)
+        except ValueError as exc:
+            errors.append(str(exc))
+            continue
+        missing = {name for name, exists in zip(names, available, strict=True) if not exists}
+        for fragment, location, address in references:
+            if fragment in missing:
+                errors.append(f"{location}: named destination does not exist: {address!r}")
+
+
 def run(root: Path) -> list[str]:
     try:
-        import pypdfium2 as pdfium
-        from pypdfium2 import raw
-    except ImportError:
-        return ["tools/checks/links.py: missing pypdfium2==4.30.0; use $BLUEPRINT_TOOLCHAIN/venv"]
-    try:
-        from pypdf.errors import PdfReadError
-    except ImportError:
-        return ["tools/checks/links.py: missing pypdf==6.7.0; use $BLUEPRINT_TOOLCHAIN/venv"]
-    location = os.environ.get("BLUEPRINT_TOOLCHAIN")
-    if not location:
-        return ["BLUEPRINT_TOOLCHAIN is not set; run tools/setup_toolchain.sh first"]
-    pandoc = Path(location).expanduser().resolve() / "pandoc/bin/pandoc"
-    if not pandoc.is_file():
-        return ["missing $BLUEPRINT_TOOLCHAIN/pandoc/bin/pandoc; run tools/setup_toolchain.sh first"]
+        location = os.environ.get("BLUEPRINT_TOOLCHAIN")
+        pandoc = Path(location).expanduser().resolve() / "pandoc/bin/pandoc" if location else None
+        if not pandoc or not pandoc.is_file():
+            raise ValueError("missing $BLUEPRINT_TOOLCHAIN/pandoc/bin/pandoc")
+    except (OSError, ValueError, RuntimeError) as exc:
+        return [f"{name}: {exc}; run tools/setup_toolchain.sh first" for name in DOCUMENTS]
     root = root.resolve()
     errors = []
     documents = {}
+    destinations = defaultdict(list)
     try:
         expected = markdown(pandoc, root, errors)
-        for source in FROZEN_SIBLINGS:
-            try:
-                path = package_file(root, source, source)
-                check_pdf_action_structure(path, errors)
-                documents[source] = pdfium.PdfDocument(path)
-            except (OSError, ValueError, PdfReadError, pdfium.PdfiumError) as exc:
-                errors.append(f"{source}: cannot read links: {exc}")
         found = {}
-        for name, links in expected.items():
-            source = Path(name).with_suffix(".pdf").name
-            if source not in documents:
-                continue
-            actual = pdf_siblings(root, source, documents, raw, errors)
-            found[source] = actual
-            for missing in sorted(links - actual.keys()):
-                errors.append(f"{name}: sibling link missing from {source}: {missing}")
-            for extra in sorted(actual.keys() - links):
-                errors.append(f"{source}:page {actual[extra]}: sibling link not in Markdown: {extra}")
-            check_frozen_siblings(source, actual.keys(), errors)
+        with ExitStack() as snapshots:
+            for name, links in expected.items():
+                source = Path(name).with_suffix(".pdf").name
+                try:
+                    pdf = snapshots.enter_context(staged_pdf(root / source))
+                    evidence = pdf.links()
+                except ValueError as exc:
+                    errors.append(str(exc))
+                    continue
+                documents[source] = pdf
+                for page, annotation, issue in evidence["issues"]:
+                    at = f"{source}:page {page}" + (f":annotation {annotation}" if annotation else "")
+                    errors.append(f"{at}: {issue}")
+                actual = pdf_siblings(root, source, evidence["links"], destinations, errors)
+                found[source] = actual
+                for missing in sorted(links - actual.keys()):
+                    errors.append(f"{name}: sibling link missing from {source}: {missing}")
+                for extra in sorted(actual.keys() - links):
+                    errors.append(f"{source}:page {actual[extra]}: sibling link not in Markdown: {extra}")
+                check_frozen_siblings(source, actual.keys(), errors)
+            check_named_destinations(documents, destinations, errors)
         total = sum(len(links) for links in found.values())
         sections = sum(bool(fragment) for links in found.values() for _, fragment in links)
         without_sections = total - sections
         check_summary(root, (total, sections, without_sections), errors)
         print(f"PDF sibling links: {total} distinct by source document and target; "
               f"{sections} with a section; {without_sections} without a section")
-    except (OSError, UnicodeError, ValueError, pdfium.PdfiumError) as exc:
+    except (OSError, ValueError) as exc:
         errors.append(f"Markdown/PDF links: {exc}")
-    finally:
-        for document in documents.values():
-            document.close()
     return errors

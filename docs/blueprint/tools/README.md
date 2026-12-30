@@ -1,7 +1,16 @@
 # Blueprint tools
 
-Run the commands from the repository root in a checkout with full Git history, not a shallow clone or a source archive.
-The checks read one pinned commit, `ce60841c614732531770409d53d214b48e085335`.
+Run the commands from the repository root in a Git checkout, not a source archive.
+The following checks require two pinned commits:
+
+- `ce60841c614732531770409d53d214b48e085335` (analyzed source): `asset_rows` and `citations` resolve source evidence, and `write_set` checks the repository write boundary.
+- `5aa709d02434770f3acfbf4cc863d52814884566` (protected package): `asset_rows` identifies unchanged CBOM rows for review, and `write_set` checks the frozen CSVs.
+
+Check each object locally with `git --no-replace-objects cat-file -e '<commit>^{commit}'`, replacing `<commit>` with the full ID.
+If a pin is missing from a shallow checkout, run `git fetch --unshallow origin`, substituting the remote that serves the required history if it is not `origin`.
+If the pin is still missing, fetch a branch or tag that contains it from a remote that serves that history.
+After a squash merge, no branch or tag may contain the protected package; fetch it by ID with `git fetch origin 5aa709d02434770f3acfbf4cc863d52814884566`.
+Verify the object again before rerunning the checks.
 
 ## Rendering prerequisites
 
@@ -90,7 +99,7 @@ python3 docs/blueprint/tools/validate.py
 
 ## What the checks verify
 
-`rendering` parses PDFs in the sandbox; `links`, `trace`, and `estimates` read PDFs outside that sandbox.
+`rendering`, `links`, `trace`, and `estimates` parse PDFs in the bounded, networkless worker sandbox.
 
 - `asset_rows` checks canonical IDs and order, scope and class, cited defaults for `ASSUMED` values, risk scores and anchors, and agility metadata.
   `REVIEW` lines flag unchanged inventory rows whose classification the recorded metadata does not substantiate; they are not passes on the underlying evidence or permission to change those rows.
@@ -128,5 +137,6 @@ python3 docs/blueprint/tools/validate.py
   Read the prose for factual context and assess any flagged text.
 - `trace` checks that the selected qualifying production asset joins its replacement family, design element, requirement, and work item within each document's worked example, in Markdown and PDF.
   If no qualifying asset exists, the examples must say the slice is unavailable; neither result shows that migration or tests have run.
-- `write_set` checks the package manifest and repository write boundary, freezes the delivered allocation and sizing files and inventory classes, and preserves asset, work item, exception, and requirement counts and IDs.
+- `write_set` checks the package manifest and repository write boundary, and requires the canonical CBOM, backlog, traceability, allocation, and sizing CSVs to match the protected package byte for byte.
+  It names missing, unexpected, and changed records and changed fields, including scope changes that alter the membership of the 802 production `UNKNOWN` assets.
   It does not establish that those baseline records are complete or correct.

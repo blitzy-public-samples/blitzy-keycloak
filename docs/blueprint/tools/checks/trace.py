@@ -6,6 +6,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from checks._inventory import COMPONENTS, markdown_tables
+from checks._pdf_extract import page_text
 
 TITLE = "End-to-end trace"
 CBOM = "data/2-cbom.csv"
@@ -246,16 +247,12 @@ def choose_trace(root, assets, slice_key):
 
 def run(root: Path) -> list[str]:
     try:
-        import pypdfium2 as pdfium
-    except ImportError:
-        return ["tools/checks/trace.py: missing pypdfium2==4.30.0; use $BLUEPRINT_TOOLCHAIN/venv"]
-    try:
-        return _check(root, pdfium)
+        return _check(root)
     except (OSError, UnicodeError, csv.Error, ValueError) as exc:
         return [str(exc)]
 
 
-def _check(root, pdfium):
+def _check(root):
     assets = {row["asset_id"]: row for row in rows(
         root, CBOM, "asset_id row_type scope_tag class accountable_component family_id"
     ) if row["row_type"] == "asset" and row["scope_tag"] == "PROD"
@@ -286,13 +283,11 @@ def _check(root, pdfium):
         file = Path(name).with_suffix(".pdf")
         location = f"{file}: {heading}"
         try:
-            section = prose(pdf_section(root / file, pdfium, heading, following))
+            section = prose(pdf_section(file.name, page_text(root / file), heading, following))
             if chain:
                 verify_pdf_chain(name, location, section, chain)
             else:
                 verify_unavailable(section, location, sample, candidates)
-        except (OSError, pdfium.PdfiumError) as exc:
-            errors.append(f"{location}: could not read rendered text: {exc}")
         except ValueError as exc:
             errors.append(str(exc))
     if not errors:
@@ -370,33 +365,21 @@ def verify_unavailable(text, location, sample, candidates):
         raise ValueError(f"{location}: unavailable worked example must name candidates {', '.join(sorted(candidates))}")
 
 
-def pdf_section(path, pdfium, title, following):
-    document = pdfium.PdfDocument(path)
+def pdf_section(name, page_texts, title, following):
     pages = []
-    try:
-        for page in document:
-            try:
-                text = page.get_textpage()
-                try:
-                    data = text.get_text_bounded().replace("\u00ad", "").replace("\x02", "-")
-                    lines = data.splitlines()
-                    # Page footers can interrupt a wrapped heading, sentence or ID.
-                    if lines and re.fullmatch(r"Keycloak .+\s[0-9]+ / [0-9]+", lines[-1].strip()):
-                        lines.pop()
-                    pages.append("\n".join(lines))
-                finally:
-                    text.close()
-            finally:
-                page.close()
-    finally:
-        document.close()
+    for data in page_texts:
+        lines = data.replace("\u00ad", "").replace("\x02", "-").splitlines()
+        # Page footers can interrupt a wrapped heading, sentence or ID.
+        if lines and re.fullmatch(r"Keycloak .+\s[0-9]+ / [0-9]+", lines[-1].strip()):
+            lines.pop()
+        pages.append("\n".join(lines))
     text = "\n".join(pages)
     anchors = list(re.finditer(rf"^[ \t]*{heading_pattern(title)}[ \t]*$", text, re.MULTILINE | re.IGNORECASE))
     if len(anchors) != 1:
         problem = "missing" if not anchors else "duplicate"
-        raise ValueError(f"{path.name}: {problem} '{title}' worked-example heading")
+        raise ValueError(f"{name}: {problem} '{title}' worked-example heading")
     example = text[anchors[0].end():]
     end = re.search(rf"^[ \t]*{heading_pattern(following)}[ \t]*$", example, re.MULTILINE | re.IGNORECASE)
     if not end:
-        raise ValueError(f"{path.name}: missing '{following}' heading after '{title}'")
+        raise ValueError(f"{name}: missing '{following}' heading after '{title}'")
     return example[:end.start()]

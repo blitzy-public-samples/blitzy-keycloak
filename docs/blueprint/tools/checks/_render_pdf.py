@@ -46,7 +46,7 @@ def _stage_file(source: Path, destination: Path) -> None:
             if remaining or (info.st_size, info.st_mtime_ns, info.st_ctime_ns) != (
                 after.st_size, after.st_mtime_ns, after.st_ctime_ns
             ):
-                raise ValueError(f"{source}: file changed while staging the PDF comparison")
+                raise ValueError(f"{source}: file changed while staging the PDF")
         destination.chmod(0o644)
 
 

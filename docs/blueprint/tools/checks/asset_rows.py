@@ -63,10 +63,13 @@ RSA_ALGORITHM = re.compile(
 
 def git_blob(spec: str) -> bytes:
     """Read an immutable Git object, never a source file in the working tree."""
-    result = subprocess.run(
-        ["git", "--no-replace-objects", "-C", str(Path(__file__).resolve().parent), "cat-file", "blob", spec],
-        capture_output=True, check=False,
-    )
+    try:
+        result = subprocess.run(
+            ["git", "--no-replace-objects", "-C", str(Path(__file__).resolve().parent), "cat-file", "blob", spec],
+            capture_output=True, check=False, timeout=30,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise ValueError(f"cannot read Git evidence {spec}: {exc}") from exc
     if result.returncode:
         raise ValueError(f"cannot read Git evidence {spec}: {result.stderr.decode(errors='replace').strip()}")
     return result.stdout
@@ -563,7 +566,10 @@ def run(root: Path) -> list[str]:
         elif (expected := determined_class(row)) != classification:
             review = classification_review(row, expected)
             if review and frozen is None:
-                frozen = delivered_assets()
+                try:
+                    frozen = delivered_assets()
+                except ValueError as exc:
+                    return [*failures, f"{CBOM}: cannot review unchanged rows against the protected package: {exc}"]
             # The directive freezes the delivered inventory. Do not transfer its review allowance
             # to a modified row, even one that retains the original ID.
             if review and frozen is not None and frozen.get(identifier) == row:
