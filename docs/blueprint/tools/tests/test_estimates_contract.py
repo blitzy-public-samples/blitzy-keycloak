@@ -75,6 +75,40 @@ class EstimatesContractTest(unittest.TestCase):
                 self.assertIn(f"{estimates.BASIS}:1: missing canonical row; expected basis_id {sid!r}, "
                               "found no row with that ID", errors)
 
+    def test_schedule_disclosure_contract(self):
+        # Exercise the published statement and benchmark opening without unrelated roadmap prose.
+        source = (TOOLS.parent / estimates.DOC).read_text(encoding="utf-8")
+        source = source.partition("\n## Without Blitzy roadmap (traditional GSI delivery)\n")[0]
+        visible = ("The schedule estimates are based on stated assumptions; see the "
+                   "planning estimate statement in Implementation sequencing for their limits.")
+        heading = "## Codebase boundary and benchmark\n\n"
+        opening = source.split(heading, 1)[1].splitlines()[0]
+        cases = (
+            ("canonical", opening, None),
+            ("bare pointer", ("See the [planning estimate statement in Implementation sequencing]"
+                              "(#implementation-sequencing) for how to interpret the schedule."),
+             "assumption-based disclosure cross-reference"),
+            ("misplaced", f"Both approaches use the same footprint.\n{opening}",
+             "unexpected or repeated schedule disclosure cross-reference"),
+            ("duplicate statement", f"{opening}\n\n{estimates.DISCLOSURE}",
+             "expected exactly one canonical schedule disclosure, found 2"),
+            ("benchmark claim", f"{opening}\n\nThe figures are based on benchmarks.",
+             "altered, repeated or contradictory schedule disclosure"),
+            ("delivery promise", f"{opening}\n\nThe schedule is guaranteed.",
+             "altered, repeated or contradictory schedule disclosure"),
+        )
+        for case, replacement, diagnostic in cases:
+            with self.subTest(case=case):
+                text = source.replace(f"{heading}{opening}\n", f"{heading}{replacement}\n", 1)
+                (self.root / estimates.DOC).write_text(text, encoding="utf-8")
+                errors = []
+                _, _, reference = estimates.check_prose(self.root, errors)
+                if diagnostic is None:
+                    self.assertEqual(errors, [])
+                    self.assertEqual(reference, visible)
+                else:
+                    self.assertTrue(any(diagnostic in error for error in errors), errors)
+
     def test_pdf_value_joined_to_the_preceding_cell_is_recognized(self):
         source = [(1, "| M-03* | ESTIMATED 36.12 (19.14 to 62.22) person-hours | to be verified (Unavailable input.) |"),
                   (2, "| M-05* | ESTIMATED 72.24 (38.28 to 124.44) person-hours | to be verified (Unavailable input.) |")]

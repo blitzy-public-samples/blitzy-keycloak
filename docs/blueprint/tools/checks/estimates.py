@@ -64,12 +64,9 @@ DISCLOSURE_CLAIM = re.compile(
     r"we\s+(?:will|shall)\s+meet\s+(?:the|this|our)\s+(?:delivery\s+)?(?:schedule|timeline|dates?))\b",
     re.IGNORECASE,
 )
-DISCLOSURE_REFERENCE = re.compile(
-    r"(?:See|Refer to) (?:\[Implementation sequencing\]\(#implementation-sequencing\) for "
-    r"(?:how to interpret (?:the|these) (?:planning )?estimates|"
-    r"the (?:(?:(?:schedule|planning)[ -])?estimates?[ -])?(?:qualification|statement|disclaimer|disclosure))|"
-    r"the \[planning estimate statement in Implementation sequencing\]\(#implementation-sequencing\) "
-    r"for how to interpret the schedule)\."
+DISCLOSURE_REFERENCE = (
+    "The schedule estimates are based on stated assumptions; see the "
+    "[planning estimate statement in Implementation sequencing](#implementation-sequencing) for their limits."
 )
 IMAGE = re.compile(r"!\[([^\]]*)\]\(charts/(5-[\w-]+\.svg)\)")
 CITATION = re.compile(r"\[(?:[^\[\]]+\.[\w-]+):[^\]]+\]")
@@ -510,12 +507,15 @@ def check_prose(root, errors):
     working_week = working_week_assumption(root, errors)
     working_week_lines = []
     disclosures = []
-    first_estimate = None
+    first_estimate = benchmark_opening = None
     for line, text in enumerate(lines, 1):
         loc = f"{DOC}:{line}"
         if text.startswith("## "):
             section = text[3:].strip()
             sections.setdefault(section, [])
+            if section == SWING_SECTION:
+                benchmark_opening = next((index for index, candidate in enumerate(lines[line:], line + 1)
+                                          if candidate.strip()), line)
         if text == DISCLOSURE:
             disclosures.append(line)
             following = next((candidate.strip() for candidate in lines[line:] if candidate.strip()), "")
@@ -536,8 +536,8 @@ def check_prose(root, errors):
             check_estimate_cell(figures[name], loc, errors, caption=True)
             continue
         visible = markdown_visible(text)
-        if DISCLOSURE_REFERENCE.fullmatch(text):
-            if section in SECTIONS and not reference:
+        if text == DISCLOSURE_REFERENCE:
+            if section == SWING_SECTION and line == benchmark_opening and not reference:
                 reference = visible
                 continue
             errors.append(f"{loc}: unexpected or repeated schedule disclosure cross-reference")
@@ -590,6 +590,9 @@ def check_prose(root, errors):
     if len(disclosures) != 1:
         errors.append(f"{DOC}:{disclosures[0] if disclosures else 1}: expected exactly one canonical schedule disclosure, "
                       f"found {len(disclosures)}")
+    if not reference:
+        errors.append(f"{DOC}:{benchmark_opening or 1}: open {SWING_SECTION} with the "
+                      "assumption-based disclosure cross-reference")
     if PHASE_FIGURE not in figures:
         errors.append(f"{DOC}:1: missing {PHASE_FIGURE} after the schedule disclosure")
     if disclosures and first_estimate is not None and disclosures[0] >= first_estimate:

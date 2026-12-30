@@ -367,7 +367,7 @@ These milestones record evidence for the applicable subset, not approval of the 
 
 ## Codebase boundary and benchmark
 
-See the [planning estimate statement in Implementation sequencing](#implementation-sequencing) for how to interpret the schedule.
+The schedule estimates are based on stated assumptions; see the [planning estimate statement in Implementation sequencing](#implementation-sequencing) for their limits.
 Both approaches use the same proposed footprint, phase order and acceptance evidence, with one affected file charged once as the unit of extrapolation.
 
 | Constraint or benchmark | Specification and extrapolation implication |
@@ -388,8 +388,11 @@ Gated work starts only after its gate is satisfied, and time spent waiting for a
 
 Phase person-hours are the per-file effort multiplied by that phase's charged files.
 Phase elapsed time is the one-stream elapsed time per file multiplied by those files and divided by the assumed parallel streams; milestone finishes sum elapsed phase values in order.
-Staffing divides phase person-hours by the product of phase elapsed hours and productive hours per person per elapsed hour, and peak staffing is the maximum across phases with charged files [data/5-schedule-basis.csv:SB-016 to SB-045].
-Values are rounded only for display, so the sum of the displayed parts may differ from the displayed total in its last digit.
+Phase staffing in full-time equivalents (FTE) is phase person-hours divided by the product of phase elapsed hours and productive hours per person per elapsed hour [data/5-schedule-basis.csv:SB-016 to SB-045].
+Staffing for each P1 to P4 row is the highest phase FTE in that row, and staffing for the total is the highest phase FTE across the program.
+Both exclude phases without charged files.
+Calculations use the productivity rates as stored in the assumptions table, without rounding intermediate results.
+The sum of the displayed parts can differ from the displayed total in the last digit.
 
 ::: {style="break-inside: avoid;"}
 
@@ -430,6 +433,8 @@ Use dedicated review at each protocol boundary before enabling the new algorithm
 ### Phased codebase schedule and sizing
 
 The timeline gives elapsed hours (h) and staffing in full-time equivalents (FTE) [data/5-schedule-basis.csv:SB-016 to SB-030].
+Each P1 to P4 row shows the highest phase FTE in that row, and the total shows the highest phase FTE across the program.
+Both exclude phases without charged files.
 
 | Phase | Timeline with staffing | Person-hours | Engineering deliverable |
 | ------------------ | -------------------------------- | ------------------ | -------------------------------- |
@@ -451,28 +456,24 @@ See [Codebase boundary and benchmark](#codebase-boundary-and-benchmark) for how 
 - **Schedule extrapolation:** Apply the assisted productivity rates and parallel-stream assumptions to the shared charged-file footprint; the basis links each result to the assumptions that drive it [data/5-schedule-assumptions.csv:SA-13 to SA-24, SA-29 to SA-31] [data/5-schedule-basis.csv:SB-031 to SB-045].
   Keep size classes ordinal and do not count overlap across phase gates; both approaches require the same release evidence.
 
-::: {style="break-inside: avoid;"}
-
 ### Phased codebase schedule and sizing
 
 The timeline gives elapsed hours (h) and staffing in full-time equivalents (FTE) [data/5-schedule-basis.csv:SB-031 to SB-045].
+Each P1 to P4 row shows the highest phase FTE in that row, and the total shows the highest phase FTE across the program.
+Both exclude phases without charged files.
 
 | Phase | Timeline with staffing | Person-hours | Execution and verification |
-| ------------------ | -------------------------------- | ------------------ | -------------------------------- |
+| --------------- | ------------------------------- | --------------- | --------------------------------------- |
 | P1 Proof slice | Elapsed: ESTIMATED 75.48 (48.18 to 138) h; staffing: ESTIMATED 1.64 (0.43 to 5.37) FTE | ESTIMATED 93.06 (51.42 to 168.12) | PH-1 through M-01: qualify the TLS authentication profile and exact implementations; verify the new chain, membership, cache operation and rollback. |
 | P2 Representative component | Elapsed: ESTIMATED 25.16 (8.03 to 46) h; staffing: ESTIMATED 1.64 (0.43 to 10.74) FTE | ESTIMATED 31.02 (17.14 to 56.04) | PH-2 and PH-3 through M-03: resolve PER parameters and priority work, apply remaining treatments and verify capacity, parity and rollback. |
 | P3 Domain waves | Elapsed: ESTIMATED 320.79 (111.75 to 1,081) h; staffing: ESTIMATED 3.29 (0.43 to 21.48) FTE | ESTIMATED 728.97 (402.79 to 1,316.94) | PH-4.1 to PH-4.5 through M-08: migrate domain work and capture prerequisites. |
 | P4 Cross-cutting and completion | Elapsed: ESTIMATED 624.81 (239.29 to 3,427) h; staffing: ESTIMATED 4.93 (0.43 to 26.85) FTE | ESTIMATED 2,310.99 (1,276.93 to 4,174.98) | PH-5 and PH-6 through M-10: verify trust and peer gates, retire defaults and reconcile. |
 | Total | Elapsed: ESTIMATED 1,046.24 (407.25 to 4,692) h; peak staffing: ESTIMATED 4.93 (0.43 to 26.85) FTE | ESTIMATED 3,164.04 (1,748.28 to 5,716.08) | Full codebase through M-10 against the same acceptance evidence. |
 
-:::
-
-::: {style="break-inside: avoid;"}
-
 ### Program milestones by sequence step
 
 Dashed sequence spans denote phases that are conditional on a gate, not missing positions or parallel work [data/5-schedule-basis.csv:Milestone sequence].
-The diamonds show the assisted milestone finishes [data/5-schedule-basis.csv:SB-048, SB-051, SB-054, SB-057, SB-060, SB-182, SB-063, SB-066, SB-069, SB-072].
+Diamonds mark ordinal milestone steps; the label beside each diamond gives the estimated cumulative finish for the assisted approach in elapsed hours [data/5-schedule-basis.csv:SB-048, SB-051, SB-054, SB-057, SB-060, SB-182, SB-063, SB-066, SB-069, SB-072].
 
 ![Phase spans by sequence step, with ESTIMATED finishes for the assisted approach beside each milestone diamond](charts/5-milestone-sequence.svg)
 
@@ -489,16 +490,14 @@ The diamonds show the assisted milestone finishes [data/5-schedule-basis.csv:SB-
 | M-09 | 9 | 9 | P4 | None | Yes |
 | M-10 | 10 | 10 | P4 | None | No |
 
-:::
-
-::: {style="break-before: page; break-inside: avoid;"}
+::: {style="break-inside: avoid;"}
 
 ### Milestone catalog
 
 Finishes are cumulative elapsed hours through each milestone [data/5-schedule-basis.csv:Milestone finish comparison].
 
 | ID | Step | Workstream | With Blitzy | Without Blitzy | Exit criterion |
-| -------- | -----: | -------------- | ----------------- | ----------------- | --------------------------------------- |
+| ------- | -----: | -------------- | -------------- | -------------- | ---------------------------------------------- |
 | M-01 | 1 | Proof slice | ESTIMATED 75.48 (48.18 to 138) h | ESTIMATED 90.78 (54.18 to 156.54) h | After G1, record the cluster exchange in [Proposed proof slice](#proposed-proof-slice): fresh mutual TLS in both roles, validated new chain, expected membership and cache operation, with trust refusal, capacity and rollback evidence. |
 | M-02 | 2 | Sample first pass | ESTIMATED 75.48 (48.18 to 138) h | ESTIMATED 90.78 (54.18 to 156.54) h | Record PER Band 1 and parameter-resolution dispositions and remaining scoped gates. |
 | M-03 | 3 | Sample remainder | ESTIMATED 100.64 (56.21 to 184) h | ESTIMATED 121.04 (63.21 to 208.72) h | PH-3: Close the first project with PER parity (T-47), complete-message capacity and rollback (T-32); record applicable hybrid, rotation and partner results, with pending work and exceptions separate from passes. |

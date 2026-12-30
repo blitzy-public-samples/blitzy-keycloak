@@ -80,4 +80,7 @@ figure img {
   object-fit: contain;
 }
 
+/* Leave room for the first sequence rows beside the assisted schedule continuation. */
+figure img[src="charts/5-milestone-sequence.svg"] { width: 45%; }
+
 figcaption { margin-top: 5pt; font-style: italic; }

@@ -168,8 +168,8 @@ All 16 committed checks passed in a fresh full-history checkout using the toolch
 - Text rules: no violation of AAP section 0.9.2 was found in the documents, data files, diagrams or charts. The check matches patterns; it does not judge prose.
 - Schedule format: the four schedule sections of Document 5 hold the required tables in order. All 191 basis rows match their cells there by section, measure, approach, and milestone, domain or role. For both approaches, the P1 to P4 and program totals sum unrounded phase values for sized person-hours and elapsed hours. The corresponding staffing rollups take the maximum staffing among the staffed phases they cover. Each milestone finish accumulates elapsed hours through its phase. The charged-file counts equal the allocation.
 - Estimates: the assumptions table reproduces all 157 estimated rows. Every estimated row names existing assumptions, and its low value is at most its expected value, which is at most its high value. All 202 estimates in Document 5 carry the label `ESTIMATED`, in the Markdown and in the PDF. All four schedule figures display `ESTIMATED`. The three Vega-Lite figures show `planning estimate` as a legend entry; the Mermaid phase sequence (`5-phase-sequence`) shows the same label in a visible key box, with its words in separate SVG `tspan` elements. The ranges shown match the basis. No estimate stands outside the places set for it.
-- Rendering: Mermaid CLI 11.4.2 and Vega-Lite 5.21.0 with Vega 5.33.0 rendered all 13 SVGs, and Pandoc 3.1.11 with WeasyPrint 62.3 and pydyf 0.10.0 built the four PDFs, in a sandbox without network access and without rendering warnings. The SVGs and the PDFs match a fresh render byte for byte. Documents 2 through 5 have 29, 53, 25 and 57 A4 pages respectively (164 total). The renderer uses the rebuilt `tools/pdf-style.css` and checks page bounds, table widths, repeated headers and figure frames. The match shows that the files reproduce, not that they read well; the page review below covers that.
-- Unit tests: all 99 tests under `tools/tests/` pass with the pinned toolchain.
+- Rendering: Mermaid CLI 11.4.2 and Vega-Lite 5.21.0 with Vega 5.33.0 rendered all 13 SVGs, and Pandoc 3.1.11 with WeasyPrint 62.3 and pydyf 0.10.0 built the four PDFs, in a sandbox without network access and without rendering warnings. The SVGs and the PDFs match a fresh render byte for byte. Documents 2 through 5 have 29, 53, 25 and 56 A4 pages respectively (163 total). The renderer uses the rebuilt `tools/pdf-style.css` and checks page bounds, table widths, repeated headers and figure frames. The match shows that the files reproduce, not that they read well; the page review below covers that.
+- Unit tests: all 100 tests under `tools/tests/` pass with the pinned toolchain.
 - End-to-end trace: complete in all four PDFs; see Validation sample.
 - Citations: 9,116 of 9,116 distinct local locations resolve in the pinned source or the package. The check reports six external locations without opening them and does not judge evidentiary support. An earlier count of 9,378 came from a different script and is not comparable.
 - Write set: only paths under `docs/blueprint/` changed during the estimate refinement. Earlier planning data and Documents 2 to 4 in Markdown match the pre-estimate package.
@@ -181,7 +181,7 @@ Page review: every page image of the four PDFs was viewed at 130 dots per inch, 
 - Document 2: 29 of 29 pages. All tables and the three figures are complete and legible.
 - Document 3: 53 of 53 pages. All tables and the six figures are complete and legible.
 - Document 4: 25 of 25 pages. All tables are complete and legible. The document has no figure.
-- Document 5: 57 of 57 pages. All tables and the four figures are complete and legible. The review found one table row alone on a page after the milestone sequence figure; wider columns now keep that table whole on page 20.
+- Document 5: 56 of 56 pages. All tables and the four figures are complete and legible. The latest layout change altered pages 16 to 20, which were viewed again; the other 51 pages match those already viewed except for their page numbers. The assisted schedule table and the milestone sequence table each continue on the next page with whole rows and a repeated header.
 - No text is cut off or covered. In narrow columns, some long words and source paths break inside the word.
 
 Printed label size of each figure, measured in the PDFs:
@@ -196,9 +196,9 @@ Printed label size of each figure, measured in the PDFs:
 - 3-dataflow-credentials-keys on Document 3 page 39: 6.74 points
 - 3-dataflow-transport on Document 3 page 44: 5.91 points
 - 5-phase-sequence on Document 5 page 13: 6.04 points
-- 5-milestone-sequence on Document 5 page 20: 7.5 to 12 points
-- 5-milestone-finish on Document 5 page 22: 8.25 to 9.75 points
-- 5-person-hours on Document 5 page 23: 8.08 to 11.76 points
+- 5-milestone-sequence on Document 5 page 19: 6.41 to 9.32 points
+- 5-milestone-finish on Document 5 page 21: 8.25 to 9.75 points
+- 5-person-hours on Document 5 page 22: 8.08 to 11.76 points
 
 Further results:
 
@@ -414,7 +414,7 @@ AAP section 0.3.1 orders five commits: one each for Documents 2 to 5 with their 
 
 The 29 signed-off commits below already touched the blueprint before the full 54-file gate could pass. They do not follow the required five-commit delivery order. In particular, the CAEP correction touched Documents 2 and 5 and was not one of the five delivery commits. No pushed history was rewritten. Paths below are relative to docs/blueprint/ and reflect the branch history at the time of writing.
 
-Four signed-off commits after the pre-estimate package added the planning estimates (c36893839f), synchronized the figures and checks (ac8b6179ef), and corrected the printed layout (e5da5aab5d and 0788dc3a92). The blueprint history totaled 52 commits before 88a1706aff, its 53rd, first recorded measured results in this summary. The 54th, 299c885623, described every check and protected the published figures. The 55th, 5303668809, priced the assumptions from the charged paths, computed from unrounded values, isolated the renderer and tightened the checks; the full gate passed on its finished files before it was made. The refinement commits have no `Closes` line and do not regroup the earlier history.
+Four signed-off commits after the pre-estimate package added the planning estimates (c36893839f), synchronized the figures and checks (ac8b6179ef), and corrected the printed layout (e5da5aab5d and 0788dc3a92). The blueprint history totaled 52 commits before 88a1706aff, its 53rd, first recorded measured results in this summary. The 54th, 299c885623, described every check and protected the published figures. The 55th, 5303668809, priced the assumptions from the charged paths, computed from unrounded values, isolated the renderer and tightened the checks; the full gate passed on its finished files before it was made. The 56th, ed4599846e, clarified how this summary explains the schedule. The refinement commits have no `Closes` line and do not regroup the earlier history.
 
 The first refinement commit, c36893839f, followed a partial gate that passed 14 of 14 checks. The `schedule_format` and `ESTIMATED` labeling checks and the estimate updates to both sequence figures were deferred.
 The later replay on ac8b6179ef passed the complete gate, 16 of 16 checks, after both checks were added and both sequence figures were updated. The next delivery must pass the full gate on the finished package before its first commit (AAP section 0.3.1).

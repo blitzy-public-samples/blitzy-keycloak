@@ -3,7 +3,7 @@
   "title": {
     "text": "Program milestones by sequence step",
     "subtitle": [
-      "Span length shows order, not time.",
+      "Numbered steps show sequence, not elapsed time.",
       "Dashed spans depend on a gate.",
       "Diamonds mark milestones.",
       "Finish with Blitzy (elapsed hours)."
@@ -99,7 +99,7 @@
                 "field": "estimate_key",
                 "type": "nominal",
                 "scale": {"domain": ["planning estimate"], "range": ["#5b2182"]},
-                "legend": {"title": null, "orient": "bottom", "symbolType": "square"}
+                "legend": {"title": null, "orient": "bottom", "symbolType": "square", "labelFontSize": 11}
               },
               "value": "#334155"
             },
